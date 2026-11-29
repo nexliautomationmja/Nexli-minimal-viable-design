@@ -25,7 +25,7 @@
 // ---------------------------------------------------------------------------
 
 import { useCallback, useEffect, useState } from 'react';
-import { Clock, Globe2 } from 'lucide-react';
+import { Calculator, Clock, Globe2 } from 'lucide-react';
 import InlineCalEmbed from '@/components/InlineCalEmbed';
 import { captureAttribution } from '@/lib/attribution';
 import { generateEventId, trackMetaEvent } from '@/lib/meta-events';
@@ -33,8 +33,10 @@ import {
   BOOKING_CONFIRMED_B_PATH,
   VSL_BOOKING_CONTENT_NAME,
   VSL_CALL_MINUTES,
+  VSL_CALL_NAME,
   VSL_CAL_LINK,
 } from '@/lib/demo-config';
+import { ROAS_BONUS_PARAM, vslIncludesRoasCalculator } from '@/lib/advisory-config';
 
 interface Prepared {
   metadata: Record<string, string>;
@@ -59,6 +61,10 @@ function describeTimeZone(): string {
 }
 
 export default function VslBooking({ angle }: { angle: string }) {
+  // The Agency VSL's booking includes the ROAS calculator (Marcel,
+  // 2026-11-29): said under the heading, handed over on the confirmation
+  // page (?roas=1). See vslIncludesRoasCalculator in lib/advisory-config.
+  const roas = vslIncludesRoasCalculator(angle);
   // Built after mount: the event ids must be stable for the life of the
   // embed (Cal reads its config once), and attribution and the time zone
   // only exist in the browser.
@@ -125,14 +131,17 @@ export default function VslBooking({ angle }: { angle: string }) {
       } catch {
         name = '';
       }
-      const qs = name.trim() ? `?name=${encodeURIComponent(name.trim())}` : '';
+      const params = new URLSearchParams();
+      if (name.trim()) params.set('name', name.trim());
+      if (roas) params.set(ROAS_BONUS_PARAM, '1');
+      const qs = params.toString() ? `?${params.toString()}` : '';
       // Cal is still showing its own confirmation; the same 1.8s the /call
       // pages wait, and only if Cal's "Redirect on booking" is left empty.
       window.setTimeout(() => {
         window.location.href = `${BOOKING_CONFIRMED_B_PATH}${qs}`;
       }, 1800);
     },
-    [prepared],
+    [prepared, roas],
   );
 
   return (
@@ -146,8 +155,23 @@ export default function VslBooking({ angle }: { angle: string }) {
         className="mt-2 text-balance text-center text-[1.3rem] text-white sm:mt-3 sm:text-2xl md:text-3xl"
         style={{ fontFamily: "'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.02em' }}
       >
-        Book your CPA Acquisition Review
+        Book your {VSL_CALL_NAME}
       </h3>
+      {roas && (
+        // Right under the heading, where the booking is decided. Spans, not
+        // a <p>: globals.css colours paragraphs over any text-* class.
+        // The calculator's own blues, like the button that hands it over on
+        // the confirmation page (components/booking/RoasCalculatorButton).
+        <div className="mx-auto mt-3 flex max-w-xl items-center gap-3 rounded-2xl border border-blue-400/30 bg-gradient-to-r from-blue-500/[0.09] to-cyan-400/[0.07] px-3.5 py-2.5 text-left sm:mt-4 sm:px-4 sm:py-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500/25 to-cyan-400/25 text-cyan-300">
+            <Calculator className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <span className="text-[13px] leading-snug text-white/75 sm:text-sm">
+            <span className="font-bold text-white">Included when you book: our ROAS calculator.</span>{' '}
+            See the cost per lead and close rate your ads need to pay off.
+          </span>
+        </div>
+      )}
       <div className="mt-3 flex flex-col items-center justify-center gap-1.5 text-[13px] text-white/70 sm:mt-4 sm:flex-row sm:gap-5 sm:text-sm">
         <span className="inline-flex items-center gap-1.5">
           <Clock className="h-4 w-4 text-blue-400" aria-hidden="true" />
