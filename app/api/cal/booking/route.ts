@@ -14,7 +14,7 @@ export const runtime = "nodejs";
 /**
  * Cal.com's webhook for the VSLs' calendar (Marcel, 2026-11-19).
  *
- * The four VSLs embed the "CPA Acquisition Review" event type under their
+ * The four VSLs embed the "Digital Rainmaker Audit" event type under their
  * pricing (components/funnel/VslBooking). Nobody on those pages has a lead
  * row or a session cookie, so the browser cannot authenticate a booking
  * the way the /call pages do, and an open endpoint would let anyone write

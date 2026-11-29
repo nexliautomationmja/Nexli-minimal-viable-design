@@ -174,8 +174,16 @@ export const DEMO_CAL_LINK = 'nexli-automation-6fgn8j/nexli-demo';
 export const DEMO_CAL_NAMESPACE = 'demo-growth-call';
 
 /**
+ * The call the four VSLs book, by name (Marcel, 2026-11-29: renamed from
+ * "CPA Acquisition Review" in Cal and on the pages). The buttons, the
+ * heading over the calendar and the GHL booking notes read it.
+ */
+export const VSL_CALL_NAME = 'Digital Rainmaker Audit';
+
+/**
  * The calendar on the four VSLs, under the pricing (Marcel, 2026-11-19):
- * the "CPA Acquisition Review" event type, 45 minutes. Its own event type
+ * the "Digital Rainmaker Audit" event type (it was "CPA Acquisition Review"
+ * until 2026-11-29), 45 minutes. Its own event type
  * so its booking questions are its own without touching nexli-demo, which
  * the /call pages, /book and /accelerator/next still use. As Marcel set
  * them (2026-11-19): name, email, "What are you hoping that this system
@@ -190,14 +198,24 @@ export const DEMO_CAL_NAMESPACE = 'demo-growth-call';
  * app/api/cal/booking via lib/cal-webhook), "Redirect
  * on booking" left EMPTY, and the webhook to /api/cal/booking that records
  * every booking. There is no client-side record for this calendar.
+ *
+ * THE SLUG MUST MATCH CAL'S. Renaming the event in Cal on 2026-11-29 also
+ * moved its link from /cpa-acquisition-review to /drs-audit, and the old
+ * one 404s: every VSL calendar showed Cal's "page not found" until this was
+ * changed. Same event type (id 7982824), so the webhook and the questions
+ * came with it. Check https://cal.com/<this> loads after any rename.
  */
-export const VSL_CAL_LINK = 'nexli-automation-6fgn8j/cpa-acquisition-review';
+export const VSL_CAL_LINK = 'nexli-automation-6fgn8j/drs-audit';
 
 /** The VSL call's length. Must match the event type in Cal. */
 export const VSL_CALL_MINUTES = 45;
 
 /** The Meta content_name for a VSL-calendar booking, pixel and CAPI alike:
- *  the two must match or the events stop deduplicating. */
+ *  the two must match or the events stop deduplicating.
+ *
+ *  Still the call's old name on purpose (2026-11-29). Visitors never see
+ *  it, and Meta reports, audiences and custom conversions may filter on it,
+ *  so renaming it would split the history mid-campaign. */
 export const VSL_BOOKING_CONTENT_NAME = 'CPA Acquisition Review';
 
 // ── Copy shared across the funnel ─────────────────────────────────────────

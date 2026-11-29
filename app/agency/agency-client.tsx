@@ -13,6 +13,9 @@
 // the nurture emails' $800/$15,000 grid and the call page all use it. The subheadline below reads the same constant, so the
 // video, the page copy and the funnel's maths cannot drift apart.
 //
+// THE HEADLINE SPEAKS TO FIRMS ALREADY SPENDING ON ADS since 2026-11-29
+// (see the headline prop). Before that it argued the agency objection.
+//
 // THIS PAGE ARGUES THE AGENCY OBJECTION, not the volume one. It carried the
 // Better Clients headline for a while, which was a placeholder and a
 // duplicate: /better-clients now owns "$800 client versus $15,000 client",
@@ -59,40 +62,37 @@ export default function AgencyVslClient({ angle }: { angle: string }) {
       // in February is planning against a year that is already written.
       deadlineUrgency
       angle={angle}
-      // CONCEDES THE FIRST SENTENCE SO THE SECOND ONE LANDS. The reader's
-      // agency really did deliver the leads it sold — arguing otherwise
-      // picks a fight with something they watched happen. So the headline
-      // grants it, then moves the failure off count and onto quality, which
-      // is the belief the rest of the page spends three minutes installing.
-      //
-      // "Your last agency", second person, not "the agency". It accuses a
-      // specific firm the reader actually hired instead of an abstraction,
-      // and "last" quietly says there will be another one.
-      //
-      // The repeat on "leads" is the hinge: the word they were sold, then
-      // the same word turned against them.
+      // DIRECT TO FIRMS ALREADY RUNNING ADS (Marcel, 2026-11-29). It was
+      // "Your Last Agency Guaranteed You Leads. The Leads Couldn't Afford
+      // You."; now it names the reader by what they are doing today, a
+      // monthly ad spend, and asks the question that spend has not answered.
+      // The ROAS calculator that comes with a booking from this page is for
+      // the same people (vslIncludesRoasCalculator).
       //
       // Warm gradient on the bad news, matching the page's existing
       // treatment. Green is the good outcome across these four pages and
       // the coloured half here is the thing that went wrong.
+      //
+      // The figure is AGENCY_ENGAGEMENT_LOW, never a literal: it is the
+      // same number the video says out loud. The $10K is the reader's spend
+      // as Marcel wrote it, not a Nexli figure.
       headline={
         <>
-          Your Last Agency Guaranteed You Leads.{' '}
+          You&rsquo;re Spending $10K a Month on Ads.{' '}
           <span className="bg-gradient-to-r from-red-400 to-orange-500 bg-clip-text text-transparent">
-            The Leads Couldn&apos;t Afford You.
+            Why Is Nobody Booking a {usd(AGENCY_ENGAGEMENT_LOW)} Engagement?
           </span>
         </>
       }
-      // Names what the agency was actually paid for. "Measured on" rather
+      // Names what the ads are actually bought for. "Measured on" rather
       // than "cared about": the complaint is a broken incentive, not bad
-      // faith, and the first is both fairer and harder to argue with.
-      //
-      // The figure is AGENCY_ENGAGEMENT_LOW, never a literal — it is the
-      // same number the video says out loud.
+      // faith. It said "They were paid for volume" under the old headline,
+      // where "they" was the last agency; this headline names no agency,
+      // so the sentence names the campaigns instead, whoever runs them.
       subheadline={
         <>
-          They were paid for volume, so volume is what you got. Nobody was
-          measured on whether those people could afford a{' '}
+          Your campaigns are optimized for clicks and leads, so that is what
+          you get. Nobody is measuring whether those people can afford a{' '}
           {usd(AGENCY_ENGAGEMENT_LOW)} engagement — and that is the only
           number that decides whether ads work for a firm like yours.
         </>

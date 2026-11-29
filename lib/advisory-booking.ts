@@ -26,9 +26,11 @@ import { formatBookingStart } from '@/lib/booking-time';
 import { sendCAPIEvent } from '@/lib/meta-capi';
 import { createDemoToken } from '@/lib/demo-session';
 import { syncContactToGhl } from '@/lib/ghl-sync';
-import { BOOKING_CONFIRMED_B_PATH, TAG_CALL_BOOKED } from '@/lib/demo-config';
+import { BOOKING_CONFIRMED_B_PATH, TAG_CALL_BOOKED, VSL_CALL_NAME } from '@/lib/demo-config';
 import {
   ADVISORY_PRODUCT_NAME,
+  ROAS_BONUS_PARAM,
+  vslIncludesRoasCalculator,
   TAG_ADVISORY_BOOKED,
   TAG_ADVISORY_BUYER,
   TAG_ADVISORY_OPT_IN,
@@ -140,10 +142,16 @@ export async function recordAdvisoryBooking(b: AdvisoryBooking): Promise<void> {
    * cookie, so a reminder sent inside the usual booking window always
    * works. Written to the contact as well as sent in the webhook, so a
    * workflow built later can still use it.
+   *
+   * A booking from the Agency VSL's calendar adds ?roas=1, so the page
+   * keeps showing the ROAS calculator card that booking promised
+   * (vslIncludesRoasCalculator in lib/advisory-config).
    */
-  const resumeTo = `${BOOKING_CONFIRMED_B_PATH}${
-    lead?.firstName ? `?name=${encodeURIComponent(lead.firstName)}` : ''
-  }`;
+  const resumeQuery = new URLSearchParams();
+  if (lead?.firstName) resumeQuery.set('name', lead.firstName);
+  if (direct && vslIncludesRoasCalculator(angle)) resumeQuery.set(ROAS_BONUS_PARAM, '1');
+  const resumeQs = resumeQuery.toString();
+  const resumeTo = `${BOOKING_CONFIRMED_B_PATH}${resumeQs ? `?${resumeQs}` : ''}`;
   const resumeUrl = `${SITE_URL}/api/advisory-pricing/resume?t=${encodeURIComponent(
     await createDemoToken(leadId),
   )}&to=${encodeURIComponent(resumeTo)}`;
@@ -218,8 +226,8 @@ export async function recordAdvisoryBooking(b: AdvisoryBooking): Promise<void> {
       funnelPath: 'agency',
       noteHeading: direct
         ? b.rescheduled
-          ? 'Rescheduled their CPA Acquisition Review'
-          : `${rebooked ? 'Rebooked' : 'Booked'} a CPA Acquisition Review on the ${angle ?? 'VSL'} page (no qualifier)`
+          ? `Rescheduled their ${VSL_CALL_NAME}`
+          : `${rebooked ? 'Rebooked' : 'Booked'} a ${VSL_CALL_NAME} on the ${angle ?? 'VSL'} page (no qualifier)`
         : `${rebooked ? 'Rebooked' : 'Booked'} the growth call${
             lead.advisoryPurchasedAt ? ' (Accelerator buyer)' : ''
           }`,
@@ -319,7 +327,7 @@ export async function recordBookingCancellation(booking: CalBooking): Promise<vo
     source: `${ADVISORY_PRODUCT_NAME} - VSL Calendar Booking`,
     tags: [TAG_BOOKING_CANCELLED],
     removeTags: [TAG_ADVISORY_BOOKED, TAG_CALL_BOOKED],
-    noteHeading: 'Cancelled their CPA Acquisition Review',
+    noteHeading: `Cancelled their ${VSL_CALL_NAME}`,
     extraNoteLines: [
       `Booking uid: ${booking.uid || 'n/a'}`,
       `The call was: ${callWas}`,

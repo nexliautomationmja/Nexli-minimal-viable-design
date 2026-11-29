@@ -24,6 +24,7 @@ import MuxPlayer from '@mux/mux-player-react';
 import {
   ArrowRight,
   BadgeCheck,
+  Calculator,
   CalendarCheck,
   CheckCircle2,
   FileSignature,
@@ -44,6 +45,8 @@ import DanielaFaq from './booking/DanielaFaq';
 import { BOOKING_B_FAQ } from '@/lib/booking-faq';
 import { useTheme } from './ThemeProvider';
 import { trackMetaEvent } from '@/lib/meta-events';
+import { ROAS_BONUS_PARAM } from '@/lib/advisory-config';
+import RoasCalculatorButton from './booking/RoasCalculatorButton';
 import {
   AGENCY_ENGAGEMENT_HIGH,
   AGENCY_ENGAGEMENT_LOW,
@@ -128,6 +131,10 @@ export default function BookingConfirmedB() {
   const { theme } = useTheme();
   const searchParams = useSearchParams();
   const firstName = (searchParams.get('name') || '').trim().split(' ')[0];
+  // Booked from the Agency VSL, whose booking includes the ROAS calculator
+  // (Marcel, 2026-11-29). The calendar's redirect and the GHL emails'
+  // resume link add ?roas=1; see vslIncludesRoasCalculator.
+  const showRoas = searchParams.get(ROAS_BONUS_PARAM) === '1';
   const [frameReady, setFrameReady] = useState(false);
 
   // Neither confirmation page fired anything before this. The Schedule event
@@ -247,6 +254,48 @@ export default function BookingConfirmedB() {
               to the text we just sent. That is all we need to hold the time.
             </p>
           </div>
+
+          {/* What the Agency VSL promised with the booking, in the
+              calculator's own blues so it reads as the calculator. */}
+          {showRoas && (
+            <div
+              className="mt-4 mx-auto max-w-xl rounded-2xl border p-4 sm:p-5 text-left"
+              style={{
+                borderColor: 'rgba(59,130,246,0.3)',
+                background:
+                  'linear-gradient(140deg, rgba(59,130,246,0.08) 0%, rgba(6,182,212,0.06) 100%)',
+              }}
+            >
+              <div className="flex items-start gap-3 sm:gap-4">
+                <span
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                  style={{ background: 'linear-gradient(140deg, rgba(59,130,246,0.2), rgba(6,182,212,0.2))' }}
+                >
+                  <Calculator
+                    size={20}
+                    className={theme === 'dark' ? 'text-cyan-300' : 'text-blue-600'}
+                    aria-hidden="true"
+                  />
+                </span>
+                <div className="min-w-0">
+                  {/* A span: globals.css colours every <p> over its text-* class. */}
+                  <span
+                    className={`block text-xs font-black uppercase tracking-[0.2em] ${
+                      theme === 'dark' ? 'text-cyan-400' : 'text-blue-600'
+                    }`}
+                  >
+                    Included with your booking
+                  </span>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+                    <strong className="text-[var(--text-main)]">Your ROAS calculator.</strong> Enter your
+                    ad budget and engagement fee, and see the cost per lead, show rate and close rate your
+                    ads need to pay off. Bring your numbers to the call.
+                  </p>
+                  <RoasCalculatorButton className="mt-4" />
+                </div>
+              </div>
+            </div>
+          )}
         </motion.section>
 
         {/* ── 2. Welcome video ──────────────────────────────────────── */}

@@ -18,6 +18,7 @@ import {
 } from '@/lib/agency-offer';
 import { useTheme } from './ThemeProvider';
 import { VSL_AUDIENCE_REVENUE } from '@/lib/advisory-config';
+import { VSL_CALL_NAME } from '@/lib/demo-config';
 import MuxPlayer from '@mux/mux-player-react';
 import { advisoryFaq, betterClientsFaq } from '../data/vsl-faqs';
 import DeadlineUrgency from './advisory/DeadlineUrgency';
@@ -49,7 +50,7 @@ const GoogleG: React.FC<{ size?: number; style?: React.CSSProperties }> = ({ siz
 // A plain anchor, so it works before hydration and without JS. The scroll
 // is smooth from globals.css; #book's scroll margin clears the fixed logo.
 // ─────────────────────────────────────────────────────────────────────────────
-const CTA_LABEL = 'Book Your CPA Acquisition Review';
+const CTA_LABEL = `Book Your ${VSL_CALL_NAME}`;
 export const BOOK_ANCHOR = 'book';
 
 const CTA_CLASS = {

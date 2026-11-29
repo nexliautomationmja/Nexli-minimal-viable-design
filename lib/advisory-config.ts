@@ -296,6 +296,25 @@ export const VSL_ANGLE_BETTER_CLIENTS = 'better-clients';
 export const VSL_ANGLE_SYSTEMS = 'systems';
 export const VSL_ANGLE_ACQUISITION = 'acquisition';
 
+/**
+ * The ROAS calculator comes with a booking from the Agency VSL, and only
+ * that one (Marcel, 2026-11-29): its headline speaks to firms already
+ * spending on ads, the people for whom knowing their numbers matters.
+ *
+ *   - Under "Book your Digital Rainmaker Audit" on that page, a line says
+ *     it is included (components/funnel/VslBooking).
+ *   - After booking, /booking-confirmed-b?roas=1 shows a card that opens
+ *     it. The redirect from the calendar adds the parameter, and so does
+ *     the resume link in the GHL emails (lib/advisory-booking).
+ *
+ * /roas-calculator itself is public; "included" means we hand it to them.
+ */
+export const ROAS_CALCULATOR_PATH = '/roas-calculator';
+export const ROAS_BONUS_PARAM = 'roas';
+export function vslIncludesRoasCalculator(angle: string | null | undefined): boolean {
+  return angle === VSL_ANGLE_AGENCY;
+}
+
 /** `/advisory-pricing/qualify?angle=systems` */
 /**
  * Every angle, in the order they were built. Exported so route files,
