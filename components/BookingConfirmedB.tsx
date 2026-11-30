@@ -29,6 +29,7 @@ import {
   CheckCircle2,
   FileSignature,
   Mail,
+  PlaySquare,
   Rocket,
   ShieldCheck,
   Sparkles,
@@ -50,6 +51,7 @@ import RoasCalculatorButton from './booking/RoasCalculatorButton';
 import {
   AGENCY_ENGAGEMENT_HIGH,
   AGENCY_ENGAGEMENT_LOW,
+  AGENCY_INCLUDED,
   AGENCY_LAUNCH_DAYS,
   AGENCY_RETAINER_MONTHLY,
   AGENCY_RETAINER_TERM_MONTHS,
@@ -113,19 +115,8 @@ const TIMELINE = [
 ];
 
 
-/** What the firm actually receives, named plainly. */
-const INCLUDED = [
-  'A custom website on your own domain',
-  'Your branded client portal',
-  'Engagement letters with legally binding e-signature',
-  'Tax organizers that ask by entity type and chase the documents',
-  'Invoicing with online payments',
-  'Secure client messaging and document collection',
-  'AI automations for intake, follow-up and reminders',
-  'Your own AI avatar, cast for your firm',
-  'Ad creative made by us, refreshed typically every 7 to 14 days',
-  'Meta campaigns — built, run and reported on',
-];
+/** What the firm actually receives: one list, shared with /educational-library. */
+const INCLUDED = AGENCY_INCLUDED;
 
 export default function BookingConfirmedB() {
   const { theme } = useTheme();
@@ -296,6 +287,48 @@ export default function BookingConfirmedB() {
               </div>
             </div>
           )}
+
+          {/* The library (Marcel, 2026-11-30): everything below as a feed they
+              can binge between now and the call, with a checklist of the
+              essentials. Carries the name so it greets them the same way. */}
+          <div
+            className="mt-4 mx-auto max-w-xl rounded-2xl border p-4 sm:p-5 text-left"
+            style={{
+              borderColor: 'rgba(34,211,238,0.28)',
+              background: 'linear-gradient(140deg, rgba(37,99,235,0.08) 0%, rgba(34,211,238,0.06) 100%)',
+            }}
+          >
+            <div className="flex items-start gap-3 sm:gap-4">
+              <span
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                style={{ background: 'linear-gradient(140deg, rgba(37,99,235,0.22), rgba(34,211,238,0.2))' }}
+              >
+                <PlaySquare size={20} className={theme === 'dark' ? 'text-cyan-300' : 'text-blue-600'} aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                {/* A span: globals.css colours every <p> over its text-* class. */}
+                <span
+                  className={`block text-xs font-black uppercase tracking-[0.2em] ${
+                    theme === 'dark' ? 'text-cyan-400' : 'text-blue-600'
+                  }`}
+                >
+                  Before the call
+                </span>
+                <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+                  <strong className="text-[var(--text-main)]">Scroll the Nexli library.</strong> Daniela&apos;s videos,
+                  the ads, the math and the price, as a feed you can get through in a few minutes at a time. It ticks
+                  off the essentials as you go.
+                </p>
+                <a
+                  href={`/educational-library${firstName ? `?name=${encodeURIComponent(firstName)}` : ''}`}
+                  className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#2563eb] to-[#0891b2] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-cyan-500/20 transition-transform hover:scale-[1.02]"
+                >
+                  Open the library
+                  <ArrowRight size={16} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </div>
         </motion.section>
 
         {/* ── 2. Welcome video ──────────────────────────────────────── */}
@@ -319,7 +352,11 @@ export default function BookingConfirmedB() {
         </motion.section>
 
         {/* ── 3. The website ────────────────────────────────────────── */}
+        {/* id: the booked-nurture emails link straight here (#website),
+            and to #portal and #price below (2026-11-29). */}
         <motion.section
+          id="website"
+          style={{ scrollMarginTop: '6rem' }}
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -344,6 +381,8 @@ export default function BookingConfirmedB() {
 
         {/* ── 4. The portal and the whole flow ──────────────────────── */}
         <motion.section
+          id="portal"
+          style={{ scrollMarginTop: '6rem' }}
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -451,7 +490,7 @@ export default function BookingConfirmedB() {
         </motion.section>
 
         {/* ── 9. The price ──────────────────────────────────────────── */}
-        <section>
+        <section id="price" style={{ scrollMarginTop: '6rem' }}>
           {/* The 10% worked out shows here and on /pitch, not on the VSLs (Marcel, 2026-11-19). */}
           <PricingBlock explainPerformance />
         </section>

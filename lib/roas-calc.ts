@@ -3,11 +3,26 @@
 //
 // THE BASELINE IS THE SPREADSHEET. Marcel, 2026-11-27: this is a copy of the
 // ROAS calculator sheet he was given (tabs "B2C - ROAS Calculator", "B2B -
-// ROAS Calculator" and "Benchmarks"). Its formulas and numbers are carried
-// over as they are, and must NOT be adjusted to match anything Nexli says
-// elsewhere about where metrics should be (lib/agency-offer.ts, the VSL
-// FAQs, the pitch deck). If the two ever disagree, this file follows the
-// sheet. The formulas, cell for cell (row 16 = Best, 17 = Average, 18 = Worst):
+// ROAS Calculator" and "Benchmarks"). Its formulas, and its benchmark
+// numbers, are carried over as they are, and must NOT be adjusted to match
+// anything Nexli says elsewhere about where metrics should be
+// (lib/agency-offer.ts, the VSL FAQs, the pitch deck).
+//
+// FOR CPA FIRMS SINCE 2026-11-29 (Marcel), and only in three places:
+//   - the DEFAULTS: a tax planning fee ($15,000 B2C, the floor of the site's
+//     $15K–$55K range; $25,000 B2B) and the sheet's own VSL call-funnel
+//     numbers instead of its DM-ad-like ones, because CPA firms run call
+//     funnels (VSL or webinar), rarely DM ads;
+//   - the ORDER of the benchmarks: call funnels first, DM ads and the
+//     follower funnel last and marked as less common for CPA firms;
+//   - a WEBINAR benchmark the sheet never had. Ours, from published ranges,
+//     and labelled as estimates wherever it shows (see WEBINAR below).
+// The sheet's formulas and its other benchmark numbers are untouched.
+//
+// B2C is broad targeting of high-income earners (most tax planning offers);
+// B2B is targeting business owners (MODEL_AUDIENCE).
+//
+// The formulas, cell for cell (row 16 = Best, 17 = Average, 18 = Worst):
 //
 //   C2  Monthly spend   = B2 * 30                    (B2 = daily ad spend)
 //   B16 Leads           = C2 / CPL
@@ -24,6 +39,8 @@
 // calls → 12.375 showed → 3.71 sales → 4 sales. Rounding calls to 25 first
 // gives 12.5 showed.
 // ---------------------------------------------------------------------------
+
+import { AGENCY_ENGAGEMENT_LOW } from './agency-offer';
 
 export type Model = 'b2c' | 'b2b';
 export type ScenarioKey = 'best' | 'average' | 'worst';
@@ -113,7 +130,7 @@ export function breakEvenSales(spend: number, price: number): number {
   return price > 0 ? Math.ceil(spend / price) : 0;
 }
 
-// ── The sheet's numbers ────────────────────────────────────────────────────
+// ── The numbers ────────────────────────────────────────────────────────────
 
 const g = (
   best: [number, number, number, number],
@@ -124,17 +141,46 @@ const g = (
   return { best: col(best), average: col(average), worst: col(worst) };
 };
 
-/** The calculator tabs as they open: B2..B3 and B7..D10. */
+/** The sheet's Direct VSL / application benchmark, per side: the call
+ *  funnel CPA firms run, and so also where the calculator opens. */
+const VSL_GRID: Record<Model, Grid> = {
+  b2c: g([70, 150, 70, 40], [100, 200, 50, 30], [200, 400, 30, 10]),
+  b2b: g([150, 250, 70, 40], [200, 500, 50, 30], [500, 1000, 30, 10]),
+};
+
+/**
+ * WEBINAR → BOOKED CALL. Not in the sheet (Marcel, 2026-11-29: "I don't
+ * think there's a webinar benchmark there"). Estimates built from published
+ * ranges, researched 2026-11-29; directional, not industry standards:
+ *   - Cost per registrant on Meta: about $10–15 is great, $15–20 average,
+ *     over $30 rarely works (cashflowcoaches.io/webinar-funnel,
+ *     beknownonline.com's 2026 webinar-ads guide).
+ *   - Live attendance 33–50% of registrants (Goldcast 2025 B2B report 33%,
+ *     Livestorm 2026 report 48%, Wistia 40%).
+ *   - 20% of attendees booking a call as a floor, 30%+ as a target; calls
+ *     booked from a webinar show 70%+ and close 35%+ (cashflowcoaches.io).
+ * So cost per booked call = cost per registrant ÷ (attendance × booking
+ * rate): best $10 ÷ (50% × 30%) ≈ $67 → $75; average $20 ÷ (40% × 20%) =
+ * $250; worst $35 ÷ (33% × 10%) ≈ $1,060 → $1,000. B2B registrants cost
+ * about twice as much, as the sheet's other B2B blocks do.
+ */
+const WEBINAR_GRID: Record<Model, Grid> = {
+  b2c: g([10, 75, 75, 40], [20, 250, 65, 30], [35, 1000, 50, 15]),
+  b2b: g([20, 150, 75, 40], [40, 500, 65, 30], [75, 1900, 50, 15]),
+};
+
+/** The calculator tabs as they open: B2..B3 and B7..D10. CPA defaults
+ *  (2026-11-29): a tax planning fee and the VSL call-funnel numbers. */
 export const DEFAULTS: Record<Model, CalcInputs> = {
   b2c: {
     daily: 165,
-    price: 30_000,
-    grid: g([5, 150, 70, 40], [12, 200, 50, 30], [25, 400, 30, 10]),
+    price: AGENCY_ENGAGEMENT_LOW,
+    grid: VSL_GRID.b2c,
   },
   b2b: {
     daily: 200,
-    price: 10_000,
-    grid: g([25, 250, 70, 40], [50, 500, 50, 30], [100, 1000, 30, 10]),
+    price: 25_000,
+    grid: VSL_GRID.b2b,
   },
 };
 
@@ -143,61 +189,65 @@ export interface Benchmark {
   name: string;
   /** What kind of campaign this is, in a line. Ours, not the sheet's. */
   blurb: string;
+  /** True for funnels CPA firms rarely run (DM ads, the follower funnel). */
+  lessCommon?: boolean;
+  /** True for numbers that are our estimates, not the sheet's. */
+  estimate?: boolean;
   grid: Grid;
 }
 
-/** The Benchmarks tab, column for column. B2C has a fourth funnel (Lead
- *  Form) that the B2B side of the sheet does not. */
+const VSL: Omit<Benchmark, 'grid'> = {
+  id: 'vsl',
+  name: 'Direct VSL / application',
+  blurb: 'Ad → video → booked call. The funnel most CPA firms run.',
+};
+const WEBINAR: Omit<Benchmark, 'grid'> = {
+  id: 'webinar',
+  name: 'Webinar → booked call',
+  blurb: 'Ad → webinar registration → booked call. Estimates from published webinar ranges.',
+  estimate: true,
+};
+const DM: Omit<Benchmark, 'grid'> = {
+  id: 'dm',
+  name: 'DM ads & indirect conversion',
+  blurb: 'Ads that open a conversation or a soft opt-in before the call. Less common for CPA firms.',
+  lessCommon: true,
+};
+const FOLLOWER: Omit<Benchmark, 'grid'> = {
+  id: 'follower',
+  name: 'Follower funnel',
+  blurb: 'Ads that grow an audience first; the booked call comes later. Less common for CPA firms.',
+  lessCommon: true,
+};
+
+/** The Benchmarks tab: call funnels first (2026-11-29). B2C has a lead form
+ *  block that the B2B side of the sheet does not. */
 export const BENCHMARKS: Record<Model, readonly Benchmark[]> = {
   b2c: [
-    {
-      id: 'follower',
-      name: 'Follower funnel',
-      blurb: 'Ads that grow an audience first; the booked call comes later.',
-      grid: g([1, 150, 70, 40], [2, 200, 60, 30], [5, 400, 50, 10]),
-    },
-    {
-      id: 'dm',
-      name: 'DM ads & indirect conversion',
-      blurb: 'Ads that open a conversation or a soft opt-in before the call.',
-      grid: g([5, 150, 70, 40], [15, 200, 60, 30], [30, 400, 50, 10]),
-    },
-    {
-      id: 'vsl',
-      name: 'Direct VSL / application',
-      blurb: 'Ad → video → application → booked call.',
-      grid: g([70, 150, 70, 40], [100, 200, 50, 30], [200, 400, 30, 10]),
-    },
+    { ...VSL, grid: VSL_GRID.b2c },
+    { ...WEBINAR, grid: WEBINAR_GRID.b2c },
     {
       id: 'leadform',
       name: 'Lead form',
-      blurb: 'An instant form inside the ad platform.',
+      blurb: 'An instant form inside the ad platform, then a booked call.',
       grid: g([15, 150, 70, 40], [25, 200, 60, 30], [40, 400, 50, 10]),
     },
+    { ...DM, grid: g([5, 150, 70, 40], [15, 200, 60, 30], [30, 400, 50, 10]) },
+    { ...FOLLOWER, grid: g([1, 150, 70, 40], [2, 200, 60, 30], [5, 400, 50, 10]) },
   ],
   b2b: [
-    {
-      id: 'follower',
-      name: 'Follower funnel',
-      blurb: 'Ads that grow an audience first; the booked call comes later.',
-      grid: g([2, 250, 70, 40], [5, 500, 60, 30], [10, 750, 50, 10]),
-    },
-    {
-      id: 'dm',
-      name: 'DM ads & indirect conversion',
-      blurb: 'Ads that open a conversation or a soft opt-in before the call.',
-      grid: g([25, 250, 70, 40], [40, 500, 60, 30], [100, 750, 50, 10]),
-    },
-    {
-      id: 'vsl',
-      name: 'Direct VSL / application',
-      blurb: 'Ad → video → application → booked call.',
-      grid: g([150, 250, 70, 40], [200, 500, 50, 30], [500, 1000, 30, 10]),
-    },
+    { ...VSL, grid: VSL_GRID.b2b },
+    { ...WEBINAR, grid: WEBINAR_GRID.b2b },
+    { ...DM, grid: g([25, 250, 70, 40], [40, 500, 60, 30], [100, 750, 50, 10]) },
+    { ...FOLLOWER, grid: g([2, 250, 70, 40], [5, 500, 60, 30], [10, 750, 50, 10]) },
   ],
 };
 
 export const MODEL_LABEL: Record<Model, string> = { b2c: 'B2C', b2b: 'B2B' };
+
+/** Who each side targets (Marcel, 2026-11-29). B2C: broad, high-income
+ *  earners, the usual tax planning offer. B2B: business owners. */
+export const MODEL_AUDIENCE: Record<Model, string> = { b2c: 'High-income earners', b2b: 'Business owners' };
 
 /** Clamp anything restored from storage back into sane, finite numbers. */
 export function sanitize(raw: unknown, fallback: CalcInputs): CalcInputs {

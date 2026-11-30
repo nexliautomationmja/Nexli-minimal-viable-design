@@ -27,7 +27,9 @@ import { Field, INPUT } from '@/components/tax-planning/fields';
 import Workbook, { type Tab } from '@/components/roas/Workbook';
 import { trackLeadEvent } from '@/lib/meta-events';
 import {
+  BENCHMARKS,
   DEFAULTS,
+  MODEL_AUDIENCE,
   MODEL_LABEL,
   SCENARIOS,
   breakEvenSales,
@@ -40,7 +42,11 @@ import {
   type ScenarioResult,
 } from '@/lib/roas-calc';
 
-const STORAGE_KEY = 'nexli-roas-calc:v2';
+// v3 (2026-11-29): the CPA defaults. Every earlier visitor's v2 save holds
+// the old ones (the page saves on mount), so they would never see the new
+// numbers without a new key. Saves are keyed by field and sanitized, so the
+// layout can change freely; only new DEFAULTS need a bump.
+const STORAGE_KEY = 'nexli-roas-calc:v3';
 const CTA_HREF = '/agency';
 const HISTORY_MAX = 100;
 
@@ -123,9 +129,134 @@ function ScenarioCard({
         <FunnelStep label="Leads" value={count(r.leads)} />
         <FunnelStep label="Calls" value={count(r.calls)} />
         <FunnelStep label="Showed" value={count(r.showed)} />
-        <FunnelStep label="Sales" value={count(r.sales)} last />
+        <FunnelStep label="Clients" value={count(r.sales)} last />
       </div>
     </div>
+  );
+}
+
+// ── Who each tab is for ─────────────────────────────────────────────────────
+
+/** The two tabs explained (Marcel, 2026-11-29): B2C is broad, high-income
+ *  earners, the usual tax planning offer; B2B is business owners. */
+const AUDIENCE: Record<Model, { tag?: string; who: string; body: string }> = {
+  b2c: {
+    tag: 'Most CPA firms start here',
+    who: 'Broad targeting of high-income earners: W-2 professionals, physicians, executives, anyone with equity or a big year.',
+    body: 'One person decides, so leads cost less and come in larger numbers. Use it for an individual tax planning engagement, the offer most firms run.',
+  },
+  b2b: {
+    who: 'Targeting business owners: S-corp and LLC owners with real profit to plan around.',
+    body: 'Fewer people to reach and each lead costs more, but the engagement is bigger: entity structure, owner pay, multi-year planning.',
+  },
+};
+
+function AudiencePicker({ model, onPick }: { model: Model; onPick: (m: Model) => void }) {
+  return (
+    <div className="mt-8 grid gap-3 sm:mt-10 lg:grid-cols-2 lg:gap-4" role="group" aria-label="Who you are targeting">
+      {(['b2c', 'b2b'] as const).map((m) => {
+        const a = AUDIENCE[m];
+        const on = model === m;
+        return (
+          <button
+            key={m}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onPick(m)}
+            className={`rounded-2xl border p-4 text-left transition-colors sm:p-5 ${
+              on ? 'border-cyan-400/40 bg-gradient-to-br from-blue-500/[0.10] to-cyan-400/[0.06]' : 'border-white/10 bg-white/[0.02] hover:border-white/20'
+            }`}
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <span className={`text-[15px] font-black tracking-tight sm:text-base ${on ? 'text-white' : 'text-white/75'}`}>
+                {MODEL_LABEL[m]} · {MODEL_AUDIENCE[m]}
+              </span>
+              {a.tag && (
+                <span className="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-emerald-300">
+                  {a.tag}
+                </span>
+              )}
+            </div>
+            <div className={`mt-1.5 text-[13.5px] leading-relaxed sm:text-sm ${on ? 'text-white/80' : 'text-white/55'}`}>{a.who}</div>
+            {/* On a phone only the chosen side keeps its second line, so the
+                calculator is not pushed far down the page. */}
+            <div className={`mt-1 text-[13px] leading-relaxed ${on ? 'text-white/60' : 'hidden text-white/40 lg:block'}`}>{a.body}</div>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// ── The numbers to know ─────────────────────────────────────────────────────
+
+const pctRange = (lo: number, hi: number) => `${lo}–${hi}%`;
+const usdRange = (lo: number, hi: number) => `${usd0(lo)}–${usd0(hi)}`;
+
+/**
+ * Every number a firm running ads should know, what it means, and where the
+ * call funnels put it (Marcel, 2026-11-29: they don't know their numbers).
+ * The ranges are read from BENCHMARKS (best to worst), so they cannot drift
+ * from the Benchmarks tab.
+ */
+function NumbersToKnow({ model, spend, price, breakEven }: { model: Model; spend: number; price: number; breakEven: number }) {
+  const vsl = BENCHMARKS[model].find((b) => b.id === 'vsl')?.grid;
+  const web = BENCHMARKS[model].find((b) => b.id === 'webinar')?.grid;
+  const ranges = (lo: (g: Grid) => string) => [vsl && `VSL ${lo(vsl)}`, web && `Webinar ${lo(web)}`].filter(Boolean).join(' · ');
+  const items: { name: string; what: string; range?: string }[] = [
+    { name: 'Monthly ad spend', what: `Your daily budget × 30. Right now ${usd0(spend)}; every number below is measured against it.` },
+    {
+      name: 'Cost per lead',
+      what: 'What one lead costs: a VSL application or a webinar registration.',
+      range: ranges((g) => usdRange(g.best.cpl, g.worst.cpl)),
+    },
+    {
+      name: 'Cost per booked call',
+      what: 'What one booked consultation costs. For a call funnel, the number that matters most.',
+      range: ranges((g) => usdRange(g.best.cpbc, g.worst.cpbc)),
+    },
+    {
+      name: 'Show-up rate',
+      what: 'Out of 100 booked calls, how many people actually show up.',
+      range: ranges((g) => pctRange(g.worst.show, g.best.show)),
+    },
+    {
+      name: 'Close rate',
+      what: 'Out of 100 calls that happen, how many sign an engagement.',
+      range: ranges((g) => pctRange(g.worst.close, g.best.close)),
+    },
+    { name: 'Clients', what: 'Showed calls × close rate, counted as whole clients.' },
+    { name: 'Revenue', what: `Clients × your engagement fee (${usd0(price)} on this tab).` },
+    { name: 'ROAS', what: 'Revenue ÷ ad spend. 1.00x gets the ad spend back; above it, the ads paid for themselves.' },
+    {
+      name: 'Break-even',
+      what: `Clients a month that cover the ad spend: ${count(breakEven)} at ${usd0(price)} and ${usd0(spend)} a month.`,
+    },
+  ];
+  return (
+    <section className="mt-14 sm:mt-20">
+      <Kicker>Know your numbers</Kicker>
+      <h2 className="mt-3 max-w-3xl text-pretty text-2xl sm:text-3xl" style={HEADING}>
+        The numbers every CPA firm running ads <span className={GRADIENT_TEXT}>should know.</span>
+      </h2>
+      <p className="mt-3 max-w-3xl text-[15px] leading-relaxed sm:text-base" style={{ color: MUTED }}>
+        Most firms running ads can&apos;t say what a booked call costs them, or how many clients a month pay for the
+        spend. These nine numbers tell you, with the call-funnel ranges for {MODEL_LABEL[model]} ·{' '}
+        {MODEL_AUDIENCE[model].toLowerCase()}, best case to worst.
+      </p>
+      <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {items.map((it, i) => (
+          <div key={it.name} className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+            <div className="flex items-baseline gap-2">
+              <span className="text-[11px] font-black tabular-nums text-cyan-300/70">{String(i + 1).padStart(2, '0')}</span>
+              <span className="text-[15px] font-extrabold text-white">{it.name}</span>
+            </div>
+            <div className="mt-1.5 text-[13.5px] leading-relaxed text-white/60">{it.what}</div>
+            {it.range && <div className="mt-2 text-[12px] font-semibold tabular-nums text-cyan-200/80">{it.range}</div>}
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 
@@ -192,9 +323,9 @@ function OptIn({ model, inputs, spend, results }: { model: Model; inputs: CalcIn
               Your numbers are on the way.
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-[15px] leading-relaxed sm:text-base" style={{ color: MUTED }}>
-              Check your inbox for the {MODEL_LABEL[model]} breakdown. If you want those numbers in your own
-              ad account, see how the Digital Rainmaker System builds and runs the whole path, from the ad to the
-              booked consultation.
+              Check your inbox for your {MODEL_LABEL[model]} breakdown. If you want those numbers in your own
+              ad account, see how the Digital Rainmaker System builds and runs the whole path for CPA firms, from
+              the ad to the booked consultation.
             </p>
             <a
               href={CTA_HREF}
@@ -213,14 +344,16 @@ function OptIn({ model, inputs, spend, results }: { model: Model; inputs: CalcIn
             <div>
               <Kicker>Keep your numbers</Kicker>
               <h2 className="mt-3 text-pretty text-[1.75rem] sm:text-4xl" style={HEADING}>
-                Get this breakdown <span className={GRADIENT_TEXT}>in your inbox.</span>
+                Get your firm&apos;s numbers <span className={GRADIENT_TEXT}>in your inbox.</span>
               </h2>
+              {/* Only what the email carries: the opt-in sends their own three
+                  scenarios (app/api/forms/roas-calc), not the benchmark tables. */}
               <p className="mt-4 text-[15px] leading-relaxed sm:text-base" style={{ color: MUTED }}>
-                We will email the three scenarios you just built, with the {MODEL_LABEL[model]} benchmarks
-                beside them, so you can check your campaigns against them each month.
+                We will email the three scenarios you just built, so you can check your campaigns against them
+                each month and know when a number slips.
               </p>
               <ul className="mt-5 space-y-2">
-                {['Best, average and worst case side by side', 'The benchmark for every funnel type', 'No spam. Unsubscribe in one click.'].map((t) => (
+                {['Best, average and worst case side by side', 'Your cost per booked call, show rate and close rate', 'No spam. Unsubscribe in one click.'].map((t) => (
                   <li key={t} className="flex items-start gap-2.5 text-sm font-medium text-white/70">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-cyan-300" aria-hidden="true" />
                     {t}
@@ -346,9 +479,10 @@ const SHORTCUTS: readonly [string, string][] = [
 ];
 
 export default function RoasCalculator() {
-  const [tab, setTab] = useState<Tab>('b2b');
+  // B2C first (Marcel, 2026-11-29): tax planning is mainly a B2C offer.
+  const [tab, setTab] = useState<Tab>('b2c');
   /** The last calculator tab, so the cards and opt-in have a model even on Benchmarks. */
-  const [model, setModel] = useState<Model>('b2b');
+  const [model, setModel] = useState<Model>('b2c');
   const [hist, dispatch] = useReducer(historyReducer, { book: DEFAULTS, past: [], future: [] });
   const { book } = hist;
   const loaded = useRef(false);
@@ -413,16 +547,20 @@ export default function RoasCalculator() {
         <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-24 sm:px-6 md:pt-28 lg:px-8">
           {/* ── Hero ── */}
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }} className="max-w-4xl">
-            <Kicker>Free tool · ROAS calculator</Kicker>
+            {/* For CPA firm owners who run ads without knowing their numbers
+                (Marcel, 2026-11-29). */}
+            <Kicker>Free tool for CPA firms · ROAS calculator</Kicker>
             <h1 className="mt-3 text-pretty text-[2.1rem] sm:text-5xl lg:text-[3.4rem]" style={HEADING}>
-              Where your ad numbers <span className={GRADIENT_TEXT}>need to be.</span>
+              You&apos;re running ads. <span className={GRADIENT_TEXT}>Do you know your numbers?</span>
             </h1>
             <p className="mt-4 max-w-3xl text-[15px] leading-relaxed sm:text-lg" style={{ color: MUTED }}>
-              A real spreadsheet, B2C and B2B. Change any blue cell and every formula recalculates: leads, calls,
-              sales, revenue and ROAS for your best, average and worst case. Copy it out or download it with the
-              formulas intact.
+              Here are all of them, for a tax planning offer: cost per lead, cost per booked call, show rate, close
+              rate, clients, revenue, ROAS and break-even, from best case to worst. It is a real spreadsheet: change
+              any blue cell and every formula recalculates, then copy it out or download it with the formulas intact.
             </p>
           </motion.div>
+
+          <AudiencePicker model={model} onPick={switchTab} />
 
           {/* ── Workbook ── */}
           <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.1 }}>
@@ -459,7 +597,9 @@ export default function RoasCalculator() {
           <section className="mt-14 sm:mt-20">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <Kicker>{MODEL_LABEL[model]} · at a glance</Kicker>
+                <Kicker>
+                  {MODEL_LABEL[model]} · {MODEL_AUDIENCE[model]} · at a glance
+                </Kicker>
                 <h2 className="mt-3 text-2xl sm:text-3xl" style={HEADING}>
                   {usd0(spend)} a month in ads <span className={GRADIENT_TEXT}>returns this.</span>
                 </h2>
@@ -467,7 +607,7 @@ export default function RoasCalculator() {
               <div className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5">
                 <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/45">Break even</div>
                 <div className="text-sm font-semibold text-white/70">
-                  <span className="font-black tabular-nums text-white">{count(breakEven)}</span> {breakEven === 1 ? 'sale' : 'sales'} a month at{' '}
+                  <span className="font-black tabular-nums text-white">{count(breakEven)}</span> {breakEven === 1 ? 'client' : 'clients'} a month at{' '}
                   {usd0(inputs.price)}
                 </div>
               </div>
@@ -478,10 +618,12 @@ export default function RoasCalculator() {
               ))}
             </div>
             <div className="mt-4 text-xs leading-relaxed text-white/45">
-              ROAS is revenue ÷ ad spend: 1.00x gets your ad spend back, before any other costs. Sales are rounded to
-              whole clients before revenue is counted, as in the sheet.
+              ROAS is revenue ÷ ad spend: 1.00x gets your ad spend back, before any other costs. Clients are
+              rounded to whole clients before revenue is counted, as in the sheet.
             </div>
           </section>
+
+          <NumbersToKnow model={model} spend={spend} price={inputs.price} breakEven={breakEven} />
 
           <OptIn model={model} inputs={inputs} spend={spend} results={results} />
 
@@ -489,8 +631,8 @@ export default function RoasCalculator() {
             <div className="max-w-4xl text-xs leading-relaxed text-white/45">
               For illustration only. The results are arithmetic on the numbers you enter, not a forecast or a
               promise of any result. Benchmarks are typical ranges, not guarantees; your costs depend on your
-              market, your offer, your creative and the ad platform. Your numbers stay in this browser unless you
-              ask us to email them.
+              market, your offer, your creative and the ad platform. The webinar benchmark is our estimate from
+              published webinar-funnel ranges. Your numbers stay in this browser unless you ask us to email them.
             </div>
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4 pb-4">
               <span className="text-xs font-semibold text-white/40">

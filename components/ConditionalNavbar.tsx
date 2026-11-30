@@ -60,6 +60,9 @@ export default function ConditionalNavbar() {
     // deck chrome as /math: just the logo, no way out but the CTA.
     pathname === '/ai-avatars' ||
     pathname.startsWith('/ai-avatars/') ||
+    // /educational-library, the feed booked prospects binge before the
+    // call. Its own top bar, like an app; same as the Footer's list.
+    pathname === '/educational-library' ||
     // /book, the calendar for a firm that already qualified. A funnel step
     // like /agency/call, so the same bare chrome.
     pathname === '/book' ||

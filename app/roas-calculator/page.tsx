@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// /roas-calculator — a free tool and lead magnet for firm owners.
+// /roas-calculator — a free tool and lead magnet for CPA firm owners.
 //
 // A copy of the ROAS calculator spreadsheet Marcel was given (B2C, B2B and
 // its Benchmarks tab), in Nexli's visual language. The math lives in
@@ -13,9 +13,10 @@ import type { Metadata, Viewport } from 'next';
 import { socialMeta } from '@/lib/seo';
 import RoasCalculator from './roas-client';
 
-const TITLE = 'Free ROAS Calculator for B2B and B2C Ads | Nexli';
+// For CPA firms running ads without knowing their numbers (Marcel, 2026-11-29).
+const TITLE = 'Free ROAS Calculator for CPA Firms Running Ads | Nexli';
 const DESCRIPTION =
-  'See where your ad numbers need to be. Enter your daily budget and offer price, adjust cost per lead, cost per booked call, show-up and close rates, and compare best, average and worst case ROAS against benchmarks.';
+  'Know your ad numbers before you spend another dollar. For a tax planning offer: cost per lead, cost per booked call, show and close rates, clients, revenue, ROAS and break-even, best to worst case, against VSL and webinar benchmarks.';
 
 export const metadata: Metadata = {
   title: TITLE,

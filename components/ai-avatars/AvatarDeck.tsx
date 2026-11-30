@@ -140,7 +140,7 @@ const GRADIENT_WRAP = GRADIENT_TEXT.replace('lg:whitespace-nowrap', '').trim();
  *  not a background loop.
  *
  *  id="watch" is where the AI avatar email's video preview links
- *  (email-templates/broadcast-ai-avatars.html, Marcel 2026-11-23): on a
+ *  (email-templates/booked-nurture/02-ai-avatars.html, Marcel 2026-11-23): on a
  *  phone the cover stacks and the video sits under the headline, so the
  *  link lands on her instead. The scroll margin clears the fixed logo.
  *

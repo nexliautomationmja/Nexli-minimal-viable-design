@@ -40,7 +40,7 @@ import {
   type Cell,
   type Sheet,
 } from '@/lib/roas-sheet';
-import { BENCHMARKS, DEFAULTS, MODEL_LABEL, type CalcInputs, type Grid, type Model, type ScenarioKey } from '@/lib/roas-calc';
+import { BENCHMARKS, DEFAULTS, MODEL_AUDIENCE, MODEL_LABEL, type CalcInputs, type Grid, type Model, type ScenarioKey } from '@/lib/roas-calc';
 
 export type Tab = Model | 'benchmarks';
 
@@ -550,8 +550,9 @@ export default function Workbook({
 
   const editRect = editing ? rect(editing.r, editing.c, editing.r, editing.c) : null;
   const tabs: { id: Tab; label: string; short: string }[] = [
-    { id: 'b2c', label: 'B2C - ROAS Calculator', short: 'B2C' },
-    { id: 'b2b', label: 'B2B - ROAS Calculator', short: 'B2B' },
+    // Named for who they target (Marcel, 2026-11-29), not the sheet's tab names.
+    { id: 'b2c', label: `B2C · ${MODEL_AUDIENCE.b2c}`, short: 'B2C' },
+    { id: 'b2b', label: `B2B · ${MODEL_AUDIENCE.b2b}`, short: 'B2B' },
     { id: 'benchmarks', label: 'Benchmarks', short: 'Benchmarks' },
   ];
 
@@ -623,16 +624,17 @@ export default function Workbook({
                   const grid = v === 'default' ? DEFAULTS[model].grid : BENCHMARKS[model].find((b) => b.id === v)?.grid;
                   if (grid) {
                     onLoad(model, grid);
-                    setNote({ text: `Loaded ${v === 'default' ? 'the sheet’s default numbers' : 'the benchmark'} into B7:D10`, ok: true });
+                    setNote({ text: `Loaded ${v === 'default' ? 'the CPA default numbers' : 'the benchmark'} into B7:D10`, ok: true });
                   }
                 }}
                 className={`${toolBtn} w-full cursor-pointer appearance-none truncate pr-7 [&>option]:bg-slate-900`}
               >
                 <option value="">Load benchmark…</option>
-                <option value="default">Sheet default</option>
+                <option value="default">CPA default (VSL)</option>
                 {BENCHMARKS[model].map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.name}
+                    {b.estimate ? ' (estimates)' : b.lessCommon ? ' (rare for CPAs)' : ''}
                   </option>
                 ))}
               </select>

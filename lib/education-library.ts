@@ -1,0 +1,970 @@
+// ---------------------------------------------------------------------------
+// /educational-library — the feed a booked firm owner binges before the call.
+//
+// THE GOAL (Marcel, 2026-11-30): between booking and the call, the prospect
+// sees everything we would otherwise say on the call, so they arrive having
+// already decided. The call is for when to start, not whether. "Any
+// salesperson plugged into this system just becomes a cashier."
+//
+// THE SHAPE: an Instagram-style feed. The story circles are TOPICS, one per
+// question a firm owner asks before buying, in the order a sale answers
+// them: what this is → how it works → no filming → what's built → the
+// numbers → the price → trust → the call. Value comes before the price on
+// purpose, so the price lands against the numbers.
+//
+// DATA ONLY. No React. components/library/* draws it.
+//
+// EVERY FIGURE IS READ FROM ITS SOURCE, never typed: lib/agency-offer for
+// the price and the claims, lib/see-the-math for the scenarios, lib/roas-calc
+// for the calculator, lib/booking-faq for the answers Daniela gives on the
+// booking page. Change a number there and this feed moves with it.
+//
+// THE RULES THE COPY FOLLOWS (the same as the booked-nurture emails):
+//   - no guarantees and no lead counts; calculator outputs are benchmark
+//     inputs, not a forecast; examples are labelled as examples
+//   - $15,000 is the FLOOR of $15,000–$55,000, never an average
+//   - never "10% of revenue" or "of every sale" (PERFORMANCE_PLAIN)
+//   - no prepay: this is a pre-call page, like /booking-confirmed-b
+//   - "about 21 days"; creative refreshed "typically every 7 to 14 days"
+//   - the firm keeps everything but the ad creative; Marcel runs the account
+//   - avatars are AI-generated and CAST by Nexli, never chosen from a menu
+//   - Daniela is named as AI wherever she speaks for us
+//
+// VIDEOS are Mux PLAYBACK ids, each checked against stream.mux.com before
+// wiring. Durations were read from each asset's storyboard.json.
+//
+// VERTICAL ONLY (Marcel, 2026-11-30). Every video is a 9:16 reel: the
+// creatives, Daniela's clips, the avatar intros. No VSLs and no thank-you or
+// booking-page videos: those are 16:9 and live on their own pages. The
+// VideoMedia type has no landscape option, so one can't slip in.
+//
+// ADDING A CREATIVE (Marcel will add more): upload the vertical video to
+// Mux, check its PLAYBACK id (https://stream.mux.com/<id>.m3u8 returns 200),
+// read its length from https://image.mux.com/<id>/storyboard.json, then add
+// a post with reel() in the topic it argues. A creative that also belongs in
+// the booking page's ad lab goes in lib/ad-creatives first; adReel() reads it
+// from there by id.
+//
+// ADDING A POST: add it to POSTS in its topic's block. `core: true` puts it
+// on the call-prep checklist; keep it to one or two per topic, or the
+// checklist stops meaning "the essentials".
+// ---------------------------------------------------------------------------
+
+import {
+  AGENCY_ENGAGEMENT_HIGH,
+  AGENCY_ENGAGEMENT_LOW,
+  AGENCY_FIRM_SPOTS,
+  AGENCY_INCLUDED,
+  AGENCY_LAUNCH_DAYS,
+  AGENCY_MIN_AD_BUDGET,
+  AGENCY_PERFORMANCE_PERCENT,
+  AGENCY_RETAINER_MONTHLY,
+  AGENCY_RETAINER_TERM_MONTHS,
+  BIG_MONTH,
+  PERFORMANCE_PLAIN,
+  PERFORMANCE_SIMPLE_RULE,
+  PERFORMANCE_THRESHOLD,
+  PERFORMANCE_YOURS,
+  QUIET_MONTH,
+  usd,
+} from '@/lib/agency-offer';
+import { ROAS_CALCULATOR_PATH } from '@/lib/advisory-config';
+import {
+  DEMO_FIRM_NAME,
+  DEMO_FIRM_SITE_PATH,
+  VSL_CALL_NAME,
+} from '@/lib/demo-config';
+import { AI_AVATARS, DANIELA_PAGE_VIDEO, avatarBySlug } from '@/lib/ai-avatars';
+import { CANDOR_OBJECTIONS, type CandorClip } from '@/lib/candor-objections';
+import { INTRO_CHAPTERS, INTRO_PLAYBACK_ID } from '@/lib/candor-intro';
+import { AD_CREATIVES } from '@/lib/ad-creatives';
+import { BOOKING_B_FAQ } from '@/lib/booking-faq';
+import { AD_SPEND, MONTHLY_TOTAL, PLAN_FEE, SCENARIOS, chain, times } from '@/lib/see-the-math';
+import { BENCHMARKS, DEFAULTS, breakEvenSales, run } from '@/lib/roas-calc';
+
+// ── Types ──────────────────────────────────────────────────────────────────
+
+export type TopicId = 'start' | 'system' | 'avatars' | 'build' | 'numbers' | 'price' | 'trust' | 'call';
+
+export interface LibraryTopic {
+  id: TopicId;
+  /** Under the story circle. Short: it sits under a 64px circle on a phone. */
+  label: string;
+  /** The question the topic answers, in the firm owner's voice. */
+  question: string;
+  /** The story circle's picture. */
+  cover: string;
+}
+
+export type LibraryAuthor =
+  | { kind: 'nexli' }
+  | { kind: 'daniela' }
+  | { kind: 'marcel' };
+
+/**
+ * A vertical video: every video in the library is 9:16 (Marcel, 2026-11-30:
+ * "vertical style content only"). There is deliberately no landscape option,
+ * so a VSL or the booking page's welcome video cannot be added by mistake.
+ */
+export interface VideoMedia {
+  kind: 'video';
+  playbackId: string;
+  /** Mux Data's video_title. The same asset keeps the title it has elsewhere. */
+  title: string;
+  /** The second Mux takes the poster from. Always set: unset is mid-asset. */
+  posterTime: number;
+  /** Our own still instead of Mux's frame (an avatar's portrait.webp). */
+  poster?: string;
+  /** A chapter of a longer clip: where it starts and ends, in seconds. */
+  start?: number;
+  end?: number;
+  /** Length of what plays, in seconds (end − start for a chapter). */
+  seconds: number;
+}
+
+export interface ImageMedia {
+  kind: 'image';
+  src: string;
+  alt: string;
+  /** width ÷ height of the file, so the frame reserves its space. */
+  ratio: number;
+}
+
+/**
+ * A designed 4:5 card, the way Nexli's own posts look: a kicker, a title
+ * and one of a body, a list or a worked sum. In a title, *starred words*
+ * render in the brand gradient.
+ */
+export interface TextCard {
+  kind: 'text';
+  kicker?: string;
+  title: string;
+  body?: string;
+  list?: string[];
+  /** A worked sum, top to bottom; the last row is the answer. */
+  sum?: { label: string; value: string }[];
+  /** The glow behind it: blue by default, green for good news, warm for a problem. */
+  tone?: 'blue' | 'green' | 'warm';
+}
+
+/** A screenshot shown inside a phone or a browser, on a 4:5 card with a title. */
+export interface ShowcaseCard {
+  kind: 'showcase';
+  kicker: string;
+  title: string;
+  device: 'phone' | 'browser';
+  image: ImageMedia;
+}
+
+export type Slide = VideoMedia | TextCard | ShowcaseCard | ImageMedia;
+
+export interface CarouselMedia {
+  kind: 'carousel';
+  slides: Slide[];
+}
+
+export type PostMedia = Slide | CarouselMedia;
+
+export interface LibraryPost {
+  /** Stable: it keys the viewer's seen/liked/saved state and the #p-<id> link. */
+  id: string;
+  topic: TopicId;
+  author: LibraryAuthor;
+  media: PostMedia;
+  /** IG-style: the first line is the hook. Paragraphs split on a blank line. */
+  caption: string;
+  /** The objection this post answers, in their voice. Shown under the caption. */
+  answers?: string;
+  /** The link bar under the media, the way a sponsored post carries one. */
+  cta?: { label: string; href: string };
+  /** On the call-prep checklist. */
+  core?: boolean;
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+
+/** A clip from lib/candor-objections or a chapter of Daniela's intro, as a reel. */
+function clip(c: CandorClip, end?: number): VideoMedia {
+  const start = c.startTime ?? 0;
+  const len = c.muxPlaybackId === INTRO_PLAYBACK_ID ? (end ?? INTRO_SECONDS) - start : CLIP_SECONDS[c.id] ?? 30;
+  return {
+    kind: 'video',
+    playbackId: c.muxPlaybackId,
+    // Candor's own title for the clip, so Mux Data keeps one asset's numbers together.
+    title: `Candor — ${c.id}`,
+    posterTime: c.posterTime,
+    start: start || undefined,
+    end,
+    seconds: Math.round(len),
+  };
+}
+
+/** Lengths read from each asset's storyboard.json (2026-11-30). */
+const INTRO_SECONDS = 142.5;
+const CLIP_SECONDS: Record<string, number> = { burned: 21.1, referrals: 26.7, january: 27, diy: 21.2, capacity: 21 };
+
+function objection(id: string): CandorClip {
+  const o = CANDOR_OBJECTIONS.find((x) => x.id === id);
+  if (!o) throw new Error(`education-library: no Candor objection "${id}"`);
+  return o;
+}
+function chapter(id: string): { clip: CandorClip; end?: number } {
+  const i = INTRO_CHAPTERS.findIndex((x) => x.id === id);
+  if (i < 0) throw new Error(`education-library: no intro chapter "${id}"`);
+  // A chapter runs to the next one's start; the last runs to the end.
+  return { clip: INTRO_CHAPTERS[i], end: INTRO_CHAPTERS[i + 1]?.startTime };
+}
+/** A booking-page answer, by the start of its question, so this feed says what the page says. */
+function faq(startsWith: string): string {
+  const f = BOOKING_B_FAQ.find((x) => x.question.startsWith(startsWith));
+  if (!f) throw new Error(`education-library: no booking FAQ starting "${startsWith}"`);
+  return f.answer;
+}
+function adCreative(id: string) {
+  const a = AD_CREATIVES.find((x) => x.id === id);
+  if (!a) throw new Error(`education-library: no ad creative "${id}"`);
+  return a;
+}
+
+/**
+ * A vertical video from Mux, as a reel. The one way to add a creative that
+ * isn't in lib/ad-creatives: reel('<playback id>', 'Ad creative — <angle>', 45).
+ * The title is Mux Data's video_title; reuse the asset's title from any
+ * other page that plays it, so its numbers stay together.
+ */
+export function reel(playbackId: string, title: string, seconds: number, posterTime = 0): VideoMedia {
+  return { kind: 'video', playbackId, title, posterTime, seconds: Math.round(seconds) };
+}
+
+/** A video creative from lib/ad-creatives (the booking page's ad lab), as a reel. */
+function adReel(id: string, seconds: number): VideoMedia {
+  const a = adCreative(id);
+  if (!a.muxPlaybackId) throw new Error(`education-library: ad creative "${id}" has no Mux video`);
+  return reel(a.muxPlaybackId, `Ad creative — ${a.angle}`, seconds);
+}
+
+// ── The numbers the posts quote ────────────────────────────────────────────
+
+/** The calculator at its CPA defaults, B2C: the same figures as email 1. */
+const ROAS = (() => {
+  const d = DEFAULTS.b2c;
+  const { spend, results } = run(d);
+  const avg = results.average;
+  return {
+    daily: d.daily,
+    spend,
+    price: d.price,
+    calls: Math.round(avg.calls),
+    clients: avg.salesRounded,
+    revenue: avg.revenue,
+    roas: avg.roas.toFixed(1),
+    breakEven: breakEvenSales(spend, d.price),
+  };
+})();
+
+/** /math's three scenarios, from $5,000 a month in ads. */
+const MATH = SCENARIOS.map((s) => ({ s, c: chain(s) }));
+
+/** The VSL call-funnel ranges for high-income earners, best to worst. */
+const VSL_B2C = BENCHMARKS.b2c.find((b) => b.id === 'vsl')!.grid;
+
+const DANIELA_CHAPTERS = {
+  system: chapter('intro-system'),
+  creative: chapter('intro-creative'),
+  meta: chapter('intro-meta'),
+  math: chapter('intro-math'),
+  risk: chapter('intro-risk'),
+};
+
+const FEATURED_AVATARS = ['abbey', 'jasmine', 'donna', 'sofia']
+  .map((slug) => avatarBySlug(slug))
+  .filter((a): a is NonNullable<typeof a> => !!a?.playbackId);
+
+/** Lengths of the featured avatars' intros, read from storyboard.json. */
+const AVATAR_SECONDS: Record<string, number> = { abbey: 6.8, jasmine: 6.1, donna: 7.8, sofia: 6.2 };
+
+// ── Topics: the story circles, in the order a sale answers them ───────────
+
+export const TOPICS: LibraryTopic[] = [
+  { id: 'start', label: 'Start here', question: 'What should I see before the call?', cover: '/ai-avatars/daniela/portrait.webp' },
+  { id: 'system', label: 'How it works', question: 'How does this actually bring me clients?', cover: '/ads/thanksgiving-number.webp' },
+  { id: 'avatars', label: 'No filming', question: 'Do I have to be on camera?', cover: '/ai-avatars/abbey/portrait.webp' },
+  { id: 'build', label: 'What you get', question: 'What exactly am I paying for?', cover: '/library/website-phone.jpg' },
+  { id: 'numbers', label: 'The math', question: 'Will ads make money for my firm?', cover: '/library/roas-phone.jpg' },
+  { id: 'price', label: 'The price', question: "What's the catch?", cover: '/library/price-phone.jpg' },
+  { id: 'trust', label: 'Trust', question: "I've been burned before. Why you?", cover: '/library/marcel.webp' },
+  { id: 'call', label: 'Your call', question: 'What happens on the call?', cover: '/email/candor/candor.jpg' },
+];
+
+// ── The posts ─────────────────────────────────────────────────────────────
+
+export const POSTS: LibraryPost[] = [
+  // ── Start here ──────────────────────────────────────────────────────────
+  {
+    // The whole of Daniela's Candor intro, the overview. Its sections are
+    // also their own posts further down, in the topics they answer.
+    id: 'daniela-intro',
+    topic: 'start',
+    author: { kind: 'daniela' },
+    core: true,
+    media: reel(INTRO_PLAYBACK_ID, 'Candor — intro story', INTRO_SECONDS),
+    caption:
+      'The whole system in under two and a half minutes: why tax planning is the way in, how the ads find the right owners without you on camera, the math, and the risk.\n\nIf you watch one thing before the call, make it this. Each part also has its own short post further down.',
+    answers: 'How does this actually work?',
+  },
+  {
+    id: 'how-to-use',
+    topic: 'start',
+    author: { kind: 'nexli' },
+    core: true,
+    media: {
+      kind: 'carousel',
+      slides: [
+        {
+          kind: 'text',
+          kicker: 'Before your call',
+          title: 'Everything we’d tell you on the call. *Before the call.*',
+          body: 'Nothing is held back for the meeting. Swipe to see how this works.',
+        },
+        {
+          kind: 'text',
+          kicker: 'Every post answers one question',
+          title: 'The questions firm owners ask *before they buy.*',
+          list: TOPICS.slice(1).map((t) => t.question),
+        },
+        {
+          kind: 'text',
+          kicker: 'Go at your own pace',
+          title: 'Each topic gets a tick when you’ve *seen the essentials.*',
+          body: 'By the time we speak, the only question left should be when you’d like to start.',
+          tone: 'green',
+        },
+      ],
+    },
+    caption:
+      'New here? Swipe through. This feed is the whole Digital Rainmaker System, in posts that take a minute or two each: the ads, the avatars, the website and portal, the math and the price.',
+  },
+  {
+    id: 'one-thing-first',
+    topic: 'start',
+    author: { kind: 'marcel' },
+    media: {
+      kind: 'text',
+      kicker: 'One thing first',
+      title: 'Accept the invite, or reply *CONFIRM.*',
+      body: 'To the calendar invite or the text we sent when you booked. That’s all we need to hold your time.',
+      tone: 'green',
+    },
+    caption:
+      'Before anything else in here: accept the calendar invite, or reply CONFIRM to our text. That’s all it takes to hold the time.\n\nThen scroll. Write down anything this feed doesn’t answer, and we’ll walk through every one on the call.',
+  },
+
+  // ── How it works ────────────────────────────────────────────────────────
+  {
+    id: 'tax-planning-first',
+    topic: 'system',
+    author: { kind: 'daniela' },
+    core: true,
+    media: clip(DANIELA_CHAPTERS.system.clip, DANIELA_CHAPTERS.system.end),
+    caption:
+      'Going from $1 million to $10 million is often easier than going from zero to $1 million. If your firm has flatlined, it’s rarely a talent problem. It’s a system problem.\n\nThe system starts with tax planning as your acquisition strategy, not one more service on the menu. A planning client is worth far more than a returns client, and usually stays for bookkeeping and payroll too. Then a funnel with a qualifier keeps the wrong clients off your calendar.',
+    answers: 'Why lead with tax planning?',
+  },
+  {
+    id: 'creative-targets',
+    topic: 'system',
+    author: { kind: 'daniela' },
+    core: true,
+    media: clip(DANIELA_CHAPTERS.meta.clip, DANIELA_CHAPTERS.meta.end),
+    caption:
+      'The creative does the targeting. The video, the photo and the copy underneath tell Meta who an ad is for, and Meta puts it in front of them.\n\nMeta’s Andromeda update tends to favor advertisers who feed it lots of fresh creative, so yours is refreshed typically every 7 to 14 days, depending on performance.',
+    answers: 'How do the ads find the right people?',
+  },
+  {
+    id: 'ad-thanksgiving',
+    topic: 'system',
+    author: { kind: 'nexli' },
+    media: adReel('thanksgiving', 88.2),
+    caption: `An example ad from our creative library: “${adCreative('thanksgiving').primaryText.split('.')[0]}.”\n\nThe angle is the call that came too late. It speaks to the high earner who already suspects they’re overpaying, and offers a conversation, not a sales pitch for a firm. Every client’s ads are made for that client.`,
+    answers: 'What do the ads actually look like?',
+  },
+  {
+    id: 'ad-statics',
+    topic: 'system',
+    author: { kind: 'nexli' },
+    media: {
+      kind: 'carousel',
+      slides: ['not-normal', 'before-year-close', 'compounding'].map((id) => {
+        const a = adCreative(id);
+        return { kind: 'image' as const, src: a.src!, alt: `Example ad: ${a.angle}`, ratio: 9 / 16 };
+      }),
+    },
+    caption:
+      'Same argument, different formats. We test an angle as a video and as a static, run several at once, and let the spend decide which one keeps running.\n\nOne perfect ad is a guess. Several angles at once is a test.',
+  },
+  {
+    id: 'ad-overpaid',
+    topic: 'system',
+    author: { kind: 'nexli' },
+    media: adReel('overpaid', 52.6),
+    caption: `“${adCreative('overpaid').primaryText.split('.').slice(0, 3).join('.')}.”\n\nAnother example from the library, closing on our demo firm, ${DEMO_FIRM_NAME}. Yours closes on yours.`,
+  },
+  {
+    id: 'ad-tier-list',
+    topic: 'system',
+    author: { kind: 'nexli' },
+    media: adReel('tier-list', 259.5),
+    caption: `“${adCreative('tier-list').primaryText.split('. ').slice(0, 2).join('. ')}.”\n\nA longer example from the library: tax strategies ranked from S-tier to D-tier. Teaching first is how an ad earns the call from someone who’d never answer a cold pitch.`,
+  },
+  {
+    id: 'never-one-ad',
+    topic: 'system',
+    author: { kind: 'nexli' },
+    media: {
+      kind: 'carousel',
+      slides: [
+        { kind: 'text', kicker: 'How we run your ads', title: 'One perfect ad is *a guess.*', body: 'Several angles at once is a test. So we never run just one.', tone: 'warm' },
+        {
+          kind: 'text',
+          kicker: 'A month inside the account',
+          title: 'Some angles *scale.* Some get paused.',
+          list: [
+            'Scaling: the angles bringing in calls get more of the budget',
+            'Testing: new angles run against them',
+            'Paused: what isn’t working stops, and you hear why in the weekly update',
+          ],
+        },
+        {
+          kind: 'text',
+          kicker: 'Fresh creative',
+          title: 'Refreshed typically every *7 to 14 days.*',
+          body: 'Meta’s Andromeda update tends to favor advertisers who feed it lots of fresh creative. An ad that runs for months gets tired, and tired ads get expensive.',
+        },
+        {
+          kind: 'text',
+          kicker: 'Your part',
+          title: 'You never write a script or *film a frame.*',
+          body: 'We write it, produce it and run it. Your job is the calls.',
+          tone: 'green',
+        },
+      ],
+    },
+    caption: 'What a campaign looks like from the inside, and why the creative never sits still.',
+  },
+  {
+    id: 'referrals',
+    topic: 'system',
+    author: { kind: 'daniela' },
+    media: clip(objection('referrals')),
+    caption: '“Most of my work comes from referrals, and that has worked well. Why would I pay for ads?”\n\nDaniela answers it in under 30 seconds.',
+    answers: 'Referrals work fine for me.',
+  },
+
+  // ── No filming: the avatars ─────────────────────────────────────────────
+  {
+    id: 'agencies-dont-want-this',
+    topic: 'avatars',
+    author: { kind: 'daniela' },
+    core: true,
+    media: {
+      kind: 'video',
+      playbackId: DANIELA_PAGE_VIDEO!.playbackId,
+      title: 'AI avatar: Daniela',
+      posterTime: DANIELA_PAGE_VIDEO!.posterTime,
+      seconds: DANIELA_PAGE_VIDEO!.seconds,
+    },
+    caption:
+      '“Ad agencies don’t want you to see this.” Most agencies need you on camera, recording video after video while you run your firm, so their ads have something to run.\n\nWe don’t. Your ads are made with an AI-generated avatar, cast for your firm. Daniela is AI-generated too.',
+    answers: 'Do I have to be on camera?',
+    cta: { label: 'See the AI avatars', href: '/ai-avatars' },
+  },
+  {
+    id: 'no-camera',
+    topic: 'avatars',
+    author: { kind: 'daniela' },
+    media: clip(DANIELA_CHAPTERS.creative.clip, DANIELA_CHAPTERS.creative.end),
+    caption:
+      'If you’ve hired an agency before, you know the drill: scripts, filming days, recording video after video while running your firm.\n\nWith AI-generated creative you don’t get on camera, and you don’t have to become a YouTube or Instagram influencer.',
+    answers: 'I don’t have time to make content.',
+  },
+  {
+    id: 'meet-the-avatars',
+    topic: 'avatars',
+    author: { kind: 'nexli' },
+    media: {
+      kind: 'carousel',
+      slides: [
+        ...FEATURED_AVATARS.map(
+          (a): VideoMedia => ({
+            kind: 'video',
+            playbackId: a.playbackId!,
+            title: `AI avatar: ${a.name}`,
+            posterTime: 0,
+            poster: `/ai-avatars/${a.slug}/portrait.webp`,
+            seconds: Math.round(AVATAR_SECONDS[a.slug] ?? 7),
+          }),
+        ),
+        {
+          kind: 'text',
+          kicker: 'The library',
+          title: `${AI_AVATARS.length} avatars. *One per firm.*`,
+          body: 'While you’re our client, no other client’s ads use yours. Every one is AI-generated.',
+          tone: 'green',
+        },
+      ],
+    },
+    caption: `Swipe to meet four of them: ${FEATURED_AVATARS.map((a) => a.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}. Every one is AI-generated, and none is a stock face another agency runs for every client.`,
+    cta: { label: `Browse all ${AI_AVATARS.length} avatars`, href: '/ai-avatars#library' },
+  },
+  {
+    id: 'own-avatar',
+    topic: 'avatars',
+    author: { kind: 'nexli' },
+    core: true,
+    media: {
+      kind: 'carousel',
+      slides: [
+        { kind: 'text', kicker: 'The problem', title: 'Most agencies run *the same ads* for every client.', body: 'Same people, same ad, a different firm’s name on it.', tone: 'warm' },
+        { kind: 'text', kicker: 'What it costs you', title: 'Firms that look the same *get priced the same.*', body: 'That’s ad fatigue, and it turns your firm into a commodity.', tone: 'warm' },
+        { kind: 'text', kicker: 'One avatar, one firm', title: 'While you’re a client, *no other client’s ads use yours.*', body: 'Your firm gets its own face, which is how it becomes a brand.' },
+        {
+          kind: 'text',
+          kicker: 'Cast, not picked from a menu',
+          title: 'We cast it from your firm, your market and *the clients you want.*',
+          body: 'Who appears in an ad changes who Meta shows it to, so the face is a targeting decision.',
+        },
+        { kind: 'text', kicker: 'And your part', title: 'Nobody at your firm *films anything.*', body: 'Every avatar is AI-generated. We write, produce and refresh the ads.', tone: 'green' },
+      ],
+    },
+    caption: 'Why your firm gets its own face in its ads, and why we cast it instead of handing you a catalogue.',
+    answers: 'Won’t I look like every other firm?',
+    cta: { label: 'See how the avatars work', href: '/ai-avatars' },
+  },
+
+  // ── What you get ────────────────────────────────────────────────────────
+  {
+    id: 'website',
+    topic: 'build',
+    author: { kind: 'nexli' },
+    core: true,
+    media: {
+      kind: 'showcase',
+      kicker: 'Your website',
+      title: 'The website a high earner *judges you by.*',
+      device: 'phone',
+      image: { kind: 'image', src: '/library/website-phone.jpg', alt: `The ${DEMO_FIRM_NAME} demo website on a phone`, ratio: 780 / 1688 },
+    },
+    caption: `This is ${DEMO_FIRM_NAME}, our demo firm. A real website, built to turn a tax planning prospect into a booked call. Yours is built the same way, on your own domain and in your brand.\n\nIt’s live. Tap through and click around.`,
+    answers: 'I already have a website.',
+    cta: { label: 'Open the live demo site', href: DEMO_FIRM_SITE_PATH },
+  },
+  {
+    id: 'portal',
+    topic: 'build',
+    author: { kind: 'nexli' },
+    media: {
+      kind: 'showcase',
+      kicker: 'Your client portal',
+      title: 'Where your clients *sign, upload and pay.*',
+      device: 'browser',
+      image: { kind: 'image', src: '/email/system/portal.jpg', alt: 'The branded client portal', ratio: 1200 / 722 },
+    },
+    caption:
+      'Your branded client portal: engagement letters with legally binding e-signature, tax organizers that ask by entity type and chase the documents, invoicing with online payments, and secure messaging. The part your clients log into every year.',
+    cta: { label: 'See the portal demo', href: '/booking-confirmed-b#portal' },
+  },
+  {
+    id: 'included',
+    topic: 'build',
+    author: { kind: 'nexli' },
+    core: true,
+    media: {
+      kind: 'carousel',
+      slides: [
+        { kind: 'text', kicker: 'What’s included', title: 'Everything, for *one monthly fee.*', body: 'No setup fee. Swipe for the list.' },
+        { kind: 'text', kicker: 'Built for you', title: 'The system', list: AGENCY_INCLUDED.slice(0, 5) },
+        { kind: 'text', kicker: 'Run for you', title: 'The growth', list: AGENCY_INCLUDED.slice(5) },
+      ],
+    },
+    caption: 'We don’t sell the pieces separately, because they don’t work separately.',
+    answers: 'What exactly am I paying for?',
+  },
+  {
+    id: 'first-21-days',
+    topic: 'build',
+    author: { kind: 'nexli' },
+    media: {
+      kind: 'carousel',
+      slides: [
+        { kind: 'text', kicker: 'Day 0', title: 'You sign. *That’s the whole commitment.*', body: `You sign the agreement and pay the first month, ${usd(AGENCY_RETAINER_MONTHLY)}. There’s no setup fee for the build.` },
+        { kind: 'text', kicker: 'Days 1–3', title: 'We collect *assets and access.*', body: 'Logo, bios, services, your ad account and domain. This is the only part that needs you.' },
+        {
+          kind: 'text',
+          kicker: `By day ${AGENCY_LAUNCH_DAYS}`,
+          title: '*Everything is live.*',
+          body: 'Website, client portal, funnel, automations, texting registration, your ad account and invoicing, all of it yours.',
+          tone: 'green',
+        },
+        {
+          kind: 'text',
+          kicker: `From day ${AGENCY_LAUNCH_DAYS}`,
+          title: 'Campaigns run. *Your calendar fills.*',
+          body: 'Screened tax-planning prospects start booking onto your calendar. We report every week, so you see the pace rather than waiting to find out.',
+        },
+      ],
+    },
+    caption: `What happens after you sign. The build takes about ${AGENCY_LAUNCH_DAYS} days, and the variable is how fast your assets come back, plus the ad platform’s and the carriers’ own reviews, which nobody controls.`,
+    answers: 'How soon is it running?',
+  },
+  {
+    id: 'what-you-own',
+    topic: 'build',
+    author: { kind: 'nexli' },
+    media: { kind: 'text', kicker: 'What do I actually own?', title: 'Everything but *the ad creative.*', body: 'The website, the portal, the funnel, the automations, your domain, your ad account and your client data are yours.' },
+    caption: faq('What do I actually own'),
+    answers: 'What if we part ways?',
+  },
+  {
+    id: 'security',
+    topic: 'build',
+    author: { kind: 'nexli' },
+    media: {
+      kind: 'text',
+      kicker: 'Your clients’ data',
+      title: 'Encrypted at rest. *Encrypted in transit.*',
+      list: ['AES-256 at rest, TLS in transit', 'Built to GLBA/FTC Safeguards', 'IRS Publication 4557', 'Per-client access: no client sees another'],
+    },
+    caption: faq('How secure'),
+    answers: 'Is it secure enough for client data?',
+  },
+
+  // ── The math ────────────────────────────────────────────────────────────
+  {
+    id: 'the-math',
+    topic: 'numbers',
+    author: { kind: 'daniela' },
+    core: true,
+    media: clip(DANIELA_CHAPTERS.math.clip, DANIELA_CHAPTERS.math.end),
+    caption: `The math, in half a minute. A booked call typically runs $150 to $250 with winning creatives, so ${usd(AD_SPEND)} a month in ads is roughly 20 to 33 booked calls. Tax planning engagements usually land between ${usd(AGENCY_ENGAGEMENT_LOW)} and ${usd(AGENCY_ENGAGEMENT_HIGH)}.\n\nThese are examples, not promises.`,
+    answers: 'Will ads make money for my firm?',
+  },
+  {
+    id: 'see-the-math',
+    topic: 'numbers',
+    author: { kind: 'nexli' },
+    core: true,
+    media: {
+      kind: 'showcase',
+      kicker: 'See the Math',
+      title: `What ${usd(AD_SPEND)} a month in ads *can turn into.*`,
+      device: 'browser',
+      image: { kind: 'image', src: '/email/math/scenarios.jpg', alt: 'The three scenarios from See the Math', ratio: 1200 / 675 },
+    },
+    caption: `Three scenarios from ${usd(AD_SPEND)} a month in ads and a ${usd(PLAN_FEE)} plan, every step rounded down:\n\n${MATH.map(
+      ({ s, c }) => `${s.label}: ${c.bookedCalls} booked calls → ${c.callsHeld} held → ${c.clients} clients, ${usd(c.newFees)} in new fees, ${times(c.multiple)} the whole monthly bill`,
+    ).join('\n')}\n\nThe whole monthly bill is our fee and your ads, ${usd(MONTHLY_TOTAL)}. Examples, not promises: every assumption is on the page.`,
+    cta: { label: 'Open See the Math', href: '/math' },
+  },
+  {
+    id: 'roas-calculator',
+    topic: 'numbers',
+    author: { kind: 'nexli' },
+    media: {
+      kind: 'showcase',
+      kicker: 'ROAS calculator',
+      title: 'Do you know what one booked call *costs you?*',
+      device: 'phone',
+      image: { kind: 'image', src: '/library/roas-phone.jpg', alt: 'The ROAS calculator’s results on a phone', ratio: 780 / 1688 },
+    },
+    caption: `Most firms running ads can’t say. Put in your daily budget and your fee, and the calculator shows cost per lead, booked calls, show rate, clients, revenue and ROAS, best case to worst.\n\nAt its defaults (${usd(ROAS.daily)} a day, about ${usd(ROAS.spend)} a month, a ${usd(ROAS.price)} fee), the average case is about ${ROAS.calls} booked calls, ${ROAS.clients} clients, ${usd(ROAS.revenue)} and ${ROAS.roas}x. ${ROAS.breakEven === 1 ? 'One client covers' : `${ROAS.breakEven} clients cover`} the ads. Benchmark inputs, not a forecast for your firm.`,
+    answers: 'I don’t know my numbers.',
+    cta: { label: 'Open the ROAS calculator', href: ROAS_CALCULATOR_PATH },
+  },
+  {
+    id: 'nine-numbers',
+    topic: 'numbers',
+    author: { kind: 'nexli' },
+    media: {
+      kind: 'carousel',
+      slides: [
+        { kind: 'text', kicker: 'Save this one', title: 'The 9 numbers every firm running ads *should know.*', body: 'With the VSL call-funnel ranges for high-income earners, best case to worst.' },
+        {
+          kind: 'text',
+          kicker: 'What it costs',
+          title: 'Spend, leads, *calls*',
+          list: [
+            'Monthly ad spend: your daily budget × 30',
+            `Cost per lead: ${usd(VSL_B2C.best.cpl)}–${usd(VSL_B2C.worst.cpl)}`,
+            `Cost per booked call: ${usd(VSL_B2C.best.cpbc)}–${usd(VSL_B2C.worst.cpbc)}, the number that matters most`,
+          ],
+        },
+        {
+          kind: 'text',
+          kicker: 'What converts',
+          title: 'Show-ups, closes, *clients*',
+          list: [
+            `Show-up rate: ${VSL_B2C.worst.show}–${VSL_B2C.best.show}% of booked calls happen`,
+            `Close rate: ${VSL_B2C.worst.close}–${VSL_B2C.best.close}% of calls that happen sign`,
+            'Clients: calls that happen × close rate, in whole clients',
+          ],
+        },
+        {
+          kind: 'text',
+          kicker: 'What it returns',
+          title: 'Revenue, ROAS, *break-even*',
+          list: ['Revenue: clients × your engagement fee', 'ROAS: revenue ÷ ad spend; above 1x, the ads paid for themselves', 'Break-even: clients a month that cover the ad spend'],
+          tone: 'green',
+        },
+      ],
+    },
+    caption: 'If you’re running ads, or about to, these are the numbers to know cold. The calculator works all nine out for your own budget and fee.',
+    cta: { label: 'Run your own numbers', href: ROAS_CALCULATOR_PATH },
+  },
+  {
+    id: 'capacity',
+    topic: 'numbers',
+    author: { kind: 'daniela' },
+    media: clip(objection('capacity')),
+    caption: '“What if this works and my firm can’t service the clients it brings in?” The best problem a firm can have. Daniela’s answer, in 20 seconds.',
+    answers: 'What if I can’t handle the volume?',
+  },
+
+  // ── The price ───────────────────────────────────────────────────────────
+  {
+    id: 'the-price',
+    topic: 'price',
+    author: { kind: 'nexli' },
+    core: true,
+    media: {
+      kind: 'showcase',
+      kicker: 'The price',
+      title: `${usd(AGENCY_RETAINER_MONTHLY)} a month. *No setup fee.*`,
+      device: 'phone',
+      image: { kind: 'image', src: '/library/price-phone.jpg', alt: 'The pricing on the booking page', ratio: 780 / 1688 },
+    },
+    caption: `${usd(AGENCY_RETAINER_MONTHLY)} a month, with no setup fee, ${AGENCY_RETAINER_TERM_MONTHS} months at a time. Your ad budget is separate: at least ${usd(AGENCY_MIN_AD_BUDGET)} a month, paid straight to Meta on your own card. It never passes through us.\n\nPlus ${AGENCY_PERFORMANCE_PERCENT} performance pay, which is not what it sounds like. The next post works it out.`,
+    answers: 'What does it cost?',
+    cta: { label: 'See the full pricing', href: '/booking-confirmed-b#price' },
+  },
+  {
+    id: 'performance-pay',
+    topic: 'price',
+    author: { kind: 'nexli' },
+    core: true,
+    media: {
+      kind: 'carousel',
+      slides: [
+        { kind: 'text', kicker: 'Performance pay', title: `It’s not ${AGENCY_PERFORMANCE_PERCENT} of *every sale.*`, body: PERFORMANCE_SIMPLE_RULE },
+        {
+          kind: 'text',
+          kicker: 'A quiet month',
+          title: `${AGENCY_PERFORMANCE_PERCENT} is ${usd(QUIET_MONTH.share)}. *Nothing more to pay.*`,
+          sum: [
+            { label: 'Collected from clients the ads brought', value: usd(QUIET_MONTH.collected) },
+            { label: 'Minus your ad spend', value: `−${usd(QUIET_MONTH.adSpend)}` },
+            { label: 'Minus commissions', value: `−${usd(QUIET_MONTH.commissions)}` },
+            { label: 'Net attributed revenue', value: usd(QUIET_MONTH.net) },
+            { label: `Invoiced on top of the ${usd(AGENCY_RETAINER_MONTHLY)}`, value: usd(QUIET_MONTH.additional) },
+          ],
+          tone: 'green',
+        },
+        {
+          kind: 'text',
+          kicker: 'A big month',
+          title: `${AGENCY_PERFORMANCE_PERCENT} is ${usd(BIG_MONTH.share)}. *You already paid ${usd(BIG_MONTH.credit)}.*`,
+          sum: [
+            { label: 'Collected from clients the ads brought', value: usd(BIG_MONTH.collected) },
+            { label: 'Minus your ad spend', value: `−${usd(BIG_MONTH.adSpend)}` },
+            { label: 'Minus commissions', value: `−${usd(BIG_MONTH.commissions)}` },
+            { label: 'Net attributed revenue', value: usd(BIG_MONTH.net) },
+            { label: `${AGENCY_PERFORMANCE_PERCENT} of the ${usd(BIG_MONTH.above)} above ${usd(PERFORMANCE_THRESHOLD)}`, value: usd(BIG_MONTH.additional) },
+          ],
+        },
+        {
+          kind: 'text',
+          kicker: 'What counts',
+          title: 'Only revenue from *the clients our ads bring you.*',
+          body: `${PERFORMANCE_YOURS} It isn’t your firm’s revenue, and it isn’t your net profit.`,
+          tone: 'green',
+        },
+      ],
+    },
+    caption: PERFORMANCE_PLAIN,
+    answers: `Is it ${AGENCY_PERFORMANCE_PERCENT} of my revenue?`,
+  },
+  {
+    id: 'price-built',
+    topic: 'price',
+    author: { kind: 'nexli' },
+    media: {
+      kind: 'text',
+      kicker: 'How is the price built?',
+      title: `${usd(AGENCY_RETAINER_MONTHLY)} a month. *${AGENCY_RETAINER_TERM_MONTHS} months at a time.*`,
+      list: [
+        'No setup fee: billing starts with the first month, when you sign',
+        `Your ads: at least ${usd(AGENCY_MIN_AD_BUDGET)} a month, paid to Meta on your own card`,
+        `${AGENCY_PERFORMANCE_PERCENT} performance pay, above ${usd(PERFORMANCE_THRESHOLD)} of net attributed revenue a month`,
+        `Renews for ${AGENCY_RETAINER_TERM_MONTHS} months unless you cancel before the term ends`,
+      ],
+    },
+    caption: faq('How is the price built'),
+  },
+  {
+    id: 'diy',
+    topic: 'price',
+    author: { kind: 'daniela' },
+    media: clip(objection('diy')),
+    caption: '“Couldn’t I just run the ads myself, or have someone in the office do it?” Daniela’s answer, in 20 seconds.',
+    answers: 'Can’t I do this myself?',
+  },
+
+  // ── Trust ───────────────────────────────────────────────────────────────
+  {
+    id: 'burned',
+    topic: 'trust',
+    author: { kind: 'daniela' },
+    core: true,
+    media: clip(objection('burned')),
+    caption: '“I’ve hired a marketing agency before and it didn’t work. Why would this be any different?”\n\nIf that’s you, watch this before anything else.',
+    answers: 'I’ve been burned by an agency before.',
+  },
+  {
+    id: 'five-questions',
+    topic: 'trust',
+    author: { kind: 'marcel' },
+    core: true,
+    media: {
+      kind: 'carousel',
+      slides: [
+        { kind: 'text', kicker: 'Before you hire anyone', title: '5 questions to ask any agency. *Us included.*', body: 'If an agency gets vague on any of them, that’s your answer.', tone: 'warm' },
+        {
+          kind: 'text',
+          kicker: 'Ask every one',
+          title: 'The *five questions*',
+          list: [
+            'What does it cost every month, and what does that cover?',
+            'How long am I locked in?',
+            'If I leave, who owns the website and everything you built?',
+            'What happens if it doesn’t work?',
+            'I’ve been burned before. Why would this be any different?',
+          ],
+        },
+        {
+          kind: 'text',
+          kicker: 'Our answers',
+          title: 'Straight, and *in writing.*',
+          list: [
+            `${usd(AGENCY_RETAINER_MONTHLY)} a month, no setup fee; your ads paid to Meta directly`,
+            `A ${AGENCY_RETAINER_TERM_MONTHS}-month initial term, stated up front`,
+            'You keep everything but the ad creative',
+            'No guarantees. Be careful of anyone who offers one',
+            'Marcel, the founder, runs your account',
+          ],
+          tone: 'green',
+        },
+      ],
+    },
+    caption: 'Every firm owner should get a straight answer to these before hiring any marketing agency. Put all five to us on the call, or ask Daniela now.',
+    answers: 'Why should I trust you?',
+  },
+  {
+    id: 'who-runs-it',
+    topic: 'trust',
+    author: { kind: 'marcel' },
+    media: { kind: 'text', kicker: 'Who’s actually running my account?', title: '*I am.*', body: 'Marcel, founder of Nexli. Not a junior, not a pod, not someone you meet once on the kickoff call.' },
+    caption: faq('Who is actually running'),
+  },
+  {
+    id: 'weekly',
+    topic: 'trust',
+    author: { kind: 'nexli' },
+    media: { kind: 'text', kicker: 'How often will we talk?', title: 'Once a week, *in writing.*', body: 'What we did in your ad account and your business that week, and what it produced. A personal note, not a dashboard link.' },
+    caption: faq('How often will we'),
+  },
+  {
+    id: 'its-a-risk',
+    topic: 'trust',
+    author: { kind: 'daniela' },
+    media: clip(DANIELA_CHAPTERS.risk.clip, DANIELA_CHAPTERS.risk.end),
+    caption: '“Yes, it’s a risk to get started.” Daniela on where you want the firm to be in 6 to 12 months, and what’s really holding it back.\n\nNo guarantees here, and be careful of anyone who offers one.',
+    answers: 'What if it doesn’t work?',
+  },
+  {
+    id: 'ask-daniela',
+    topic: 'trust',
+    author: { kind: 'nexli' },
+    media: {
+      kind: 'showcase',
+      kicker: 'Candor',
+      title: 'Ask what you’d *rather not ask us.*',
+      device: 'phone',
+      image: { kind: 'image', src: '/email/candor/candor.jpg', alt: 'Candor, where Daniela answers questions', ratio: 560 / 847 },
+    },
+    caption:
+      'A question this feed didn’t answer? Ask Daniela, our AI assistant. She answers from what we publish, plainly, and tells you when she doesn’t know rather than guess.\n\nAsk her the one you’d rather not ask out loud, too.',
+    cta: { label: 'Ask Daniela', href: '/candor' },
+  },
+
+  // ── Your call ───────────────────────────────────────────────────────────
+  {
+    id: 'call-prep',
+    topic: 'call',
+    author: { kind: 'marcel' },
+    core: true,
+    media: {
+      kind: 'carousel',
+      slides: [
+        { kind: 'text', kicker: `Your ${VSL_CALL_NAME}`, title: 'How to get the most from *45 minutes.*', body: 'Three things, and the call is about your firm instead of the basics.' },
+        {
+          kind: 'text',
+          kicker: 'Step 1',
+          title: 'Bring *your numbers.*',
+          list: ['Your average engagement fee', 'What you spend on ads now, if anything', 'How many new clients you could take on this year'],
+        },
+        { kind: 'text', kicker: 'Step 2', title: 'Bring *whoever signs.*', body: 'If a partner has a say, have them on the call. Deciding twice takes twice as long.' },
+        {
+          kind: 'text',
+          kicker: 'Step 3',
+          title: 'Skip *the basics.*',
+          body: 'Everything in this feed is covered. Bring the questions it didn’t answer, and we’ll spend the time on your firm and your goals.',
+          tone: 'green',
+        },
+      ],
+    },
+    caption: 'No pitch on the call. You’ve seen the system, the math and the price. If it’s a fit, the only question left is when you’d like to start.',
+    answers: 'What happens on the call?',
+  },
+  {
+    // SEASONAL: the clip argues against waiting for January. Take it out of
+    // the feed once January arrives; the written Candor answer stays live.
+    id: 'january',
+    topic: 'call',
+    author: { kind: 'daniela' },
+    media: clip(objection('january')),
+    caption: '“The year is nearly over. Wouldn’t it make more sense to start in January?” Daniela’s answer, in under 30 seconds.',
+    answers: 'Why not wait until January?',
+  },
+  {
+    id: 'three-firms',
+    topic: 'call',
+    author: { kind: 'nexli' },
+    media: {
+      kind: 'text',
+      kicker: 'Why we cap it',
+      title: `${['Zero', 'One', 'Two', 'Three', 'Four', 'Five'][AGENCY_FIRM_SPOTS] ?? AGENCY_FIRM_SPOTS} firms *at a time.*`,
+      body: 'Every build is ads written and produced, a qualifier configured and a calendar wired. Only a few can run at once, so your ads are never one of dozens.',
+    },
+    caption: `We take on ${AGENCY_FIRM_SPOTS} firms at a time. It’s a delivery limit, not a countdown: each build is about ${AGENCY_LAUNCH_DAYS} days of work, and the campaigns after it are run by the same people.`,
+  },
+];
+
+// ── Lookups ────────────────────────────────────────────────────────────────
+
+export const postsIn = (topic: TopicId) => POSTS.filter((p) => p.topic === topic);
+export const CORE_POSTS = POSTS.filter((p) => p.core);
+
+/** Every topic has posts and every id is unique; checked once, at load. */
+for (const t of TOPICS) {
+  if (!POSTS.some((p) => p.topic === t.id)) throw new Error(`education-library: topic "${t.id}" has no posts`);
+}
+if (new Set(POSTS.map((p) => p.id)).size !== POSTS.length) throw new Error('education-library: duplicate post id');

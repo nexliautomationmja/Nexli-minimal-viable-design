@@ -8,9 +8,11 @@
   <title>AI, or you on camera?</title>
 </head>
 <!--
-  BROADCAST: the AI avatar email (Marcel, 2026-11-23). One send to
-  subscribers who qualified, to take them to /ai-avatars and from there to
-  a booked call.
+  2 OF 6 in the booked-nurture series (Marcel, 2026-11-29: "I don't have
+  time to make content or be on camera"), and still the broadcast it was
+  written as on 2026-11-23: one send to qualified subscribers, taking them
+  to /ai-avatars and from there to a booked call. One file for both, so
+  the footer line below is true for either reader. See README.md here.
 
   THE ARGUMENT, in Marcel's words: a lot of agencies fail their clients
   because the client has to run a business AND keep feeding the agency
@@ -30,8 +32,8 @@
     - the build is estimated at about 21 days (/pitch);
     - three firms at a time (AGENCY_FIRM_SPOTS in lib/agency-offer).
 
-  A BROADCAST, NOT A WORKFLOW EMAIL, so the merge tags are {{contact.*}}.
-  There is no inbound webhook behind this one.
+  {{contact.*}} merge tags only, so it works as a broadcast and in the
+  tag-triggered booked-nurture workflow alike.
 
   DANIELA'S VIDEO PREVIEW leads (Marcel, 2026-11-23: her video's frame,
   or a preview of it, above the fold to click). public/email/ai-avatars/
@@ -182,7 +184,7 @@
                   <td colspan="4" style="padding: 14px 0 0 0;">
                     <p style="margin: 0; font-size: 13px; line-height: 1.55; color: #8b94a3; text-align: center;">
                       A few of the faces we cast from. Every one is <span style="white-space: nowrap;">AI-generated.</span><br />
-                      We choose yours from where your firm is and the clients you want to reach.
+                      We cast yours from where your firm is and the clients you want to reach.
                     </p>
                   </td>
                 </tr>
@@ -275,7 +277,7 @@
                 Nexli Automation &middot; <a href="https://www.nexli.net/ai-avatars?utm_source=nexli-email&amp;utm_medium=email&amp;utm_campaign=ai-avatars" target="_blank" style="color: #22d3ee; text-decoration: none;">nexli.net/ai-avatars</a>
               </p>
               <p style="margin: 0; font-size: 12px; line-height: 1.6; color: #6b7686;">
-                You are receiving this because you asked whether your firm is a fit.<br />
+                You are receiving this because you asked about working with Nexli.<br />
                 {{location.full_address}}<br />
                 <a href="{{unsubscribe_link}}" style="color: #6b7686; text-decoration: underline;">Unsubscribe</a>
               </p>

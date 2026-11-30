@@ -376,3 +376,21 @@ export const AGENCY_LAUNCH_DAYS = 21;
  * updated.
  */
 export const AGENCY_FIRM_SPOTS = 3;
+
+/**
+ * What the firm receives, named plainly: /booking-confirmed-b's "What's
+ * included" list and the library's carousel (/educational-library) read
+ * this one list, so the two can never disagree.
+ */
+export const AGENCY_INCLUDED: readonly string[] = [
+  'A custom website on your own domain',
+  'Your branded client portal',
+  'Engagement letters with legally binding e-signature',
+  'Tax organizers that ask by entity type and chase the documents',
+  'Invoicing with online payments',
+  'Secure client messaging and document collection',
+  'AI automations for intake, follow-up and reminders',
+  'Your own AI avatar, cast for your firm',
+  'Ad creative made by us, refreshed typically every 7 to 14 days',
+  'Meta campaigns — built, run and reported on',
+];
