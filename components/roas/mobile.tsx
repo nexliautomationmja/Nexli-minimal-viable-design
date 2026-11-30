@@ -242,10 +242,18 @@ export function MobileBenchmarks({ onLoad, initialSide, ...props }: MobileCellPr
       </div>
       <div className="space-y-4">
         {blocks.map((b) => {
-          const grid = BENCHMARKS[b.model].find((x) => x.id === b.id)?.grid;
+          const bench = BENCHMARKS[b.model].find((x) => x.id === b.id);
+          const grid = bench?.grid;
           return (
             <div key={`${b.model}-${b.id}`} className="rounded-2xl border border-white/10 bg-white/[0.02] p-3">
               <SectionTitle>{b.name}</SectionTitle>
+              {/* What the funnel is, and whether it is our estimate or rare
+                  for CPA firms (2026-11-29). */}
+              {bench?.blurb && (
+                <div className={`-mt-1 mb-2.5 text-[12px] leading-snug ${bench.lessCommon ? 'text-white/40' : 'text-white/55'}`}>
+                  {bench.blurb}
+                </div>
+              )}
               <ScenarioHead />
               <div className="space-y-1.5">
                 {INPUT_ROWS.map((row, j) => (

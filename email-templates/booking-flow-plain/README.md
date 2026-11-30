@@ -1,5 +1,7 @@
 # Booking flow — plain-text emails
 
+> **2026-11-29:** `5-candor.txt` is retired. `../booked-nurture/06-burned-before.html` replaces it, inside the six-email booked-nurture series (see `../booked-nurture/README.md`). The confirmation and the 48h, 24h and 30-minute emails stay.
+
 The five emails in the appointment-status workflow ("Booked Appointment
 Flow"). Deliberately plain: no HTML, no logo, no buttons.
 

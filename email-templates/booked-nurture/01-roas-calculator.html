@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="supported-color-schemes" content="dark">
+  <title>Do you know your numbers?</title>
+</head>
+<!--
+  1 OF 6 · "Will ads make money for my firm? I don't know my numbers."
+  The ROAS calculator, with its average case worked through. Every figure
+  is the calculator's own output at its CPA defaults (lib/roas-calc.ts:
+  $165 a day, a $15,000 fee, the VSL call-funnel benchmark): change those
+  defaults and this email must change with them.
+  Booked-nurture series: see README.md in this folder for the order, the
+  timing and the GHL build. {{contact.*}} merge tags only: the workflow is
+  tag-triggered, so there is no webhook payload to read.
+
+  PASTE INTO A CODE / CUSTOM HTML BLOCK IN GHL, NOT THE RICH-TEXT BODY.
+  Tables and inline styles only. Images load from nexli.net/email/, so they
+  appear once deployed.
+-->
+<body style="margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #0a0f1c; color: #ffffff;">
+
+  <!-- Preheader: inbox preview text, hidden in the body. -->
+  <div style="display: none; max-height: 0; overflow: hidden; mso-hide: all;">
+    Cost per booked call, show rate, close rate, ROAS. Most firms running ads can&rsquo;t name them. Here&rsquo;s how they work, before our call.
+  </div>
+
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #0a0f1c;">
+    <tr>
+      <td align="center" style="padding: 40px 20px;">
+
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width: 600px; width: 100%;">
+
+          <tr>
+            <td style="padding: 0 0 28px 0; text-align: center;">
+              <img src="https://www.nexli.net/logos/nexli-logo-white-wordmark@2x.png" alt="NEXLI" width="150" style="display: block; margin: 0 auto; max-width: 100%; height: auto; border: 0;" />
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding: 0 0 14px 0;">
+              <a href="https://www.nexli.net/roas-calculator?utm_source=nexli-email&amp;utm_medium=email&amp;utm_campaign=booked-roas" target="_blank" style="text-decoration: none;"><img src="https://www.nexli.net/email/roas/results.jpg" alt="The ROAS calculator: best, average and worst case for a tax planning offer" width="600" style="display: block; width: 100%; max-width: 600px; height: auto; border: 0; border-radius: 14px;" /></a>
+            </td>
+          </tr>
+          <tr>
+            <td align="center" style="padding: 0 0 34px 0;">
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #8b94a3; text-align: center;"><a href="https://www.nexli.net/roas-calculator?utm_source=nexli-email&amp;utm_medium=email&amp;utm_campaign=booked-roas" target="_blank" style="color: #22d3ee; font-weight: 700; text-decoration: none;">Open the ROAS calculator</a>: change any number and every formula recalculates.</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 0 0 22px 0;">
+              <p style="margin: 0 0 14px 0; font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #22d3ee;">Know your numbers</p>
+              <h1 style="margin: 0; font-size: 31px; line-height: 1.18; font-weight: 800; color: #ffffff; letter-spacing: -0.5px;">
+                Most firms running ads can&rsquo;t tell you what a client costs them.
+              </h1>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 0 0 26px 0;">
+              <p style="margin: 0 0 16px 0; font-size: 17px; line-height: 1.65; color: #b4bcc8;">Hi {{contact.first_name}},</p>
+              <p style="margin: 0 0 16px 0; font-size: 17px; line-height: 1.65; color: #b4bcc8;">Ask a firm owner what they spend on ads and they&rsquo;ll know it to the dollar. Ask what one booked call costs, how many of those calls actually show up, or how many clients it takes to cover the month, and most can&rsquo;t say.</p>
+              <p style="margin: 0 0 0px 0; font-size: 17px; line-height: 1.65; color: #b4bcc8;">That isn&rsquo;t a failing. Nobody ever laid the numbers out for them. So before our call, here they are, and here&rsquo;s how they connect.</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 0 0 34px 0;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #121826; border: 1px solid #1f2a3d; border-radius: 14px;">
+                <tr>
+                  <td colspan="2" style="padding: 18px 18px 8px 18px; font-size: 11px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: #22d3ee;">How the numbers work</td>
+                </tr>
+                <tr>
+                  <td valign="top" style="padding: 11px 10px 11px 18px; font-size: 15px; line-height: 1.45; color: #8b94a3;">Ad spend</td>
+                  <td valign="top" align="right" style="padding: 11px 18px 11px 10px; font-size: 15px; line-height: 1.45; color: #ffffff; font-weight: 700;">$165 a day, about $4,950 a month</td>
+                </tr>
+                <tr>
+                  <td valign="top" style="padding: 11px 10px 11px 18px; border-top: 1px solid #1f2a3d; font-size: 15px; line-height: 1.45; color: #8b94a3;">Cost per booked call</td>
+                  <td valign="top" align="right" style="padding: 11px 18px 11px 10px; border-top: 1px solid #1f2a3d; font-size: 15px; line-height: 1.45; color: #ffffff; font-weight: 700;">$200 &rarr; about 25 booked calls</td>
+                </tr>
+                <tr>
+                  <td valign="top" style="padding: 11px 10px 11px 18px; border-top: 1px solid #1f2a3d; font-size: 15px; line-height: 1.45; color: #8b94a3;">Show-up rate</td>
+                  <td valign="top" align="right" style="padding: 11px 18px 11px 10px; border-top: 1px solid #1f2a3d; font-size: 15px; line-height: 1.45; color: #ffffff; font-weight: 700;">50% &rarr; about 12 consultations</td>
+                </tr>
+                <tr>
+                  <td valign="top" style="padding: 11px 10px 11px 18px; border-top: 1px solid #1f2a3d; font-size: 15px; line-height: 1.45; color: #8b94a3;">Close rate</td>
+                  <td valign="top" align="right" style="padding: 11px 18px 11px 10px; border-top: 1px solid #1f2a3d; font-size: 15px; line-height: 1.45; color: #ffffff; font-weight: 700;">30% &rarr; 4 clients</td>
+                </tr>
+                <tr>
+                  <td valign="top" style="padding: 11px 10px 11px 18px; border-top: 1px solid #1f2a3d; font-size: 15px; line-height: 1.45; color: #8b94a3;">Engagement fee</td>
+                  <td valign="top" align="right" style="padding: 11px 18px 11px 10px; border-top: 1px solid #1f2a3d; font-size: 15px; line-height: 1.45; color: #ffffff; font-weight: 700;">$15,000 &rarr; $60,000 revenue</td>
+                </tr>
+                <tr>
+                  <td valign="top" style="padding: 11px 10px 11px 18px; border-top: 1px solid #1f2a3d; font-size: 15px; line-height: 1.45; color: #8b94a3;">Return on ad spend</td>
+                  <td valign="top" align="right" style="padding: 11px 18px 11px 10px; border-top: 1px solid #1f2a3d; font-size: 15px; line-height: 1.45; color: #22d3ee; font-weight: 800;">12.1x</td>
+                </tr>
+                <tr>
+                  <td valign="top" style="padding: 11px 10px 11px 18px; border-top: 1px solid #1f2a3d; font-size: 15px; line-height: 1.45; color: #8b94a3;">Break-even</td>
+                  <td valign="top" align="right" style="padding: 11px 18px 11px 10px; border-top: 1px solid #1f2a3d; font-size: 15px; line-height: 1.45; color: #22d3ee; font-weight: 800;">1 client a month covers the ads</td>
+                </tr>
+                <tr><td colspan="2" style="padding: 0 0 8px 0; font-size: 0; line-height: 0;">&nbsp;</td></tr>
+              </table>
+              <p style="margin: 12px 0 0 0; font-size: 13px; line-height: 1.55; color: #8b94a3;">The calculator&rsquo;s average case for a tax planning offer to high-income earners, on VSL call-funnel benchmarks. Benchmark inputs, not a forecast for your firm: your market, your offer and your creative move every one of them.</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 0 0 26px 0;">
+              <p style="margin: 0 0 12px 0; font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #22d3ee;">The number that matters most</p>
+              <p style="margin: 0 0 0px 0; font-size: 17px; line-height: 1.65; color: #b4bcc8;"><strong style="color: #ffffff;">Cost per booked call.</strong> At $400 instead of $200, the same budget books half the calls, and the month&rsquo;s clients fall with it. That&rsquo;s why the page, the follow-up and the creative matter more than the size of the budget.</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 0 0 34px 0;">
+              <p style="margin: 0 0 12px 0; font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #22d3ee;">What the calculator shows you</p>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td width="40" valign="top" style="padding: 2px 0 20px 0; font-size: 22px; font-weight: 800; line-height: 1.2; color: #22d3ee;">1</td>
+                  <td valign="top" style="padding: 0 0 20px 0;">
+                    <p style="margin: 0 0 4px 0; font-size: 17px; font-weight: 800; line-height: 1.4; color: #ffffff;">Best, average and worst case.</p>
+                    <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #b4bcc8;">Side by side, including the month it doesn&rsquo;t work. The worst case shows zero clients, and it stays in on purpose.</p>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="40" valign="top" style="padding: 2px 0 20px 0; font-size: 22px; font-weight: 800; line-height: 1.2; color: #22d3ee;">2</td>
+                  <td valign="top" style="padding: 0 0 20px 0;">
+                    <p style="margin: 0 0 4px 0; font-size: 17px; font-weight: 800; line-height: 1.4; color: #ffffff;">Call-funnel benchmarks for CPA firms.</p>
+                    <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #b4bcc8;">VSL and webinar ranges for every number, so you know when one of yours is off.</p>
+                  </td>
+                </tr>
+                <tr>
+                  <td width="40" valign="top" style="padding: 2px 0 0 0; font-size: 22px; font-weight: 800; line-height: 1.2; color: #22d3ee;">3</td>
+                  <td valign="top" style="padding: 0 0 0 0;">
+                    <p style="margin: 0 0 4px 0; font-size: 17px; font-weight: 800; line-height: 1.4; color: #ffffff;">Both ways to target.</p>
+                    <p style="margin: 0; font-size: 16px; line-height: 1.6; color: #b4bcc8;">B2C for high-income earners, the usual tax planning offer, and B2B for business owners.</p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 0 0 32px 0;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td align="center" style="background-color: #0b1d2e; border: 1px solid #1e6f8f; border-radius: 16px; padding: 26px 24px;">
+                    <p style="margin: 0 0 6px 0; font-size: 21px; line-height: 1.35; font-weight: 800; color: #ffffff;">Run your own numbers.</p>
+                    <p style="margin: 0 0 20px 0; font-size: 15px; line-height: 1.6; color: #b4bcc8;">Put in your budget and your fee, and every formula recalculates. Bring what you find to our call.</p>
+
+                    <!-- Padding lives on the table cell, never on the link:
+                         an editor that strips display:inline-block leaves
+                         padding on an inline link doing nothing. -->
+                    <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center">
+                      <tr>
+                        <td align="center" bgcolor="#2563eb" style="background-color: #2563eb; background-image: linear-gradient(90deg, #2563eb 0%, #0891b2 100%); border-radius: 999px; padding: 19px 30px; mso-padding-alt: 19px 30px; line-height: 1.2;">
+                          <a href="https://www.nexli.net/roas-calculator?utm_source=nexli-email&amp;utm_medium=email&amp;utm_campaign=booked-roas" target="_blank" style="font-size: 17px; font-weight: 800; color: #ffffff !important; text-decoration: none !important; line-height: 1.2; white-space: nowrap; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;"><span style="color: #ffffff !important; text-decoration: none !important;">Open the ROAS calculator&nbsp;&rarr;</span></a>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 0 0 24px 0;">
+              <p style="margin: 0 0 16px 0; font-size: 16px; line-height: 1.65; color: #b4bcc8;">On our call, we&rsquo;ll look at which of these numbers your firm can move first.</p>
+              <p style="margin: 0; font-size: 16px; line-height: 1.65; color: #b4bcc8;">&mdash; Marcel</p>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding: 0 0 30px 0;">
+              <p style="margin: 0; font-size: 15px; line-height: 1.65; color: #8b94a3;">
+                <strong style="color: #b4bcc8;">P.S.</strong> Any agency that only shows you the best case is selling, not planning. Ask to see the worst case too, ours included.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="border-top: 1px solid #1c2433; padding: 24px 0 0 0; text-align: center;">
+              <p style="margin: 0 0 8px 0; font-size: 12px; line-height: 1.6; color: #6b7686;">
+                Nexli Automation &middot; <a href="https://www.nexli.net/roas-calculator?utm_source=nexli-email&amp;utm_medium=email&amp;utm_campaign=booked-roas" target="_blank" style="color: #22d3ee; text-decoration: none;">nexli.net/roas-calculator</a>
+              </p>
+              <p style="margin: 0; font-size: 12px; line-height: 1.6; color: #6b7686;">
+                You are receiving this because you booked a call with Nexli.<br />
+                {{location.full_address}}<br />
+                <a href="{{unsubscribe_link}}" style="color: #6b7686; text-decoration: underline;">Unsubscribe</a>
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+
+</body>
+</html>

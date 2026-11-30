@@ -318,12 +318,16 @@ export function calcSheet(inputs: CalcInputs): Sheet {
 
 // ── The Benchmarks tab ──────────────────────────────────────────────────────
 
-const BLOCK_ROW: Record<string, number> = { follower: 3, dm: 10, vsl: 17, leadform: 24 };
+// Call funnels first, the funnels CPA firms rarely run last (Marcel,
+// 2026-11-29). B2B has no lead form, so its side leaves that block's rows
+// empty rather than shifting, and the two sides stay level.
+const BLOCK_ROW: Record<string, number> = { vsl: 3, webinar: 10, leadform: 17, dm: 24, follower: 31 };
 const BLOCK_TITLE: Record<string, string> = {
-  follower: 'Follower Funnel:',
-  dm: 'DM Ads AND Indirect Conversion Ads:',
   vsl: 'Direct VSL/Application Ads:',
+  webinar: 'Webinar → Booked Call (estimates):',
   leadform: 'Lead Form:',
+  dm: 'DM & Indirect Ads (rare for CPAs):',
+  follower: 'Follower Funnel (rare for CPAs):',
 };
 
 export function benchmarkSheet(): Sheet {
@@ -357,7 +361,7 @@ export function benchmarkSheet(): Sheet {
       blocks.push({ model, id: b.id, name: b.name, r0, r1: r0 + 4, c0, c1: c0 + 3 });
     }
   }
-  return { rows: 29, cols: 9, widths: [262, 104, 104, 104, 28, 262, 104, 104, 104], cells, blocks };
+  return { rows: 36, cols: 9, widths: [262, 104, 104, 104, 28, 262, 104, 104, 104], cells, blocks };
 }
 
 export function blockAt(sheet: Sheet, r: number, c: number): BenchmarkBlock | null {

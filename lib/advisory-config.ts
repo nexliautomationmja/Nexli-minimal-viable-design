@@ -120,20 +120,31 @@ export const ADVISORY_THANKYOU_VIDEO_TITLE = 'Book of Business Accelerator — W
  * alone, because the opt-in headline and the nurture emails read the same
  * constant.
  *
- * Previous cuts, both still live in Mux and restorable by swapping the id
+ * THE 2026-11-30 CUT (Marcel): Daniela, 5:41, 1080p, opens on her already
+ * framed, so poster time 0 holds. Checked against stream.mux.com and
+ * image.mux.com before wiring. Its storyboard captions cover the targeting,
+ * the creative you never film, the avatars, the website and funnel, the ad
+ * budget paid on your own card, performance pay and the six-month term; no
+ * frame sampled showed a dollar figure, but nobody has listened to it end
+ * to end against AGENCY_ENGAGEMENT_LOW either. It also mentions the
+ * education library (/educational-library).
+ *
+ * Previous cuts, all still live in Mux and restorable by swapping the id
  * below and nothing else:
+ *   DAz01n02SQs7nrMKmVTDAQ02vE1gXoPdenIIiBKL01G2MdM  (the Agency cut, 2 Nov)
  *   6GrhZJ89yT9to6NOSN02d01ZKNPvkx7pnMVkvGS00ZeMx8  ($15,000 re-record)
  *   4MS5DZOqaCLjkxU4zrYaVbPZi9fyoJ8ZNisqkuz16Z8     ($8,000 original)
  */
 export const ADVISORY_VSL_VIDEO_PLAYBACK_ID =
-  'DAz01n02SQs7nrMKmVTDAQ02vE1gXoPdenIIiBKL01G2MdM';
+  'HAZZBs300PeSh8XQOYHnLfTJhBiUVXLa7JzsP9b02H9wk';
 
 /**
  * Daniela presents this cut, not Jasmine — the public /vslfunnel-betterclients
- * video is Jasmine's and keeps her name. Distinct titles also keep the two
- * cuts' watch-time and drop-off separate in Mux rather than merged.
+ * video is Jasmine's and keeps her name. Distinct titles also keep each
+ * cut's watch-time and drop-off separate in Mux rather than merged, so a new
+ * cut gets a new title: the 2 Nov cut reported as 'Daniela VSL - CPA Ads ($15K)'.
  */
-export const ADVISORY_VSL_VIDEO_TITLE = 'Daniela VSL - CPA Ads ($15K)';
+export const ADVISORY_VSL_VIDEO_TITLE = 'Daniela VSL - Agency (Nov 30)';
 
 // ── The belief-angle VSLs ─────────────────────────────────────────────────
 //
