@@ -22,10 +22,12 @@
 // link and their progress go to their GHL contact (/api/library/save-link),
 // and a GHL workflow texts it to them.
 //
-// THE TOP (Marcel, 2026-12-01): the steps (accept the invite or reply
-// CONFIRM, watch, tap Call prep), four story circles, the call-prep card
-// with a green shimmer so nobody misses it, then FEED_LEAD: the welcome,
-// the full pricing, "Cold ads don't work unless you do this", an example ad.
+// THE TOP (Marcel, 2026-12-01): a short greeting ("start with this video",
+// then accept the invite or reply CONFIRM), the welcome video, the four
+// story circles, the call-prep card with a green shimmer so nobody misses
+// it, then the rest of FEED_LEAD: the price carousel (linking to the full
+// pricing on /booking-confirmed-b), "Cold ads don't work unless you do
+// this", an example ad. The video comes first so it is what they watch.
 //
 // THE STORY CIRCLES (STORIES: Start here, The price, The AI avatars, What
 // you get) play their videos in the Stories player (StoryViewer), full
@@ -262,7 +264,9 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
   const angle: VslAngle | null = loaded ? store.angle : isVslAngle(urlAngle) ? urlAngle : null;
   const showRoas = urlRoas || store.roas;
   const { sections, checklist: items } = useMemo(() => libraryLayout(angle, groups, questions, posts, lead), [angle, groups, questions, posts, lead]);
-  const hasOwn = sections.some((s) => s.kind === 'group' && s.role === 'own');
+  // The welcome (the lead's first post) sits above the circles in the whole feed.
+  const startSection = sections.find((s) => s.kind === 'start');
+  const heroPost = filter === 'all' && startSection?.kind === 'start' ? startSection.posts[0] : undefined;
 
   // Per story circle: how many of its videos' posts have been seen.
   // Per question on the checklist: whether its essential answer has.
@@ -519,39 +523,23 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
             ) : (
               <span className="block text-[12px] font-black uppercase tracking-[0.18em] text-cyan-300">The Nexli library</span>
             )}
-            <h1 className="mt-2 text-[26px] font-black leading-[1.08] tracking-tight sm:text-[30px]" style={{ color: '#fff' }}>
-              {firstName ? `${firstName}, everything ` : 'Everything '}
-              <span className={GRADIENT_TEXT}>before your call.</span>
+            {/* Short on purpose (Marcel, 2026-12-01): the welcome video comes
+                straight after, so it is what they see and watch first. The
+                one instruction that can't wait stays: hold the time. */}
+            <h1 className="mt-2 text-[24px] font-black leading-[1.1] tracking-tight sm:text-[28px]" style={{ color: '#fff' }}>
+              {firstName ? `${firstName}, start ` : 'Start '}
+              <span className={GRADIENT_TEXT}>with this video.</span>
             </h1>
-            {/* The steps (Marcel, 2026-12-01): what used to be the "Accept the
-                invite, or reply CONFIRM" post, plus how the page works, in
-                three lines instead of two posts. */}
-            <ol className="mt-3.5 space-y-2">
-              {[
-                <>
-                  <span className="font-bold text-white">Accept the calendar invite,</span> or reply <span className="font-bold text-white">CONFIRM</span> to our
-                  text. That holds your time.
-                </>,
-                <>
-                  <span className="font-bold text-white">Watch the videos.</span>{' '}
-                  {hasOwn ? 'They start with the questions firms like yours ask most.' : 'Each one answers a question owners ask before they buy.'}
-                </>,
-                <>
-                  <span className="lg:hidden">
-                    <span className="font-bold text-white">Tap Call prep</span> to see your questions and jump to any answer.
-                  </span>
-                  <span className="hidden lg:inline">
-                    <span className="font-bold text-white">Your call prep</span>, on the right, lists your questions. Click one to jump to its answer.
-                  </span>
-                </>,
-              ].map((step, i) => (
-                <li key={i} className="flex gap-2.5 text-[14px] leading-snug text-white/65">
-                  <span className="mt-px flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/10 text-[11px] font-black text-white">{i + 1}</span>
-                  <span>{step}</span>
-                </li>
-              ))}
-            </ol>
+            <span className="mt-1.5 block text-[14px] leading-snug text-white/65">
+              Then <span className="font-bold text-white">accept the calendar invite</span>, or reply <span className="font-bold text-white">CONFIRM</span> to our
+              text. That holds your time.
+            </span>
           </section>
+
+          {/* The welcome, first on the page, before the circles and the call
+              prep, so nothing pulls them away from it. Only in the whole
+              feed: a topic's or a circle's posts start straight away. */}
+          {heroPost && <div className="pt-2 sm:pt-3">{renderPost(heroPost)}</div>}
 
           {/* Stories: one circle per topic, each playing a clip of it */}
           <nav aria-label="Stories" className="relative">
@@ -738,7 +726,7 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
                 // carries the question, so they see which one it answers.
                 return (
                   <div key="start" className="space-y-0 sm:space-y-5 sm:pt-2">
-                    {s.posts.map((p) => {
+                    {s.posts.filter((p) => p !== heroPost).map((p) => {
                       const q = s.questionOf[p.id];
                       return q ? (
                         <div key={p.id}>

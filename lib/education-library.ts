@@ -13,9 +13,10 @@
 // here, The price, The AI avatars, What you get. Tapping one plays its
 // videos as Instagram-style Stories (components/library/StoryViewer).
 //
-// THE TOP IS THE SAME FOR EVERYONE (FEED_LEAD, 2026-12-01): the welcome,
-// the full pricing (the block that came off the VSLs), "Cold ads don't
-// work unless you do this", then an example ad.
+// THE TOP IS THE SAME FOR EVERYONE (FEED_LEAD, 2026-12-01): the welcome
+// (first on the page, above the circles), the price carousel with its link
+// to the full pricing on /booking-confirmed-b, "Cold ads don't work unless
+// you do this", then an example ad. The price came off the VSLs that day.
 //
 // AFTER THE TOP, THE ORDER IS SET BY THE PROSPECT'S QUESTIONS (Marcel, 2026-11-30). Each
 // VSL leaves a firm owner with different questions, so the feed opens on
@@ -40,7 +41,6 @@
 //   - $15,000 is the FLOOR of $15,000–$55,000, never an average
 //   - never "10% of revenue" or "of every sale" (PERFORMANCE_PLAIN)
 //   - no prepay: this is a pre-call page, like /booking-confirmed-b
-//     (so the pricing post shows PricingBlock without its prepay panel)
 //   - "about 21 days"; creative refreshed "typically every 7 to 14 days"
 //   - the firm keeps everything but the ad creative; Marcel runs the account
 //   - avatars are AI-generated and CAST by Nexli, never chosen from a menu
@@ -209,16 +209,7 @@ export interface CarouselMedia {
   slides: Slide[];
 }
 
-/**
- * The full pricing, the block that used to sit above the VSLs' calendar
- * (components/booking/PricingBlock), drawn at its phone size inside the
- * post. Marcel, 2026-12-01: the price comes off the VSLs and lives here.
- */
-export interface PricingMedia {
-  kind: 'pricing';
-}
-
-export type PostMedia = Slide | CarouselMedia | PricingMedia;
+export type PostMedia = Slide | CarouselMedia;
 
 export interface LibraryPost {
   /** Stable: it keys the viewer's seen/liked/saved state and the #p-<id> link. */
@@ -878,21 +869,12 @@ export const POSTS: LibraryPost[] = [
 
   // ── The price ───────────────────────────────────────────────────────────
   {
-    // The full pricing (Marcel, 2026-12-01): the block that sat above the
-    // VSLs' calendar, which came off the VSLs the same day. Second in the
-    // feed, right under the welcome, for every prospect (FEED_LEAD), and
-    // the essential answer to the 'investment' question.
-    id: 'pricing',
-    topic: 'price',
-    author: { kind: 'nexli' },
-    media: { kind: 'pricing' },
-    caption: `The whole price, before the call. Three numbers, none of them hidden: ${usd(AGENCY_RETAINER_MONTHLY)} a month with no setup fee, a performance fee that only starts above ${usd(PERFORMANCE_THRESHOLD)} of net attributed revenue in a month, and your own ad budget, paid straight to Meta on your card.\n\n${PERFORMANCE_SIMPLE_RULE} It’s never ${AGENCY_PERFORMANCE_PERCENT} of every sale, and never ${AGENCY_PERFORMANCE_PERCENT} of your firm’s revenue. ${PERFORMANCE_YOURS}\n\nThe ${AGENCY_RETAINER_TERM_MONTHS}-month agreement is walked through on the call, before anything is signed.`,
-    answers: 'What does it cost?',
-  },
-  {
     // ONE CAROUSEL (Marcel, 2026-11-30): the price, then the four
     // performance-pay slides, so the fee and how the 10% works are read
     // together. Performance pay used to be its own post after this one.
+    // Second in the feed for everyone (FEED_LEAD), with its link to the
+    // full pricing on /booking-confirmed-b (Marcel, 2026-12-01: "easier to
+    // have them look at that, and also for tracking reasons").
     id: 'the-price',
     topic: 'price',
     author: { kind: 'nexli' },
@@ -942,9 +924,8 @@ export const POSTS: LibraryPost[] = [
       ],
     },
     caption: `${usd(AGENCY_RETAINER_MONTHLY)} a month, with no setup fee, ${AGENCY_RETAINER_TERM_MONTHS} months at a time. Your ad budget is separate: at least ${usd(AGENCY_MIN_AD_BUDGET)} a month, paid straight to Meta on your own card. It never passes through us.\n\nThen there’s the ${AGENCY_PERFORMANCE_PERCENT} performance pay, which is not what it sounds like. Swipe to see it worked out on a quiet month and a big one.\n\n${PERFORMANCE_PLAIN}`,
-    answers: 'How does the 10% work?',
-    // No "See the full pricing" link any more: the full pricing is the
-    // 'pricing' post, second in this feed.
+    answers: 'What does it cost?',
+    cta: { label: 'See the full pricing', href: '/booking-confirmed-b#price' },
   },
   {
     id: 'price-built',
@@ -1131,12 +1112,14 @@ export const POSTS: LibraryPost[] = [
 // ── The top of the feed, the same for everyone ─────────────────────────────
 //
 // Marcel, 2026-12-01: "the very top pieces of content", before any VSL's
-// questions, so nobody lands in analysis paralysis. The welcome; the full
-// pricing; Daniela's "Cold ads don't work unless you do this" (the show-up
-// reel); then an example of the ads we'd make. Everything after follows the
-// prospect's questions (components/library/order.ts).
+// questions, so nobody lands in analysis paralysis. The welcome, first on
+// the page, above the story circles and the call prep, so it is what they
+// watch; the price carousel (it links to the full pricing on
+// /booking-confirmed-b); Daniela's "Cold ads don't work unless you do this"
+// (the show-up reel); then an example of the ads we'd make. Everything
+// after follows the prospect's questions (components/library/order.ts).
 
-export const FEED_LEAD = ['welcome', 'pricing', 'show-up', 'ad-filers-not-planners'];
+export const FEED_LEAD = ['welcome', 'the-price', 'show-up', 'ad-filers-not-planners'];
 
 // ── The story circles ──────────────────────────────────────────────────────
 //
@@ -1144,7 +1127,7 @@ export const FEED_LEAD = ['welcome', 'pricing', 'show-up', 'ad-filers-not-planne
 // options"): Start here, the price, the AI avatars (How it works and No
 // filming in one circle) and What you get. Stories are videos only, so the
 // price circle plays the videos about the money: the math, what happens
-// if results disappoint, and doing it yourself. The pricing itself is the
+// if results disappoint, and doing it yourself. The price carousel is the
 // second post in the feed.
 
 export const STORIES: LibraryStory[] = [
@@ -1278,9 +1261,9 @@ export const QUESTIONS: LibraryQuestion[] = [
     id: 'investment',
     group: 'shared',
     text: 'What is the full investment, and what would have to be true for it to make financial sense for our firm?',
-    // The full pricing leads and ticks it (2026-12-01); it sits second in
-    // the feed (FEED_LEAD), so the rest show under this question further down.
-    answers: ['pricing', 'the-price', 'the-math', 'see-the-math', 'price-built'],
+    // The price carousel leads and ticks it; it sits second in the feed
+    // (FEED_LEAD), so the rest show under this question further down.
+    answers: ['the-price', 'the-math', 'see-the-math', 'price-built'],
   },
   {
     id: 'downside',

@@ -9,15 +9,13 @@
 // viewer's own, kept in their browser.
 //
 // SEEN: a video when enough of it has played (util.watchToSee), a carousel
-// when its last slide has been reached, the pricing once its end has been
-// on screen, anything else after a few seconds mostly on screen. That tick
-// is what fills the call-prep checklist.
+// when its last slide has been reached, anything else after a few seconds
+// mostly on screen. That tick is what fills the call-prep checklist.
 // ---------------------------------------------------------------------------
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Bookmark, CheckCircle2, ChevronLeft, ChevronRight, ExternalLink, Heart, MessageCircle, Send } from 'lucide-react';
 import type { LibraryPost, LibraryTopic, Slide } from '@/lib/education-library';
-import PricingBlock from '@/components/booking/PricingBlock';
 import FeedVideo from './FeedVideo';
 import { ImageView, ShowcaseView, TextCardView } from './Cards';
 import { AUTHORS, AuthorAvatar } from './authors';
@@ -169,23 +167,21 @@ export default function PostCard({
   onWatch?: (slide: number) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  const end = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
   const [burst, setBurst] = useState(false);
   const onSeen = useCallback(() => markSeen(post.id), [markSeen, post.id]);
   const m = post.media;
   const slides = m.kind === 'carousel' ? m.slides : null;
-  const pricing = m.kind === 'pricing';
   const author = AUTHORS[post.author.kind];
   const length = postLength(post);
   // Every post is vertical. Reels and 9:16 ads show whole, at 9:16, because
   // creatives carry text at the very top and bottom that a 4:5 crop cuts
   // off; the cards are 4:5. A carousel with any 9:16 slide is 9:16 throughout.
-  const tall = !pricing && (slides ?? [m as Slide]).some((s) => s.kind === 'video' || (s.kind === 'image' && s.ratio <= 0.6));
+  const tall = (slides ?? [m as Slide]).some((s) => s.kind === 'video' || (s.kind === 'image' && s.ratio <= 0.6));
 
   // A still post (a card, a showcase, a picture): seen after 2.5s mostly on screen.
   useEffect(() => {
-    if (m.kind === 'video' || m.kind === 'carousel' || m.kind === 'pricing' || state.seen) return;
+    if (m.kind === 'video' || m.kind === 'carousel' || state.seen) return;
     const el = box.current;
     if (!el) return;
     let t: ReturnType<typeof setTimeout> | null = null;
@@ -205,27 +201,6 @@ export default function PostCard({
       if (t) clearTimeout(t);
     };
   }, [m.kind, state.seen, onSeen]);
-
-  // The pricing: taller than a phone's screen, so seen once its last line
-  // (the terms) has been on screen for a moment.
-  useEffect(() => {
-    if (!pricing || state.seen) return;
-    const el = end.current;
-    if (!el) return;
-    let t: ReturnType<typeof setTimeout> | null = null;
-    const obs = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) t ??= setTimeout(onSeen, 1200);
-      else if (t) {
-        clearTimeout(t);
-        t = null;
-      }
-    });
-    obs.observe(el);
-    return () => {
-      obs.disconnect();
-      if (t) clearTimeout(t);
-    };
-  }, [pricing, state.seen, onSeen]);
 
   // A carousel: seen once its last slide has shown.
   useEffect(() => {
@@ -266,49 +241,27 @@ export default function PostCard({
         )}
       </div>
 
-      {pricing ? (
-        // The full pricing, at its phone size (PricingBlock's feed mode), on
-        // the post itself rather than in a 4:5 frame: it is taller than one.
-        <div className="px-3 pb-3 pt-2">
-          <PricingBlock
-            feed
-            headline={
-              <span className="mt-2 block text-center leading-tight">
-                <span className="block text-[25px] font-extrabold tracking-[-0.03em] text-white">
-                  One agency fee structure.{' '}
-                  <span className="bg-gradient-to-r from-blue-400 via-violet-400 to-cyan-300 bg-clip-text text-transparent">No separate setup fee.</span>
-                </span>
-                <span className="mx-auto mt-2 block max-w-[22rem] text-[14px] font-normal leading-relaxed text-white/60">
-                  Everything you would pay, before your call. Three numbers, and none of them hidden.
-                </span>
-              </span>
-            }
-          />
-          <div ref={end} className="h-px" aria-hidden="true" />
-        </div>
-      ) : (
-        // Media. A 9:16 frame is capped to the screen's height (less the bars),
-        // so a whole reel fits on a laptop screen. On a phone the black either
-        // side is the frame; in a card (sm and up) the reel sits on the card
-        // itself, with rounded corners, instead of in black bars.
-        <div className={tall ? 'bg-black sm:bg-transparent' : 'bg-black'}>
-        <div
-          ref={box}
-          className={`relative mx-auto overflow-hidden bg-black ${tall ? 'sm:rounded-lg' : ''}`}
-          style={tall ? { aspectRatio: '9 / 16', width: 'min(100%, calc((100svh - 8.5rem) * 9 / 16))' } : { aspectRatio: '4 / 5', width: '100%' }}
-          onDoubleClick={() => !state.liked && like()}
-        >
-          {slides ? (
-            <Carousel post={post} slides={slides} index={index} setIndex={setIndex} onSeen={onSeen} onWatch={onWatch} />
-          ) : (
-            <SlideView slide={m as Slide} videoKey={post.id} enabled onSeen={onSeen} onExpand={onWatch && (() => onWatch(0))} />
-          )}
-          {burst && (
-            <Heart className="pointer-events-none absolute left-1/2 top-1/2 z-40 h-24 w-24 -translate-x-1/2 -translate-y-1/2 animate-[ping_0.7s_ease-out_1] fill-white text-white drop-shadow-2xl" aria-hidden="true" />
-          )}
-        </div>
-        </div>
-      )}
+      {/* Media. A 9:16 frame is capped to the screen's height (less the bars),
+          so a whole reel fits on a laptop screen. On a phone the black either
+          side is the frame; in a card (sm and up) the reel sits on the card
+          itself, with rounded corners, instead of in black bars. */}
+      <div className={tall ? 'bg-black sm:bg-transparent' : 'bg-black'}>
+      <div
+        ref={box}
+        className={`relative mx-auto overflow-hidden bg-black ${tall ? 'sm:rounded-lg' : ''}`}
+        style={tall ? { aspectRatio: '9 / 16', width: 'min(100%, calc((100svh - 8.5rem) * 9 / 16))' } : { aspectRatio: '4 / 5', width: '100%' }}
+        onDoubleClick={() => !state.liked && like()}
+      >
+        {slides ? (
+          <Carousel post={post} slides={slides} index={index} setIndex={setIndex} onSeen={onSeen} onWatch={onWatch} />
+        ) : (
+          <SlideView slide={m as Slide} videoKey={post.id} enabled onSeen={onSeen} onExpand={onWatch && (() => onWatch(0))} />
+        )}
+        {burst && (
+          <Heart className="pointer-events-none absolute left-1/2 top-1/2 z-40 h-24 w-24 -translate-x-1/2 -translate-y-1/2 animate-[ping_0.7s_ease-out_1] fill-white text-white drop-shadow-2xl" aria-hidden="true" />
+        )}
+      </div>
+      </div>
 
       {/* The link bar, the way a sponsored post carries one */}
       {post.cta && (
