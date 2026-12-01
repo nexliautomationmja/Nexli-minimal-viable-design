@@ -498,6 +498,24 @@ export const POSTS: LibraryPost[] = [
     answers: 'How do the ads find the right people?',
   },
   {
+    // Marcel, 2026-12-01: an example creative, to show a firm the kind of
+    // content we'd make to bring it planning clients. The essential answer
+    // to the 'ad-content' question. Its banner reads "The polarizing content
+    // we use to get you planning clients!"; the ad underneath is "filers,
+    // not planners". 84.0 s, 1080x1920. The caption quotes the ad's own
+    // words (read from its burned-in captions); the presenter is an AI
+    // avatar, not named here.
+    id: 'ad-filers-not-planners',
+    topic: 'system',
+    author: { kind: 'nexli' },
+    // Poster 1 s: the banner is up and she's holding the tax code open.
+    // Frame 0 has no banner.
+    media: reel('27p2aJt7XHXrLbHKXShmCKzjsMo1EgRl18fG28XW9z4', 'Ad creative — filers, not planners', 84.0, 1),
+    caption:
+      'An example of the content we’d make for your ads. It opens: “Here’s the tax code. Look how big this thing is. Do you think your CPA is using all of it to keep more of your money legally?”\n\nIt’s polarizing on purpose. It names strategies most high earners have never heard from their CPA (drilling costs under Section 263(c), the short-term rental rules, cost segregation), then says the uncomfortable part out loud: a lot of firms are filers, not planners. “That’s not strategy, that’s paperwork.” It’s written for the owner paying six or seven figures in taxes, not the one shopping for the cheapest return.\n\nIt ends on a short video about how a real tax plan gets built, so the tap leads into your funnel, not a cold sales pitch. The presenter is one of our AI avatars, so nobody at your firm films a thing, and every ad is written for your firm and refreshed typically every 7 to 14 days.',
+    answers: 'What type of content would you be creating for the ads?',
+  },
+  {
     id: 'ad-thanksgiving',
     topic: 'system',
     author: { kind: 'nexli' },
@@ -1211,6 +1229,16 @@ export const QUESTIONS: LibraryQuestion[] = [
     group: 'shared',
     text: 'How do you get prospects to actually show up to the calls?',
     answers: ['show-up'],
+  },
+  {
+    id: 'ad-content',
+    group: 'shared',
+    // Marcel, 2026-12-01, with an example creative made to answer it. Every
+    // buyer wonders what their ads will look like, so it's on everyone's
+    // checklist. The example leads and ticks it; the statics and the
+    // creative-refresh carousel show the rest of the mix.
+    text: 'What type of content would you be creating for the ads?',
+    answers: ['ad-filers-not-planners', 'ad-statics', 'never-one-ad'],
   },
   {
     id: 'workload',
