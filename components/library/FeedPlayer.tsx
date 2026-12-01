@@ -10,9 +10,10 @@
 // does what it is told and reports back: seconds actually watched (for the
 // "seen" tick) and how far through it is (for the reel's progress line).
 //
-// Every video is a reel: no controls, and it loops. A chapter of a longer
-// clip (start/end) loops inside its chapter, so Daniela's math answer never
-// runs on into her next point.
+// Every video is a reel: no controls, and in the feed it loops. A chapter of
+// a longer clip (start/end) loops inside its chapter, so Daniela's math
+// answer never runs on into her next point. The Stories player turns the
+// loop off and listens for onEnded instead, to move on to the next video.
 // ---------------------------------------------------------------------------
 import { useEffect, useRef } from 'react';
 import MuxPlayer, { type MuxCSSProperties } from '@mux/mux-player-react';
@@ -33,6 +34,10 @@ export interface FeedPlayerProps {
   onBlocked: () => void;
   /** 0–1 through the clip (or the chapter). */
   onProgress: (fraction: number) => void;
+  /** Loop at the end (the feed). False for the Stories player. */
+  loop?: boolean;
+  /** The clip (or the chapter) played to its end. Only when loop is false. */
+  onEnded?: () => void;
 }
 
 type PlayerEl = HTMLVideoElement;
@@ -49,9 +54,17 @@ export default function FeedPlayer({
   onWatched,
   onBlocked,
   onProgress,
+  loop = true,
+  onEnded,
 }: FeedPlayerProps) {
   const ref = useRef<PlayerEl | null>(null);
   const last = useRef<number | null>(null);
+  const ended = useRef(false);
+  const finish = () => {
+    if (loop || ended.current) return;
+    ended.current = true;
+    onEnded?.();
+  };
   const want = useRef({ playing, muted });
   want.current = { playing, muted };
 
@@ -65,7 +78,11 @@ export default function FeedPlayer({
     }
     const p = el.play();
     if (p && typeof p.catch === 'function') {
-      p.catch(() => {
+      p.catch((err: unknown) => {
+        // Only a refusal counts. An AbortError is a newer load or a pause
+        // cutting this play() short (the Stories player changing video), and
+        // muting for it would silence a viewer who had turned the sound on.
+        if ((err as { name?: string } | null)?.name !== 'NotAllowedError') return;
         // Sound without a tap the browser counts: play muted and say so.
         if (!el.muted) {
           el.muted = true;
@@ -84,6 +101,7 @@ export default function FeedPlayer({
     if (!el || restartToken === 0) return;
     el.currentTime = start ?? 0;
     last.current = null;
+    ended.current = false;
     apply();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [restartToken]);
@@ -93,6 +111,11 @@ export default function FeedPlayer({
     if (!el) return;
     const t = el.currentTime;
     if (end !== undefined && t >= end) {
+      if (!loop) {
+        el.pause();
+        finish();
+        return;
+      }
       el.currentTime = start ?? 0;
       last.current = null;
       return;
@@ -121,12 +144,13 @@ export default function FeedPlayer({
       // Captions are burned into every one of these; two sets on screen is what #46 fixed.
       defaultHiddenCaptions
       accentColor="#22d3ee"
-      loop={end === undefined}
+      loop={loop && end === undefined}
       muted={muted}
       // No hotkeys prop: this mux-player version throws when it is set.
       nohotkeys
       onLoadedMetadata={apply}
       onTimeUpdate={handleTime}
+      onEnded={finish}
       style={
         {
           height: '100%',

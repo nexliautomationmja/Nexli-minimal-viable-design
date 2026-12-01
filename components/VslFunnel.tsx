@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useEffect, useState, useCallback } from 'react';
+import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight, Shield, Clock, TrendingUp, Droplets, BadgeCheck,
@@ -17,13 +17,14 @@ import {
   usd,
 } from '@/lib/agency-offer';
 import { useTheme } from './ThemeProvider';
-import { VSL_AUDIENCE_REVENUE } from '@/lib/advisory-config';
+import { VSL_AUDIENCE_REVENUE, VSL_CHAPTERS, chapterSeconds } from '@/lib/advisory-config';
 import { VSL_CALL_NAME } from '@/lib/demo-config';
 import MuxPlayer from '@mux/mux-player-react';
 import { advisoryFaq, betterClientsFaq } from '../data/vsl-faqs';
 import DeadlineUrgency from './advisory/DeadlineUrgency';
 import VslDisclaimer from './funnel/VslDisclaimer';
 import VslBooking from './funnel/VslBooking';
+import VslChapters from './funnel/VslChapters';
 import PricingBlock from './booking/PricingBlock';
 import MetaLogo from './icons/MetaLogo';
 
@@ -188,6 +189,9 @@ const EYEBROW_TONES = {
  * (about 32rem of banner, chip, two-line headline, subheadline and button).
  * useVideoFit then measures where the video actually starts, because the
  * four headlines are not the same length: /systems runs to three lines.
+ *
+ * The Chapters bar is hidden from lg up, so it never enters this sum: at
+ * 1440x800 it pushed the /agency button below the first screen.
  */
 const VIDEO_FIT = 'lg:max-w-[min(56rem,max(26rem,calc((100svh_-_32rem)_*_16_/_9)))]';
 const VIDEO_MAX_PX = 896; // max-w-4xl
@@ -221,9 +225,16 @@ function useVideoFit() {
 
 const HeroSection: React.FC<HeroProps> = ({ headline, subheadline, muxPlaybackId, videoTitle, eyebrowText = 'Built Exclusively for Established CPA Firms', eyebrowIcon: EyebrowIcon = Shield, eyebrowTone = 'blue', showHiddenDrain = true, metaChip = false, showEyebrow = true, hasBanner = false, posterTime = 0 }) => {
   const eyebrow = EYEBROW_TONES[eyebrowTone] ?? EYEBROW_TONES.blue;
+  // This cut's chapters, if it has any (VSL_CHAPTERS, by playback id).
+  const chapters = muxPlaybackId ? VSL_CHAPTERS[muxPlaybackId] : undefined;
+  const chapterStarts = useMemo(() => chapters?.map((c) => chapterSeconds(c.at)) ?? [], [chapters]);
   const videoFit = useVideoFit();
   const videoRef = useRef<any>(null);
+  const videoBoxRef = useRef<HTMLDivElement>(null);
   const [isMuted, setIsMuted] = useState(true);
+  // Which chapter is playing; null until the video is first played, so the
+  // bar invites a jump instead of announcing "Chapter 1" on a still poster.
+  const [chapterIdx, setChapterIdx] = useState<number | null>(null);
 
   // Video tracking state
   const [sessionId, setSessionId] = useState<string>('');
@@ -266,9 +277,42 @@ const HeroSection: React.FC<HeroProps> = ({ headline, subheadline, muxPlaybackId
     }
   }, [sessionId]);
 
+  // The chapter a given second falls in.
+  const chapterAt = (seconds: number) => {
+    let i = 0;
+    while (i + 1 < chapterStarts.length && seconds >= chapterStarts[i + 1]) i++;
+    return i;
+  };
+
   // Video event handlers
   const handlePlay = () => {
     trackEvent('play');
+    if (chapterStarts.length) setChapterIdx(chapterAt(videoRef.current?.currentTime ?? 0));
+  };
+
+  // The chapters on Mux's timeline: segments, with the name on hover and
+  // next to the time. Added once the metadata is in, because Mux sizes the
+  // last chapter from the duration. Skipped if the track already has cues,
+  // so a second loadedmetadata cannot add them twice.
+  const handleLoadedMetadata = () => {
+    const el = videoRef.current;
+    if (!el || !chapters?.length || typeof el.addChapters !== 'function') return;
+    if (el.chapters?.length) return;
+    el.addChapters(chapters.map((c, i) => ({ startTime: chapterStarts[i], value: c.title })));
+  };
+
+  // A pick from the Chapters bar: jump there, play, and bring the video
+  // back into view if the open list had pushed it up the screen.
+  const playChapter = (i: number) => {
+    const el = videoRef.current;
+    if (!el) return;
+    el.currentTime = chapterStarts[i];
+    setChapterIdx(i);
+    const played = el.play?.();
+    if (played && typeof played.catch === 'function') played.catch(() => {});
+    videoBoxRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    // video_position is the chapter's start, so this records which one.
+    trackEvent('chapter');
   };
 
   const handlePause = () => {
@@ -287,6 +331,10 @@ const HeroSection: React.FC<HeroProps> = ({ headline, subheadline, muxPlaybackId
     const currentTime = video.currentTime;
     const duration = video.duration;
     const completionPercentage = (currentTime / duration) * 100;
+
+    // Keep the Chapters bar on the chapter playing (also after a seek on
+    // the timeline). Only once the video has been played.
+    if (chapterStarts.length && chapterIdx !== null) setChapterIdx(chapterAt(currentTime));
 
     // Track progress every 10 seconds
     if (currentTime - lastTrackedTime >= 10) {
@@ -499,7 +547,7 @@ const HeroSection: React.FC<HeroProps> = ({ headline, subheadline, muxPlaybackId
               sit on a near-black panel with up to 32px of padding around it,
               which read as a picture frame and made the video smaller than
               the space it took up. */}
-          <div className="relative rounded-2xl md:rounded-3xl border border-[var(--glass-border)] shadow-2xl overflow-hidden">
+          <div ref={videoBoxRef} className="relative rounded-2xl md:rounded-3xl border border-[var(--glass-border)] shadow-2xl overflow-hidden scroll-mt-4">
             <MuxPlayer
               ref={videoRef}
               playbackId={muxPlaybackId || "dKbnk7fWMY3Y4JHbfFjnvVwZnX0192ee1zCH3Wy6pEhA"}
@@ -537,6 +585,7 @@ const HeroSection: React.FC<HeroProps> = ({ headline, subheadline, muxPlaybackId
               onPause={handlePause}
               onTimeUpdate={handleTimeUpdate}
               onEnded={handleEnded}
+              onLoadedMetadata={handleLoadedMetadata}
             />
             <AnimatePresence>
               {isMuted && (
@@ -554,6 +603,7 @@ const HeroSection: React.FC<HeroProps> = ({ headline, subheadline, muxPlaybackId
               )}
             </AnimatePresence>
           </div>
+          {chapters && <VslChapters chapters={chapters} current={chapterIdx} onPick={playChapter} />}
         </motion.div>
 
         {/* CTAs, under the video. */}

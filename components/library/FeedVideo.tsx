@@ -16,10 +16,14 @@
 // Until its post is within a screen or so, it is only a poster image; the
 // player itself (FeedPlayer, next/dynamic) mounts on approach and unmounts
 // when it is far away again.
+//
+// The expand button (bottom right, beside the sound icon) opens it in the
+// Stories player, full size on any screen. While that is open, this holds
+// still (feed-context's overlay) and carries on after.
 // ---------------------------------------------------------------------------
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
-import { Play, Volume2, VolumeX } from 'lucide-react';
+import { Maximize2, Play, Volume2, VolumeX } from 'lucide-react';
 import type { VideoMedia } from '@/lib/education-library';
 import { useFeed } from './feed-context';
 import { posterOf, watchToSee } from './util';
@@ -31,6 +35,7 @@ export default function FeedVideo({
   videoKey,
   enabled = true,
   onSeen,
+  onExpand,
 }: {
   video: VideoMedia;
   /** Unique on the page: a post id, plus the slide for a carousel. */
@@ -38,9 +43,11 @@ export default function FeedVideo({
   /** False for a carousel slide that isn't the one showing. */
   enabled?: boolean;
   onSeen: () => void;
+  /** Open this video in the Stories player. */
+  onExpand?: () => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  const { soundOn, setSoundOn, active, claim, release } = useFeed();
+  const { soundOn, setSoundOn, active, claim, release, overlay } = useFeed();
   const [near, setNear] = useState(false);
   const [visible, setVisible] = useState(false);
   const [pageHidden, setPageHidden] = useState(false);
@@ -74,7 +81,7 @@ export default function FeedVideo({
   }, [visible, enabled, videoKey, claim, release]);
   useEffect(() => () => release(videoKey), [videoKey, release]);
 
-  const playing = active === videoKey && visible && enabled && !pageHidden;
+  const playing = active === videoKey && visible && enabled && !pageHidden && !overlay;
   const muted = !soundOn || blocked;
   const mounted = near && enabled;
 
@@ -142,6 +149,20 @@ export default function FeedVideo({
           <Volume2 className="h-4 w-4" aria-hidden="true" />
           Tap for sound
         </span>
+      )}
+
+      {onExpand && (
+        <button
+          type="button"
+          onClick={onExpand}
+          aria-label="Watch full screen"
+          title="Watch full screen"
+          className="absolute bottom-2 right-11 z-20 flex h-9 w-9 items-center justify-center rounded-full [-webkit-tap-highlight-color:transparent] focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+        >
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/55 transition-colors hover:bg-black/75">
+            <Maximize2 className="h-3.5 w-3.5 text-white" aria-hidden="true" />
+          </span>
+        </button>
       )}
 
       <span className="pointer-events-none absolute bottom-3 right-3 z-20 flex h-7 w-7 items-center justify-center rounded-full bg-black/55">

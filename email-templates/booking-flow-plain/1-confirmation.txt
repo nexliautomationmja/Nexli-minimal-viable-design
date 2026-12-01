@@ -7,11 +7,12 @@ You're on my calendar for {{contact.booking_start}}
 
 Before we speak, have a look at this:
 
-https://www.nexli.net/booking-confirmed-b
+https://www.nexli.net/educational-library
 
-It's the website we'd build you, the client portal, the ad setup, and
-what the whole thing costs. Three minutes, and it means we don't spend
-your call on me explaining things you could have read.
+Short videos that answer what owners ask before they buy: the website
+we'd build you, the client portal, the ads, and what the whole thing
+costs. Watch what you need, and we won't spend your call on me
+explaining things you could have seen.
 
 Come with the only question left: when do we start.
 

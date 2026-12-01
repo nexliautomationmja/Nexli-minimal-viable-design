@@ -46,7 +46,7 @@ import DanielaFaq from './booking/DanielaFaq';
 import { BOOKING_B_FAQ } from '@/lib/booking-faq';
 import { useTheme } from './ThemeProvider';
 import { trackMetaEvent } from '@/lib/meta-events';
-import { ROAS_BONUS_PARAM } from '@/lib/advisory-config';
+import { ANGLE_PARAM, ROAS_BONUS_PARAM, isVslAngle } from '@/lib/advisory-config';
 import RoasCalculatorButton from './booking/RoasCalculatorButton';
 import {
   AGENCY_ENGAGEMENT_HIGH,
@@ -126,6 +126,13 @@ export default function BookingConfirmedB() {
   // (Marcel, 2026-11-29). The calendar's redirect and the GHL emails'
   // resume link add ?roas=1; see vslIncludesRoasCalculator.
   const showRoas = searchParams.get(ROAS_BONUS_PARAM) === '1';
+  // The VSL they booked from, passed on so the library opens on its questions.
+  const angle = searchParams.get(ANGLE_PARAM);
+  const libraryQuery = new URLSearchParams();
+  if (firstName) libraryQuery.set('name', firstName);
+  if (isVslAngle(angle)) libraryQuery.set(ANGLE_PARAM, angle);
+  const libraryQs = libraryQuery.toString();
+  const libraryHref = `/educational-library${libraryQs ? `?${libraryQs}` : ''}`;
   const [frameReady, setFrameReady] = useState(false);
 
   // Neither confirmation page fired anything before this. The Schedule event
@@ -316,11 +323,11 @@ export default function BookingConfirmedB() {
                 </span>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
                   <strong className="text-[var(--text-main)]">Scroll the Nexli library.</strong> Daniela&apos;s videos,
-                  the ads, the math and the price, as a feed you can get through in a few minutes at a time. It ticks
-                  off the essentials as you go.
+                  the ads, the math and the price, as a feed you can get through in a few minutes at a time. It starts
+                  with the questions firms like yours ask, and ticks them off as you go.
                 </p>
                 <a
-                  href={`/educational-library${firstName ? `?name=${encodeURIComponent(firstName)}` : ''}`}
+                  href={libraryHref}
                   className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#2563eb] to-[#0891b2] px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-cyan-500/20 transition-transform hover:scale-[1.02]"
                 >
                   Open the library

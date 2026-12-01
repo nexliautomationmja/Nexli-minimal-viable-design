@@ -30,13 +30,14 @@ import InlineCalEmbed from '@/components/InlineCalEmbed';
 import { captureAttribution } from '@/lib/attribution';
 import { generateEventId, trackMetaEvent } from '@/lib/meta-events';
 import {
-  BOOKING_CONFIRMED_B_PATH,
+  AFTER_BOOKING_PATH,
+  BOOKED_PARAM,
   VSL_BOOKING_CONTENT_NAME,
   VSL_CALL_MINUTES,
   VSL_CALL_NAME,
   VSL_CAL_LINK,
 } from '@/lib/demo-config';
-import { ROAS_BONUS_PARAM, vslIncludesRoasCalculator } from '@/lib/advisory-config';
+import { ANGLE_PARAM, ROAS_BONUS_PARAM, isVslAngle, vslIncludesRoasCalculator } from '@/lib/advisory-config';
 
 interface Prepared {
   metadata: Record<string, string>;
@@ -134,14 +135,17 @@ export default function VslBooking({ angle }: { angle: string }) {
       const params = new URLSearchParams();
       if (name.trim()) params.set('name', name.trim());
       if (roas) params.set(ROAS_BONUS_PARAM, '1');
-      const qs = params.toString() ? `?${params.toString()}` : '';
+      // So the library opens on this VSL's questions.
+      if (isVslAngle(angle)) params.set(ANGLE_PARAM, angle);
+      params.set(BOOKED_PARAM, '1');
       // Cal is still showing its own confirmation; the same 1.8s the /call
       // pages wait, and only if Cal's "Redirect on booking" is left empty.
+      // Straight to the library (Marcel, 2026-12-01).
       window.setTimeout(() => {
-        window.location.href = `${BOOKING_CONFIRMED_B_PATH}${qs}`;
+        window.location.href = `${AFTER_BOOKING_PATH}?${params.toString()}`;
       }, 1800);
     },
-    [prepared, roas],
+    [prepared, roas, angle],
   );
 
   return (

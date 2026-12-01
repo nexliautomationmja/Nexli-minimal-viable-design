@@ -21,7 +21,8 @@
 
 import { useCallback } from 'react';
 import InlineCalEmbed from '@/components/InlineCalEmbed';
-import { BOOKING_CONFIRMED_B_PATH, DEMO_CAL_LINK } from '@/lib/demo-config';
+import { AFTER_BOOKING_PATH, BOOKED_PARAM, DEMO_CAL_LINK } from '@/lib/demo-config';
+import { ANGLE_PARAM, isVslAngle } from '@/lib/advisory-config';
 
 export interface AdvisoryCallClientProps {
   fullName: string;
@@ -56,15 +57,18 @@ export default function AdvisoryCallClient({
     // once pointed at the BOBA downsell, so a firm that had just qualified
     // and booked was shown the $97 consolation offer. Leave that field blank
     // on the event type; this component owns the destination.
+    // Straight to the library (Marcel, 2026-12-01). No email in the link:
+    // the library never reads it, and a URL is no place for one.
     const qs = new URLSearchParams();
     if (fullName) qs.set('name', fullName);
-    if (email) qs.set('email', email);
-    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    // So the library opens on this VSL's questions.
+    if (isVslAngle(angle)) qs.set(ANGLE_PARAM, angle);
+    qs.set(BOOKED_PARAM, '1');
 
     window.setTimeout(() => {
-      window.location.href = `${BOOKING_CONFIRMED_B_PATH}${suffix}`;
+      window.location.href = `${AFTER_BOOKING_PATH}?${qs.toString()}`;
     }, 1800);
-  }, [fullName, email]);
+  }, [fullName, angle]);
 
   return (
     <section className="relative z-10 mx-auto w-full max-w-3xl px-4 pb-20">

@@ -17,38 +17,26 @@ import Link from 'next/link';
 import { Bookmark, CheckCircle2, ChevronLeft, ChevronRight, ExternalLink, Heart, MessageCircle, Send } from 'lucide-react';
 import type { LibraryPost, LibraryTopic, Slide } from '@/lib/education-library';
 import FeedVideo from './FeedVideo';
-import { ImageView, NexliMark, ShowcaseView, TextCardView } from './Cards';
+import { ImageView, ShowcaseView, TextCardView } from './Cards';
+import { AUTHORS, AuthorAvatar } from './authors';
 import { postLength } from './util';
 
-const AUTHORS = {
-  nexli: { handle: 'NEXLI', sub: null as string | null, img: null as string | null, ai: false },
-  daniela: { handle: 'DANIELA', sub: 'Nexli’s AI presenter', img: '/ai-avatars/daniela/portrait.webp', ai: true },
-  marcel: { handle: 'MARCEL', sub: 'Founder, Nexli', img: '/library/marcel.webp', ai: false },
-};
-
-export function AuthorAvatar({ kind, size = 32, ring = false }: { kind: LibraryPost['author']['kind']; size?: number; ring?: boolean }) {
-  const a = AUTHORS[kind];
-  return (
-    <span
-      className="relative inline-flex shrink-0 rounded-full p-[2px]"
-      style={{ background: ring ? 'linear-gradient(135deg, #2563eb, #06b6d4)' : 'transparent', width: size + 4, height: size + 4 }}
-    >
-      <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full border-2 border-[#050a18] bg-[#0b1220]">
-        {a.img ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={a.img} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <NexliMark className="h-[62%] w-[62%]" />
-        )}
-      </span>
-    </span>
-  );
-}
-
-function SlideView({ slide, videoKey, enabled, onSeen }: { slide: Slide; videoKey: string; enabled: boolean; onSeen: () => void }) {
+function SlideView({
+  slide,
+  videoKey,
+  enabled,
+  onSeen,
+  onExpand,
+}: {
+  slide: Slide;
+  videoKey: string;
+  enabled: boolean;
+  onSeen: () => void;
+  onExpand?: () => void;
+}) {
   switch (slide.kind) {
     case 'video':
-      return <FeedVideo video={slide} videoKey={videoKey} enabled={enabled} onSeen={onSeen} />;
+      return <FeedVideo video={slide} videoKey={videoKey} enabled={enabled} onSeen={onSeen} onExpand={onExpand} />;
     case 'text':
       return <TextCardView card={slide} />;
     case 'showcase':
@@ -64,12 +52,14 @@ function Carousel({
   index,
   setIndex,
   onSeen,
+  onWatch,
 }: {
   post: LibraryPost;
   slides: Slide[];
   index: number;
   setIndex: (i: number) => void;
   onSeen: () => void;
+  onWatch?: (slide: number) => void;
 }) {
   const track = useRef<HTMLDivElement>(null);
   const go = (i: number) => {
@@ -90,7 +80,7 @@ function Carousel({
       >
         {slides.map((s, i) => (
           <div key={i} className="relative h-full w-full shrink-0 snap-center snap-always" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`}>
-            <SlideView slide={s} videoKey={`${post.id}-${i}`} enabled={i === index} onSeen={onSeen} />
+            <SlideView slide={s} videoKey={`${post.id}-${i}`} enabled={i === index} onSeen={onSeen} onExpand={onWatch && (() => onWatch(i))} />
           </div>
         ))}
       </div>
@@ -162,6 +152,7 @@ export default function PostCard({
   onSave,
   onShare,
   onTopic,
+  onWatch,
 }: {
   post: LibraryPost;
   topic: LibraryTopic;
@@ -172,6 +163,8 @@ export default function PostCard({
   onSave: () => void;
   onShare: () => void;
   onTopic: () => void;
+  /** Open one of its videos (by slide) in the Stories player. */
+  onWatch?: (slide: number) => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -249,18 +242,20 @@ export default function PostCard({
       </div>
 
       {/* Media. A 9:16 frame is capped to the screen's height (less the bars),
-          so a whole reel fits on a laptop screen; the black either side is the frame. */}
-      <div className="bg-black">
+          so a whole reel fits on a laptop screen. On a phone the black either
+          side is the frame; in a card (sm and up) the reel sits on the card
+          itself, with rounded corners, instead of in black bars. */}
+      <div className={tall ? 'bg-black sm:bg-transparent' : 'bg-black'}>
       <div
         ref={box}
-        className="relative mx-auto overflow-hidden bg-black"
+        className={`relative mx-auto overflow-hidden bg-black ${tall ? 'sm:rounded-lg' : ''}`}
         style={tall ? { aspectRatio: '9 / 16', width: 'min(100%, calc((100svh - 8.5rem) * 9 / 16))' } : { aspectRatio: '4 / 5', width: '100%' }}
         onDoubleClick={() => !state.liked && like()}
       >
         {slides ? (
-          <Carousel post={post} slides={slides} index={index} setIndex={setIndex} onSeen={onSeen} />
+          <Carousel post={post} slides={slides} index={index} setIndex={setIndex} onSeen={onSeen} onWatch={onWatch} />
         ) : (
-          <SlideView slide={m as Slide} videoKey={post.id} enabled onSeen={onSeen} />
+          <SlideView slide={m as Slide} videoKey={post.id} enabled onSeen={onSeen} onExpand={onWatch && (() => onWatch(0))} />
         )}
         {burst && (
           <Heart className="pointer-events-none absolute left-1/2 top-1/2 z-40 h-24 w-24 -translate-x-1/2 -translate-y-1/2 animate-[ping_0.7s_ease-out_1] fill-white text-white drop-shadow-2xl" aria-hidden="true" />
