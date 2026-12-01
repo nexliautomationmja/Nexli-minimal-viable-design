@@ -3,15 +3,20 @@
 // posts sit under each, and what goes on their call-prep checklist. Pure
 // functions over the page's props; LibraryFeed draws the result.
 //
-// FOR A PROSPECT OF ONE VSL (agency, acquisition or better-clients):
-//   Start here → their VSL's questions → the questions every buyer has →
-//   the other VSLs' questions → everything else, in topic order.
-// FOR THE SYSTEMS VSL, OR NO ANGLE: Start here → every buyer's questions →
-//   all three VSLs' questions → everything else.
+// EVERYONE starts on FEED_LEAD (Marcel, 2026-12-01): the welcome, the full
+// pricing, "Cold ads don't work unless you do this", then an example ad.
+// Each lead post that is a question's essential answer carries that
+// question's header, so the prospect sees which question it answers.
+// THEN, FOR A PROSPECT OF ONE VSL (agency, acquisition or better-clients):
+//   their VSL's questions → the questions every buyer has → the other VSLs'
+//   questions → everything else, in topic order.
+// FOR THE SYSTEMS VSL, OR NO ANGLE: every buyer's questions → all three
+//   VSLs' questions → everything else.
 //
 // A question no post answers is skipped. Every post appears once, under the
 // first question in this order that claims it; a question whose posts were
-// all shown higher up gets no header of its own.
+// all shown higher up gets no header of its own. One whose essential answer
+// is in the lead shows its other posts under a "more on this" header.
 // ---------------------------------------------------------------------------
 import type { LibraryPost, LibraryQuestion, QuestionGroup } from '@/lib/education-library';
 
@@ -23,10 +28,13 @@ export interface FeedQuestion {
   /** 1-based, among the questions of its group that show. */
   number: number;
   posts: LibraryPost[];
+  /** Its essential answer is in the lead: these are the rest of its answers. */
+  continued: boolean;
 }
 
 export type FeedSection =
-  | { kind: 'start'; posts: LibraryPost[] }
+  /** The lead, with the question each post is the essential answer to. */
+  | { kind: 'start'; posts: LibraryPost[]; questionOf: Record<string, LibraryQuestion> }
   | { kind: 'group'; role: GroupRole; group: QuestionGroup; questions: FeedQuestion[] }
   | { kind: 'rest'; posts: LibraryPost[] };
 
@@ -44,6 +52,7 @@ export function libraryLayout(
   groups: QuestionGroup[],
   questions: LibraryQuestion[],
   posts: LibraryPost[],
+  lead: string[],
 ): { sections: FeedSection[]; checklist: ChecklistItem[] } {
   const byId = new Map(posts.map((p) => [p.id, p]));
   const shared = groups.find((g) => g.id === 'shared');
@@ -59,9 +68,23 @@ export function libraryLayout(
   const headed = new Set<string>();
   const sections: FeedSection[] = [];
 
-  const start = posts.filter((p) => p.topic === 'start');
+  // The lead, then any other Start here post. A lead post's question is the
+  // one it is the essential (first) answer to.
+  const start = [
+    ...lead.map((id) => byId.get(id)).filter((p): p is LibraryPost => !!p),
+    ...posts.filter((p) => p.topic === 'start' && !lead.includes(p.id)),
+  ];
   start.forEach((p) => shown.add(p.id));
-  sections.push({ kind: 'start', posts: start });
+  const essentialOf = (q: LibraryQuestion) => q.answers.find((id) => byId.has(id));
+  const questionOf: Record<string, LibraryQuestion> = {};
+  for (const q of questions) {
+    const e = essentialOf(q);
+    if (e && shown.has(e) && !questionOf[e]) {
+      questionOf[e] = q;
+      headed.add(q.id);
+    }
+  }
+  sections.push({ kind: 'start', posts: start, questionOf });
 
   for (const { group, role } of order) {
     const feedQuestions: FeedQuestion[] = [];
@@ -70,8 +93,10 @@ export function libraryLayout(
       const fresh = q.answers.filter((id) => byId.has(id) && !shown.has(id)).map((id) => byId.get(id)!);
       if (!fresh.length) continue;
       fresh.forEach((p) => shown.add(p.id));
+      const e = essentialOf(q);
+      const continued = !!e && questionOf[e]?.id === q.id;
       headed.add(q.id);
-      feedQuestions.push({ question: q, number: feedQuestions.length + 1, posts: fresh });
+      feedQuestions.push({ question: q, number: feedQuestions.length + 1, posts: fresh, continued });
     }
     if (feedQuestions.length) sections.push({ kind: 'group', role, group, questions: feedQuestions });
   }

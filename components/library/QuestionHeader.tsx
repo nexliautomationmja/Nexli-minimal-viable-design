@@ -6,7 +6,7 @@
 //
 // Spans and divs, no <p> or <h*>: globals.css colours those over text-*.
 // ---------------------------------------------------------------------------
-import { Check, Play } from 'lucide-react';
+import { Check, MessageCircleQuestion, Play } from 'lucide-react';
 import type { LibraryQuestion, QuestionGroup } from '@/lib/education-library';
 import type { GroupRole } from './order';
 
@@ -45,14 +45,25 @@ export function QuestionHeader({
   number,
   count,
   done,
+  continued = false,
 }: {
   question: LibraryQuestion;
-  number: number;
+  /** Its place in its group; null at the top of the feed, where it has no group. */
+  number: number | null;
   count: number;
   done: boolean;
+  /** Its essential answer is at the top of the feed; these are its other posts. */
+  continued?: boolean;
 }) {
+  const sub = continued
+    ? `More on this question, in ${count === 1 ? 'the next post' : `the next ${count} posts`}`
+    : done
+      ? 'Answered'
+      : `Answered in ${count === 1 ? 'the next post' : `the next ${count} posts`}`;
   return (
-    <div id={`q-${question.id}`} className="flex scroll-mt-20 items-start gap-3 px-4 pb-3 pt-7 sm:px-1">
+    // The anchor the checklist scrolls to. A "more on this" header has
+    // none: its question's anchor is its header at the top of the feed.
+    <div id={continued ? undefined : `q-${question.id}`} className="flex scroll-mt-20 items-start gap-3 px-4 pb-3 pt-7 sm:px-1">
       {/* 26px badge on a 22px first line: centred on it, not on the block. */}
       <span
         className={`-mt-px flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full text-[12.5px] font-black tabular-nums ${
@@ -60,13 +71,11 @@ export function QuestionHeader({
         }`}
         aria-hidden="true"
       >
-        {done ? <Check className="h-4 w-4" strokeWidth={3} /> : number}
+        {done ? <Check className="h-4 w-4" strokeWidth={3} /> : number ?? <MessageCircleQuestion className="h-[15px] w-[15px]" strokeWidth={2.5} />}
       </span>
       <span className="min-w-0 leading-snug">
         <span className="block text-[16px] font-bold leading-[22px] text-white">“{question.text}”</span>
-        <span className="mt-1 block text-[12.5px] text-white/45">
-          {done ? 'Answered' : `Answered in ${count === 1 ? 'the next post' : `the next ${count} posts`}`}
-        </span>
+        <span className="mt-1 block text-[12.5px] text-white/45">{sub}</span>
       </span>
     </div>
   );

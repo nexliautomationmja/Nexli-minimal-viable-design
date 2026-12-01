@@ -4,11 +4,11 @@
 // The library's Stories player (Marcel, 2026-11-30: stories that work on a
 // desktop as well as a phone, with "an actual video rather than a photo").
 // Opened from the story circles, or from the expand button on any video in
-// the feed. It plays a topic's videos back to back, then the next topic's.
+// the feed. It plays a circle's videos back to back, then the next circle's.
 //
 //   PHONE    Full screen. Tap the left third to go back, anywhere else for
 //            the next video. Hold to pause. Swipe sideways for the next or
-//            previous topic, down to close. The back gesture closes it too.
+//            previous circle, down to close. The back gesture closes it too.
 //   DESKTOP  A 9:16 card on a blurred backdrop, the topics either side
 //            peeking in (click one to jump to it), arrows beside the card.
 //            ← → step, Space pauses, M mutes, Esc closes.
@@ -28,19 +28,19 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowRight, ChevronLeft, ChevronRight, MessageCircle, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
-import type { TopicId } from '@/lib/education-library';
 import { useFeed } from './feed-context';
 import { AUTHORS, AuthorAvatar } from './authors';
 import { NexliMark } from './Cards';
-import { CIRCLE_CROP, stillOf, type StoryPos, type TopicStory } from './stories';
+import { CIRCLE_CROP, stillOf, type StoryPos, type CircleStory } from './stories';
 import { clock, posterOf, watchToSee } from './util';
 
 const FeedPlayer = dynamic(() => import('./FeedPlayer'), { ssr: false });
 
-/** How it was closed: to a post in the feed, to a topic's posts, or just closed. */
+/** How it was closed: to a post in the feed, to a circle's posts, or just closed. */
 export interface StoryClose {
   goTo?: string;
-  topic?: TopicId;
+  /** A circle's id (STORIES): show all of its posts. */
+  story?: string;
 }
 
 // The card is 9:16. On a phone it is as big as the screen allows above the
@@ -60,7 +60,7 @@ export default function StoryViewer({
   markSeen,
   onClose,
 }: {
-  stories: TopicStory[];
+  stories: CircleStory[];
   start: StoryPos;
   seen: Set<string>;
   markSeen: (id: string) => void;
@@ -90,7 +90,7 @@ export default function StoryViewer({
   const hook = item.post.caption.split('\n\n')[0];
 
   // ── Closing, and the back gesture ────────────────────────────────────────
-  // Opening adds ?story=<topic> to the history, so the phone's back gesture
+  // Opening adds ?story=<circle> to the history, so the phone's back gesture
   // closes the stories instead of leaving the page. Closing from a button
   // goes back through that entry first, then tells the feed.
   const pushed = useRef(false);
@@ -111,7 +111,7 @@ export default function StoryViewer({
     const url = new URL(window.location.href);
     // Not twice: React's dev double-mount would leave an extra entry.
     if (!url.searchParams.has('story')) {
-      url.searchParams.set('story', stories[start.t].topic.id);
+      url.searchParams.set('story', stories[start.t].circle.id);
       window.history.pushState(null, '', url);
     }
     pushed.current = true;
@@ -303,7 +303,7 @@ export default function StoryViewer({
       tabIndex={-1}
       role="dialog"
       aria-modal="true"
-      aria-label={`Stories: ${story.topic.label}`}
+      aria-label={`Stories: ${story.circle.label}`}
       className="fixed inset-0 z-[80] flex items-center justify-center bg-black pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)] outline-none md:bg-[#020617]/95 md:backdrop-blur-xl"
       style={{ colorScheme: 'dark' }}
     >
@@ -388,7 +388,7 @@ export default function StoryViewer({
                     <span className="truncate text-[13.5px] font-bold text-white">{author.handle}</span>
                     {author.ai && <span className="rounded bg-white/20 px-1 py-px text-[10px] font-bold uppercase tracking-wide text-white">AI</span>}
                     <span className="text-white/50">·</span>
-                    <span className="truncate text-[13px] font-semibold text-white/85">{story.topic.label}</span>
+                    <span className="truncate text-[13px] font-semibold text-white/85">{story.circle.label}</span>
                   </div>
                   <span className="block text-[11.5px] tabular-nums text-white/65">
                     {pos.i + 1} of {story.items.length} · {clock(v.seconds)}
@@ -444,7 +444,7 @@ export default function StoryViewer({
             </div>
           </div>
 
-          {/* Under the card: to the post, to the topic, to Daniela */}
+          {/* Under the card: to the post, to the circle's posts, to Daniela */}
           <div className={`mt-3 flex w-full items-center gap-2 px-3 transition-opacity duration-200 md:px-0 ${chrome}`}>
             <button
               type="button"
@@ -456,8 +456,8 @@ export default function StoryViewer({
             </button>
             <button
               type="button"
-              onClick={() => close({ topic: story.topic.id })}
-              aria-label={`All posts on ${story.topic.label}`}
+              onClick={() => close({ story: story.circle.id })}
+              aria-label={`All posts on ${story.circle.label}`}
               className="h-11 shrink-0 rounded-full border border-white/20 px-4 text-[13.5px] font-bold text-white transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
             >
               All posts
@@ -506,19 +506,19 @@ export default function StoryViewer({
   );
 }
 
-/** A neighbouring topic on a desktop: its first video's frame, dimmed, with its circle. */
-function Side({ stories, n, seen, onPick }: { stories: TopicStory[]; n: number; seen: Set<string>; onPick: (t: number) => void }) {
+/** A neighbouring circle on a desktop: its first video's frame, dimmed, with its circle. */
+function Side({ stories, n, seen, onPick }: { stories: CircleStory[]; n: number; seen: Set<string>; onPick: (t: number) => void }) {
   const s = stories[n];
   // An empty slot keeps the card in the middle at the first and last topics.
   if (!s) return <span className="lib-story-side block" aria-hidden="true" />;
   const first = s.items[0].video;
-  const circle = s.items.find((x) => x.post.id === s.topic.preview)?.video ?? first;
+  const circle = s.items.find((x) => x.post.id === s.circle.preview)?.video ?? first;
   const fresh = s.items.some((x) => !seen.has(x.post.id));
   return (
     <button
       type="button"
       onClick={() => onPick(n)}
-      aria-label={`Watch ${s.topic.label}`}
+      aria-label={`Watch ${s.circle.label}`}
       className="lib-story-side group relative block overflow-hidden rounded-xl bg-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -534,7 +534,7 @@ function Side({ stories, n, seen, onPick }: { stories: TopicStory[]; n: number; 
             <img src={stillOf(circle)} alt="" className="h-full w-full object-cover" style={CIRCLE_CROP} loading="lazy" />
           </span>
         </span>
-        <span className="text-center text-[13px] font-bold leading-tight text-white">{s.topic.label}</span>
+        <span className="text-center text-[13px] font-bold leading-tight text-white">{s.circle.label}</span>
       </span>
     </button>
   );

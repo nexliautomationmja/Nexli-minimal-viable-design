@@ -1,13 +1,14 @@
 // ---------------------------------------------------------------------------
-// The library's Stories, worked out from the posts: one story per topic,
-// made of that topic's videos in feed order (a carousel gives its video
-// slides). Pure functions, no React; StoryViewer plays them and the story
-// circles in LibraryFeed open them.
+// The library's Stories, worked out from the posts: one story per circle
+// (STORIES in lib/education-library), made of the videos of its lead posts
+// and then of its topics, in feed order (a carousel gives its video slides).
+// Pure functions, no React; StoryViewer plays them and the story circles in
+// LibraryFeed open them.
 //
 // Videos only, on purpose (Marcel, 2026-11-30: "an actual video rather than
 // a photo"). The cards, carousels and screenshots stay in the feed.
 // ---------------------------------------------------------------------------
-import type { LibraryPost, LibraryTopic, VideoMedia } from '@/lib/education-library';
+import type { LibraryPost, LibraryStory, VideoMedia } from '@/lib/education-library';
 import { posterOf } from './util';
 
 export interface StoryItem {
@@ -19,12 +20,12 @@ export interface StoryItem {
   video: VideoMedia;
 }
 
-export interface TopicStory {
-  topic: LibraryTopic;
+export interface CircleStory {
+  circle: LibraryStory;
   items: StoryItem[];
 }
 
-/** Where the player is: which topic's story, and which video in it. */
+/** Where the player is: which circle's story, and which video in it. */
 export interface StoryPos {
   t: number;
   i: number;
@@ -36,27 +37,32 @@ export function videosOf(post: LibraryPost): { video: VideoMedia; slide: number 
   return slides.flatMap((s, slide) => (s.kind === 'video' ? [{ video: s, slide }] : []));
 }
 
-/** Every topic with a video, in the topics' order. */
-export function buildStories(topics: LibraryTopic[], posts: LibraryPost[]): TopicStory[] {
-  return topics
-    .map((topic) => ({
-      topic,
-      items: posts
-        .filter((p) => p.topic === topic.id)
-        .flatMap((post) =>
-          videosOf(post).map(({ video, slide }) => ({
-            key: post.media.kind === 'carousel' ? `${post.id}-${slide}` : post.id,
-            post,
-            slide,
-            video,
-          })),
-        ),
+/** A circle's posts, for its "All posts" view: its lead posts, then its topics' posts in feed order. */
+export function postsOfStory(circle: LibraryStory, posts: LibraryPost[]): LibraryPost[] {
+  const lead = (circle.lead ?? []).map((id) => posts.find((p) => p.id === id)).filter((p): p is LibraryPost => !!p);
+  const rest = posts.filter((p) => circle.topics.includes(p.topic) && !lead.includes(p));
+  return [...lead, ...rest];
+}
+
+/** Every circle with a video, in STORIES order. */
+export function buildStories(circles: LibraryStory[], posts: LibraryPost[]): CircleStory[] {
+  return circles
+    .map((circle) => ({
+      circle,
+      items: postsOfStory(circle, posts).flatMap((post) =>
+        videosOf(post).map(({ video, slide }) => ({
+          key: post.media.kind === 'carousel' ? `${post.id}-${slide}` : post.id,
+          post,
+          slide,
+          video,
+        })),
+      ),
     }))
     .filter((s) => s.items.length > 0);
 }
 
 /** The place in the stories of one post's video (and slide), for "watch full screen". */
-export function storyPosOf(stories: TopicStory[], postId: string, slide = 0): StoryPos | null {
+export function storyPosOf(stories: CircleStory[], postId: string, slide = 0): StoryPos | null {
   for (let t = 0; t < stories.length; t++) {
     const exact = stories[t].items.findIndex((x) => x.post.id === postId && x.slide === slide);
     const i = exact >= 0 ? exact : stories[t].items.findIndex((x) => x.post.id === postId);
@@ -65,16 +71,16 @@ export function storyPosOf(stories: TopicStory[], postId: string, slide = 0): St
   return null;
 }
 
-/** The video in a topic's circle: its preview post's first video. */
-export function previewOf(topic: LibraryTopic, posts: LibraryPost[]): VideoMedia | null {
-  const post = posts.find((p) => p.id === topic.preview);
+/** The video in a circle: its preview post's first video. */
+export function previewOf(circle: LibraryStory, posts: LibraryPost[]): VideoMedia | null {
+  const post = posts.find((p) => p.id === circle.preview);
   return post ? videosOf(post)[0]?.video ?? null : null;
 }
 
 /**
  * A story circle's moving picture: 2.5 s of the video from its poster frame,
  * as an animated WebP from Mux. 160 px wide (a 62 px circle, zoomed in on
- * the face, at 2x) and 8 fps keeps all eight to about 1.5 MB, fetched only
+ * the face, at 2x) and 8 fps keeps all four well under 1 MB, fetched only
  * after the page has loaded.
  */
 export function animatedOf(v: VideoMedia): string {
