@@ -6,15 +6,18 @@
 // already decided. The call is for when to start, not whether. "Any
 // salesperson plugged into this system just becomes a cashier."
 //
-// THE SHAPE: an Instagram-style feed. The story circles are TOPICS, one per
-// question a firm owner asks before buying, in the order a sale answers
-// them: what this is → how it works → no filming → what's built → the
-// numbers → the price → trust → the call. Value comes before the price on
-// purpose, so the price lands against the numbers. Tapping a circle plays
-// that topic's videos as Instagram-style Stories (components/library/
-// StoryViewer), on a phone and on a desktop alike.
+// THE SHAPE: an Instagram-style feed. Every post has a TOPIC, one per
+// question a firm owner asks before buying: what this is → how it works →
+// no filming → what's built → the numbers → the price → trust → the call.
+// The story circles are STORIES, just four (Marcel, 2026-12-01): Start
+// here, The price, The AI avatars, What you get. Tapping one plays its
+// videos as Instagram-style Stories (components/library/StoryViewer).
 //
-// THE ORDER IS SET BY THE PROSPECT'S QUESTIONS (Marcel, 2026-11-30). Each
+// THE TOP IS THE SAME FOR EVERYONE (FEED_LEAD, 2026-12-01): the welcome,
+// the full pricing (the block that came off the VSLs), "Cold ads don't
+// work unless you do this", then an example ad.
+//
+// AFTER THE TOP, THE ORDER IS SET BY THE PROSPECT'S QUESTIONS (Marcel, 2026-11-30). Each
 // VSL leaves a firm owner with different questions, so the feed opens on
 // the questions of the VSL they booked from (?angle=, carried from the
 // booking), then the questions every buyer has (QUESTION_GROUPS 'shared'),
@@ -37,6 +40,7 @@
 //   - $15,000 is the FLOOR of $15,000–$55,000, never an average
 //   - never "10% of revenue" or "of every sale" (PERFORMANCE_PLAIN)
 //   - no prepay: this is a pre-call page, like /booking-confirmed-b
+//     (so the pricing post shows PricingBlock without its prepay panel)
 //   - "about 21 days"; creative refreshed "typically every 7 to 14 days"
 //   - the firm keeps everything but the ad creative; Marcel runs the account
 //   - avatars are AI-generated and CAST by Nexli, never chosen from a menu
@@ -113,13 +117,29 @@ export interface LibraryTopic {
   label: string;
   /** The question the topic answers, in the firm owner's voice. */
   question: string;
+}
+
+/**
+ * One story circle (Marcel, 2026-12-01: "only the main top four things
+ * they would like to know"). A story is a run of videos, not a topic: two
+ * topics can share a circle, and a circle can lead with posts from other
+ * topics.
+ */
+export interface LibraryStory {
+  /** ?story= while it plays, and the key of its circle. */
+  id: string;
+  /** Under the circle. Short: it sits under a 64px circle on a phone. */
+  label: string;
   /**
-   * The post whose video plays, small and looping, in the story circle
-   * (Marcel, 2026-11-30: "an actual video rather than a photo"). It must be
-   * in this topic and have a video; for a carousel, its first video slide.
-   * Picked from the frames so the circles don't all show the same face.
+   * The post whose video plays, small and looping, in the circle (Marcel,
+   * 2026-11-30: "an actual video rather than a photo"). It must be one of
+   * the story's videos.
    */
   preview: string;
+  /** These posts' videos first, in this order, from any topic. */
+  lead?: string[];
+  /** Then the video posts of these topics, in feed order. */
+  topics: TopicId[];
 }
 
 export type LibraryAuthor =
@@ -189,7 +209,16 @@ export interface CarouselMedia {
   slides: Slide[];
 }
 
-export type PostMedia = Slide | CarouselMedia;
+/**
+ * The full pricing, the block that used to sit above the VSLs' calendar
+ * (components/booking/PricingBlock), drawn at its phone size inside the
+ * post. Marcel, 2026-12-01: the price comes off the VSLs and lives here.
+ */
+export interface PricingMedia {
+  kind: 'pricing';
+}
+
+export type PostMedia = Slide | CarouselMedia | PricingMedia;
 
 export interface LibraryPost {
   /** Stable: it keys the viewer's seen/liked/saved state and the #p-<id> link. */
@@ -369,17 +398,20 @@ const QUESTION_REELS = {
   welcome: reel('cMrM902jpn4cfaoTwRr6bzjHlOJ00m00602j00yHz4yHyAWo', 'Library — welcome', 109.7, REEL_POSTER),
 };
 
-// ── Topics: the story circles, in the order a sale answers them ───────────
+// ── Topics: what each post is about, in the order a sale answers them ────
+//
+// A post's topic is the label in its header, and tapping it shows that
+// topic's posts. The story circles are STORIES, below the posts.
 
 export const TOPICS: LibraryTopic[] = [
-  { id: 'start', label: 'Start here', question: 'What should I see before the call?', preview: 'welcome' },
-  { id: 'system', label: 'How it works', question: 'How does this actually bring me clients?', preview: 'ad-thanksgiving' },
-  { id: 'avatars', label: 'No filming', question: 'Do I have to be on camera?', preview: 'meet-the-avatars' },
-  { id: 'build', label: 'What you get', question: 'What exactly am I paying for?', preview: 'who-does-what' },
-  { id: 'numbers', label: 'The math', question: 'Will ads make money for my firm?', preview: 'leads-not-engagements' },
-  { id: 'price', label: 'The price', question: "What's the catch?", preview: 'diy' },
-  { id: 'trust', label: 'Trust', question: "I've been burned before. Why you?", preview: 'will-you-deliver' },
-  { id: 'call', label: 'Your call', question: 'What happens on the call?', preview: 'january' },
+  { id: 'start', label: 'Start here', question: 'What should I see before the call?' },
+  { id: 'system', label: 'How it works', question: 'How does this actually bring me clients?' },
+  { id: 'avatars', label: 'No filming', question: 'Do I have to be on camera?' },
+  { id: 'build', label: 'What you get', question: 'What exactly am I paying for?' },
+  { id: 'numbers', label: 'The math', question: 'Will ads make money for my firm?' },
+  { id: 'price', label: 'The price', question: "What's the catch?" },
+  { id: 'trust', label: 'Trust', question: "I've been burned before. Why you?" },
+  { id: 'call', label: 'Your call', question: 'What happens on the call?' },
 ];
 
 // ── The posts ─────────────────────────────────────────────────────────────
@@ -396,62 +428,12 @@ export const POSTS: LibraryPost[] = [
     caption:
       'Thanks for booking your call. This library is everything we’d otherwise try to squeeze into it: what we build for you, what’s yours to keep, the investment and how it works, how the ads bring in qualified owners, and how we work differently from other agencies.\n\nNobody can learn a whole business in a 45-minute call. Watch what you need here, and we can spend the call on getting you started.\n\nIt’s also the strategy we’d build for your firm: when your prospects book a call with you, they get a library like this one.',
   },
-  {
-    id: 'one-thing-first',
-    topic: 'start',
-    author: { kind: 'marcel' },
-    media: {
-      kind: 'text',
-      kicker: 'One thing first',
-      title: 'Accept the invite, or reply *CONFIRM.*',
-      body: 'To the calendar invite or the text we sent when you booked. That’s all we need to hold your time.',
-      tone: 'green',
-    },
-    caption:
-      'Before anything else in here: accept the calendar invite, or reply CONFIRM to our text. That’s all it takes to hold the time.\n\nThen scroll. Write down anything this feed doesn’t answer, and we’ll walk through every one on the call.',
-  },
-  {
-    // The whole of Daniela's Candor intro, the overview. Its sections are
-    // also their own posts further down, in the topics they answer.
-    id: 'daniela-intro',
-    topic: 'start',
-    author: { kind: 'daniela' },
-    media: reel(INTRO_PLAYBACK_ID, 'Candor — intro story', INTRO_SECONDS),
-    caption:
-      'The whole system in under two and a half minutes: why tax planning is the way in, how the ads find the right owners without you on camera, the math, and the risk.\n\nIf you watch one thing before the call, make it this. Each part also has its own short post further down.',
-    answers: 'How does this actually work?',
-  },
-  {
-    id: 'how-to-use',
-    topic: 'start',
-    author: { kind: 'nexli' },
-    media: {
-      kind: 'carousel',
-      slides: [
-        {
-          kind: 'text',
-          kicker: 'Before your call',
-          title: 'Everything we’d tell you on the call. *Before the call.*',
-          body: 'Nothing is held back for the meeting. Swipe to see how this works.',
-        },
-        {
-          kind: 'text',
-          kicker: 'Every post answers one question',
-          title: 'The questions firm owners ask *before they buy.*',
-          list: TOPICS.slice(1).map((t) => t.question),
-        },
-        {
-          kind: 'text',
-          kicker: 'Go at your own pace',
-          title: 'Each question gets a tick when you’ve *seen its answer.*',
-          body: 'By the time we speak, the only question left should be when you’d like to start.',
-          tone: 'green',
-        },
-      ],
-    },
-    caption:
-      'New here? Swipe through. This feed is the whole Digital Rainmaker System, in posts that take a minute or two each: the ads, the avatars, the website and portal, the math and the price.',
-  },
+  // The rest of Start here came out on 2026-12-01 (Marcel: too many
+  // pieces at the top put a prospect in analysis paralysis). 'one-thing-first'
+  // (accept the invite, or reply CONFIRM) is now the steps at the top of the
+  // page; 'how-to-use' was the same instructions as a carousel; and
+  // 'daniela-intro', the whole Candor intro (INTRO_PLAYBACK_ID), is hidden.
+  // Its chapters are still their own posts further down.
   // ── How it works ────────────────────────────────────────────────────────
   {
     id: 'tax-planning-first',
@@ -896,6 +878,18 @@ export const POSTS: LibraryPost[] = [
 
   // ── The price ───────────────────────────────────────────────────────────
   {
+    // The full pricing (Marcel, 2026-12-01): the block that sat above the
+    // VSLs' calendar, which came off the VSLs the same day. Second in the
+    // feed, right under the welcome, for every prospect (FEED_LEAD), and
+    // the essential answer to the 'investment' question.
+    id: 'pricing',
+    topic: 'price',
+    author: { kind: 'nexli' },
+    media: { kind: 'pricing' },
+    caption: `The whole price, before the call. Three numbers, none of them hidden: ${usd(AGENCY_RETAINER_MONTHLY)} a month with no setup fee, a performance fee that only starts above ${usd(PERFORMANCE_THRESHOLD)} of net attributed revenue in a month, and your own ad budget, paid straight to Meta on your card.\n\n${PERFORMANCE_SIMPLE_RULE} It’s never ${AGENCY_PERFORMANCE_PERCENT} of every sale, and never ${AGENCY_PERFORMANCE_PERCENT} of your firm’s revenue. ${PERFORMANCE_YOURS}\n\nThe ${AGENCY_RETAINER_TERM_MONTHS}-month agreement is walked through on the call, before anything is signed.`,
+    answers: 'What does it cost?',
+  },
+  {
     // ONE CAROUSEL (Marcel, 2026-11-30): the price, then the four
     // performance-pay slides, so the fee and how the 10% works are read
     // together. Performance pay used to be its own post after this one.
@@ -948,8 +942,9 @@ export const POSTS: LibraryPost[] = [
       ],
     },
     caption: `${usd(AGENCY_RETAINER_MONTHLY)} a month, with no setup fee, ${AGENCY_RETAINER_TERM_MONTHS} months at a time. Your ad budget is separate: at least ${usd(AGENCY_MIN_AD_BUDGET)} a month, paid straight to Meta on your own card. It never passes through us.\n\nThen there’s the ${AGENCY_PERFORMANCE_PERCENT} performance pay, which is not what it sounds like. Swipe to see it worked out on a quiet month and a big one.\n\n${PERFORMANCE_PLAIN}`,
-    answers: 'What does it cost?',
-    cta: { label: 'See the full pricing', href: '/booking-confirmed-b#price' },
+    answers: 'How does the 10% work?',
+    // No "See the full pricing" link any more: the full pricing is the
+    // 'pricing' post, second in this feed.
   },
   {
     id: 'price-built',
@@ -1133,6 +1128,39 @@ export const POSTS: LibraryPost[] = [
   },
 ];
 
+// ── The top of the feed, the same for everyone ─────────────────────────────
+//
+// Marcel, 2026-12-01: "the very top pieces of content", before any VSL's
+// questions, so nobody lands in analysis paralysis. The welcome; the full
+// pricing; Daniela's "Cold ads don't work unless you do this" (the show-up
+// reel); then an example of the ads we'd make. Everything after follows the
+// prospect's questions (components/library/order.ts).
+
+export const FEED_LEAD = ['welcome', 'pricing', 'show-up', 'ad-filers-not-planners'];
+
+// ── The story circles ──────────────────────────────────────────────────────
+//
+// Four, and no more (Marcel, 2026-12-01: "we don't want to create too many
+// options"): Start here, the price, the AI avatars (How it works and No
+// filming in one circle) and What you get. Stories are videos only, so the
+// price circle plays the videos about the money: the math, what happens
+// if results disappoint, and doing it yourself. The pricing itself is the
+// second post in the feed.
+
+export const STORIES: LibraryStory[] = [
+  { id: 'start', label: 'Start here', preview: 'welcome', topics: ['start'] },
+  { id: 'price', label: 'The price', preview: 'diy', lead: ['the-math', 'if-it-disappoints'], topics: ['price'] },
+  {
+    id: 'avatars',
+    label: 'The AI avatars',
+    preview: 'meet-the-avatars',
+    // The avatars, then the ads they front, then how the system works.
+    lead: ['agencies-dont-want-this', 'no-camera', 'meet-the-avatars', 'ad-filers-not-planners', 'ad-thanksgiving', 'ad-overpaid'],
+    topics: ['avatars', 'system'],
+  },
+  { id: 'build', label: 'What you get', preview: 'who-does-what', topics: ['build'] },
+];
+
 // ── The questions, by VSL ──────────────────────────────────────────────────
 //
 // The questions a prospect of each VSL has, then the ones every buyer has
@@ -1250,7 +1278,9 @@ export const QUESTIONS: LibraryQuestion[] = [
     id: 'investment',
     group: 'shared',
     text: 'What is the full investment, and what would have to be true for it to make financial sense for our firm?',
-    answers: ['the-price', 'the-math', 'see-the-math', 'price-built'],
+    // The full pricing leads and ticks it (2026-12-01); it sits second in
+    // the feed (FEED_LEAD), so the rest show under this question further down.
+    answers: ['pricing', 'the-price', 'the-math', 'see-the-math', 'price-built'],
   },
   {
     id: 'downside',
@@ -1282,10 +1312,22 @@ export const postsIn = (topic: TopicId) => POSTS.filter((p) => p.topic === topic
  */
 for (const t of TOPICS) {
   if (!POSTS.some((p) => p.topic === t.id)) throw new Error(`education-library: topic "${t.id}" has no posts`);
-  // Its story circle plays a video from the topic, and its story needs one.
-  const pv = POSTS.find((p) => p.id === t.preview);
+}
+{
+  const byId = new Map(POSTS.map((p) => [p.id, p]));
   const hasVideo = (p: LibraryPost) => (p.media.kind === 'carousel' ? p.media.slides : [p.media]).some((s) => s.kind === 'video');
-  if (!pv || pv.topic !== t.id || !hasVideo(pv)) throw new Error(`education-library: topic "${t.id}" preview "${t.preview}" is not a video post in it`);
+  for (const id of FEED_LEAD) if (!byId.has(id)) throw new Error(`education-library: FEED_LEAD names unknown post "${id}"`);
+  // A circle plays its preview, so the preview must be one of its videos.
+  for (const s of STORIES) {
+    for (const id of s.lead ?? []) {
+      const p = byId.get(id);
+      if (!p || !hasVideo(p)) throw new Error(`education-library: story "${s.id}" leads with "${id}", which is not a video post`);
+    }
+    const pv = byId.get(s.preview);
+    if (!pv || !hasVideo(pv) || !((s.lead ?? []).includes(pv.id) || s.topics.includes(pv.topic))) {
+      throw new Error(`education-library: story "${s.id}" preview "${s.preview}" is not one of its videos`);
+    }
+  }
 }
 if (new Set(POSTS.map((p) => p.id)).size !== POSTS.length) throw new Error('education-library: duplicate post id');
 if (new Set(QUESTIONS.map((q) => q.id)).size !== QUESTIONS.length) throw new Error('education-library: duplicate question id');

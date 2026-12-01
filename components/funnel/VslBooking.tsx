@@ -1,12 +1,13 @@
 'use client';
 
 // ---------------------------------------------------------------------------
-// The calendar on the VSLs, directly under the pricing (Marcel, 2026-11-19).
+// The calendar on the VSLs (Marcel, 2026-11-19). It sat under the pricing
+// until 2026-12-01, when the price moved to the educational library.
 //
 // WHY IT IS HERE. The path used to be VSL → "See If Your Firm Qualifies" →
 // a five-step qualifier on another page → the calendar on a third. Firms
 // that could afford the work were falling out between the pages. Now every
-// button on the VSL scrolls to #book: the price first, then this calendar,
+// button on the VSL scrolls to #book, this calendar,
 // and Cal's own booking form (the questions are on the event type in Cal;
 // see VSL_CAL_LINK in lib/demo-config) is the only thing to fill in.
 //
@@ -149,9 +150,10 @@ export default function VslBooking({ angle }: { angle: string }) {
   );
 
   return (
-    // Tighter on a phone (Marcel, 2026-11-20): the price sits right above, and
-    // the heading fits one line, so the calendar starts sooner.
-    <div className="mx-auto mt-8 max-w-4xl sm:mt-12 md:mt-16">
+    // Tighter on a phone (Marcel, 2026-11-20): the heading fits one line, so
+    // the calendar starts sooner. No top margin since the price above it
+    // came off (2026-12-01): the section's own padding is the gap.
+    <div className="mx-auto max-w-4xl">
       <p className="text-center text-[11px] font-bold uppercase tracking-[0.18em] text-cyan-400 sm:text-xs">
         Pick a time
       </p>

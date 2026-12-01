@@ -25,7 +25,6 @@ import DeadlineUrgency from './advisory/DeadlineUrgency';
 import VslDisclaimer from './funnel/VslDisclaimer';
 import VslBooking from './funnel/VslBooking';
 import VslChapters from './funnel/VslChapters';
-import PricingBlock from './booking/PricingBlock';
 import MetaLogo from './icons/MetaLogo';
 
 // Google "G" icon matching lucide-react component interface
@@ -41,8 +40,8 @@ const GoogleG: React.FC<{ size?: number; style?: React.CSSProperties }> = ({ siz
 // ─────────────────────────────────────────────────────────────────────────────
 // BOOK CTA — the one conversion button on this page (Marcel, 2026-11-19).
 //
-// Every one scrolls to #book: the pricing, then the calendar directly under
-// it. It used to be "See If Your Firm Qualifies", a link to a five-step
+// Every one scrolls to #book, the calendar (the pricing above it came off on
+// 2026-12-01; it is in the educational library now). It used to be "See If Your Firm Qualifies", a link to a five-step
 // qualifier on another page, with the calendar on a third; firms that could
 // afford the work were falling out between the pages. Nothing on this page
 // links to the qualifier now. Its routes still exist for /book, the
@@ -80,7 +79,7 @@ const SectionCta: React.FC<{ className?: string }> = ({ className = '' }) => (
   >
     <BookCta />
     <p className="mt-3 text-xs sm:text-sm font-medium" style={{ color: 'rgba(255,255,255,0.5)' }}>
-      See the price first, then pick a time. No qualifier to fill in.
+      Pick a time that works for you. No qualifier to fill in.
     </p>
   </motion.div>
 );
@@ -1415,52 +1414,25 @@ const CostOfInactionSection: React.FC<{ showDeadline?: boolean }> = ({
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// #book — THE PRICE, THEN THE CALENDAR (Marcel, 2026-11-19)
+// #book — THE CALENDAR (Marcel, 2026-11-19; the price came off 2026-12-01)
 //
-// Where every button on the page lands. The pricing comes first and the
-// calendar sits immediately under it, so nobody books without having seen
-// the price, and nobody has to finish the video or a qualifier to get here.
+// Where every button on the page lands. It used to open on the pricing
+// (PricingBlock) with the calendar under it. Since 2026-12-01 the price
+// lives in the educational library, where every booking lands (Marcel:
+// "get rid of the pricing portion on the VSL. We want to show them the
+// pricing on the library page"), so a button here goes straight to the
+// calendar. The "2 advisory clients a month" section further down still
+// names the monthly minimum and the ad budget, by Marcel's choice.
 // ─────────────────────────────────────────────────────────────────────────────
 const BookSection: React.FC<{ angle: string }> = ({ angle }) => (
   <section
     id={BOOK_ANCHOR}
     // Clears the fixed logo and pill (desktop) when a button scrolls here.
-    // Less padding on top on a phone: a button lands here, so the price
-    // starts near the top of the screen and the calendar is that much closer.
-    className="relative scroll-mt-4 md:scroll-mt-20 pt-10 pb-14 sm:py-20 md:py-24 px-4"
+    className="relative scroll-mt-4 md:scroll-mt-20 pt-10 pb-14 sm:py-16 md:py-20 px-4"
     style={{ backgroundColor: 'var(--bg-main)' }}
   >
     <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[260px] rounded-full blur-[120px] bg-emerald-500/8 pointer-events-none" />
     <div className="relative z-10">
-      {/* Set in /math's type (Outfit 800, the blue-violet-cyan half), the
-          language the price block is drawn in. */}
-      {/* phoneCompact (Marcel, 2026-11-20): short on a phone, so getting
-          from the price to the calendar is not a long scroll. */}
-      <PricingBlock
-        phoneCompact
-        headline={
-          <>
-            <h2
-              className="mx-auto mt-3 max-w-4xl text-pretty text-center text-[1.85rem] sm:text-4xl lg:text-[3.25rem]"
-              style={{ fontFamily: "'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.03em', color: '#ffffff' }}
-            >
-              {/* The brief's heading (2026-11-20), the same as /pitch: the
-                  $10,000 is a minimum credited toward the 10%, not the only fee. */}
-              One agency fee structure.{' '}
-              <span className="whitespace-nowrap bg-gradient-to-r from-blue-400 via-violet-400 to-cyan-300 bg-clip-text text-transparent">
-                No separate setup fee.
-              </span>
-            </h2>
-            <p
-              className="mx-auto mt-4 max-w-2xl text-balance text-center text-[15px] leading-relaxed sm:text-base lg:text-lg"
-              style={{ color: 'rgba(255,255,255,0.62)' }}
-            >
-              Everything you would pay, before you pick a time. Three numbers, and none of them
-              hidden.
-            </p>
-          </>
-        }
-      />
       <VslBooking angle={angle} />
     </div>
   </section>
@@ -1495,7 +1467,7 @@ const ROISection: React.FC = () => {
             a month.
           </h2>
           {/* Every figure here reads from lib/agency-offer.ts (THE
-              RETAINER), so it cannot drift from the pricing above or on the
+              RETAINER), so it cannot drift from the pricing in the library or on the
               confirmation page. The cost side is the fee AND the minimum ad
               budget the firm pays Meta, both: leaving the ads out would
               flatter the multiple. */}
@@ -1974,7 +1946,7 @@ const StickyCTA: React.FC = () => {
   const [pastHero, setPastHero] = useState(false);
   /**
    * Hidden while #book is on screen (Marcel, 2026-11-19). The bar's only
-   * job is to get people to the pricing and the calendar; over the calendar
+   * job is to get people to the calendar; over the calendar
    * it would cover Cal's form and its confirm button on a phone.
    */
   const [atBooking, setAtBooking] = useState(false);
@@ -2116,7 +2088,8 @@ const VslFunnel: React.FC<VslFunnelProps> = ({ headline, subheadline, variant = 
       <HeroSection headline={headline} subheadline={subheadline} muxPlaybackId={muxPlaybackId} videoTitle={videoTitle} eyebrowText={eyebrowText} eyebrowIcon={eyebrowIcon} eyebrowTone={eyebrowTone} showHiddenDrain={showHiddenDrain} metaChip={metaChip} showEyebrow={showEyebrow} posterTime={posterTime} />
       {/*
         THE ORDER (Marcel, 2026-11-19): the hero; a short proof and system
-        preview; then #book, the price with the calendar directly under it.
+        preview; then #book, the calendar (the price above it moved to the
+        educational library on 2026-12-01).
         Everything after #book is for whoever keeps reading, and each part
         ends on the same button back up to it.
       */}

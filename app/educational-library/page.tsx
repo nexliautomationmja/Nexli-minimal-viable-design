@@ -18,7 +18,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
 import LibraryFeed from '@/components/library/LibraryFeed';
-import { POSTS, QUESTIONS, QUESTION_GROUPS, TOPICS } from '@/lib/education-library';
+import { FEED_LEAD, POSTS, QUESTIONS, QUESTION_GROUPS, STORIES, TOPICS } from '@/lib/education-library';
 
 // THE LINK PREVIEW matters here: this page is texted and emailed after
 // booking. Without its own openGraph it showed the site's default card.
@@ -62,7 +62,7 @@ export default function EducationalLibraryPage() {
           This page only; the rule goes when the page does. */}
       <style>{'html,body{overflow-x:clip}'}</style>
       <Suspense fallback={<div className="min-h-screen bg-[#020617]" />}>
-        <LibraryFeed topics={TOPICS} posts={POSTS} groups={QUESTION_GROUPS} questions={QUESTIONS} />
+        <LibraryFeed topics={TOPICS} circles={STORIES} lead={FEED_LEAD} posts={POSTS} groups={QUESTION_GROUPS} questions={QUESTIONS} />
       </Suspense>
     </>
   );
