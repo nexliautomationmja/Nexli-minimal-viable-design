@@ -26,7 +26,7 @@ import MuxPlayer from '@mux/mux-player-react';
 import InlineCalEmbed from '@/components/InlineCalEmbed';
 import { OUTFIT } from '@/components/funnel/primitives';
 import { AGENCY_ENGAGEMENT_HIGH, AGENCY_ENGAGEMENT_LOW } from '@/lib/agency-offer';
-import { BOOKING_CONFIRMED_B_PATH, DEMO_CAL_LINK } from '@/lib/demo-config';
+import { AFTER_BOOKING_PATH, BOOKED_PARAM, DEMO_CAL_LINK } from '@/lib/demo-config';
 import {
   ACCELERATOR_VSL_VIDEO_PLAYBACK_ID,
   ACCELERATOR_VSL_VIDEO_POSTER_TIME,
@@ -61,15 +61,15 @@ export default function AcceleratorNextClient({
     // With a URL in it Cal navigates the parent window at 0ms and wins.
     // That field is shared with the advisory funnel's booking page, so
     // there are now two pages depending on it staying blank.
+    // Straight to the library (Marcel, 2026-12-01), like every booking.
     const qs = new URLSearchParams();
     if (fullName) qs.set('name', fullName);
-    if (email) qs.set('email', email);
-    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    qs.set(BOOKED_PARAM, '1');
 
     window.setTimeout(() => {
-      window.location.href = `${BOOKING_CONFIRMED_B_PATH}${suffix}`;
+      window.location.href = `${AFTER_BOOKING_PATH}?${qs.toString()}`;
     }, 1800);
-  }, [fullName, email]);
+  }, [fullName]);
 
   return (
     <>

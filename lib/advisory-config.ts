@@ -204,6 +204,83 @@ export const BETTER_CLIENTS_VSL_POSTER_TIME = 0;
 export const SYSTEMS_VSL_POSTER_TIME = 0;
 export const ACQUISITION_VSL_POSTER_TIME = 0;
 
+// ── VSL chapters ──────────────────────────────────────────────────────────
+//
+// YouTube-style chapters (Marcel, 2026-11-30): the timeline splits into
+// segments with the chapter name on hover, and on phones and tablets a
+// "Chapters" bar under the video lists them (components/funnel/VslChapters),
+// so a firm owner can jump to the part they care about.
+//
+// KEYED BY PLAYBACK ID, not by page, because the times belong to one cut.
+// Swap a page's id and its chapters disappear instead of pointing at the
+// wrong moments. A new cut needs its own list here.
+//
+// `at` is m:ss, the second the section starts. The first chapter must be
+// 0:00, the rest in order; the check below throws on anything else.
+//
+// The times were read off each cut's burned-in captions, sampled every half
+// second, so they land within a second of the sentence that opens the
+// section. The titles describe the section; they don't promise results.
+// Systems has no chapters yet.
+
+export interface VslChapter {
+  /** m:ss, when the chapter starts. */
+  at: string;
+  title: string;
+}
+
+export const VSL_CHAPTERS: Record<string, VslChapter[]> = {
+  // Agency, the Nov 30 cut (5:41).
+  [ADVISORY_VSL_VIDEO_PLAYBACK_ID]: [
+    { at: '0:00', title: 'Your ads bring leads, not planning clients' },
+    { at: '0:24', title: 'Why your ads attract the wrong owners' },
+    { at: '1:13', title: 'Fresh ads without ever filming' },
+    { at: '2:00', title: 'What happens after someone books' },
+    { at: '2:56', title: 'Everything you get' },
+    { at: '3:40', title: 'The investment' },
+    { at: '3:54', title: 'Avatars, the contract and your agency' },
+    { at: '4:32', title: 'Why it makes sense, and who it’s for' },
+    { at: '4:59', title: 'The offer, once more' },
+  ],
+  // Acquisition, the 19 Nov cut (3:40).
+  [ACQUISITION_VSL_PLAYBACK_ID]: [
+    { at: '0:00', title: 'Referrals can only take you so far' },
+    { at: '0:22', title: 'Why referral growth stalls' },
+    { at: '0:48', title: 'The hidden cost of word of mouth' },
+    { at: '1:08', title: 'The new rule: own your acquisition' },
+    { at: '1:25', title: 'The acquisition engine we build' },
+    { at: '2:10', title: 'The qualifier, the portal, the weekly report' },
+    { at: '2:43', title: 'Who this is for, and who it isn’t' },
+    { at: '3:06', title: 'The investment' },
+  ],
+  // Better Clients, the 19 Nov cut (3:43).
+  [BETTER_CLIENTS_VSL_PLAYBACK_ID]: [
+    { at: '0:00', title: 'Why more clients won’t grow your firm' },
+    { at: '0:12', title: 'The volume treadmill' },
+    { at: '0:46', title: 'Who are you building the firm for?' },
+    { at: '1:02', title: 'The math on $800 vs. $15,000 clients' },
+    { at: '1:23', title: 'The system we build' },
+    { at: '2:09', title: 'The qualifier, the portal, the weekly report' },
+    { at: '2:42', title: 'Who this is for, and who it isn’t' },
+    { at: '3:07', title: 'The investment' },
+  ],
+};
+
+/** '1:23' → 83. */
+export function chapterSeconds(at: string): number {
+  const m = /^(\d+):([0-5]\d)$/.exec(at);
+  if (!m) throw new Error(`VSL chapter time "${at}" is not m:ss`);
+  return Number(m[1]) * 60 + Number(m[2]);
+}
+
+for (const [id, chapters] of Object.entries(VSL_CHAPTERS)) {
+  chapters.forEach((c, i) => {
+    const s = chapterSeconds(c.at);
+    if (i === 0 && s !== 0) throw new Error(`VSL ${id}: the first chapter must start at 0:00`);
+    if (i > 0 && s <= chapterSeconds(chapters[i - 1].at)) throw new Error(`VSL ${id}: chapter "${c.title}" is out of order`);
+  });
+}
+
 /**
  * The VSL on the $97 offer page.
  *
@@ -325,6 +402,15 @@ export const ROAS_BONUS_PARAM = 'roas';
 export function vslIncludesRoasCalculator(angle: string | null | undefined): boolean {
   return angle === VSL_ANGLE_AGENCY;
 }
+
+/**
+ * ?angle=agency (or any of VSL_ANGLES): which VSL a booking came from, so
+ * /educational-library opens on that VSL's questions (Marcel, 2026-11-30).
+ * The calendar redirects and the GHL resume link put it on
+ * /booking-confirmed-b, which passes it on in its link to the library.
+ * Read with isVslAngle; anything else is ignored.
+ */
+export const ANGLE_PARAM = 'angle';
 
 /** `/advisory-pricing/qualify?angle=systems` */
 /**

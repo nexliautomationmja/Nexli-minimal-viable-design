@@ -26,9 +26,10 @@ import { formatBookingStart } from '@/lib/booking-time';
 import { sendCAPIEvent } from '@/lib/meta-capi';
 import { createDemoToken } from '@/lib/demo-session';
 import { syncContactToGhl } from '@/lib/ghl-sync';
-import { BOOKING_CONFIRMED_B_PATH, TAG_CALL_BOOKED, VSL_CALL_NAME } from '@/lib/demo-config';
+import { AFTER_BOOKING_PATH, TAG_CALL_BOOKED, VSL_CALL_NAME } from '@/lib/demo-config';
 import {
   ADVISORY_PRODUCT_NAME,
+  ANGLE_PARAM,
   ROAS_BONUS_PARAM,
   vslIncludesRoasCalculator,
   TAG_ADVISORY_BOOKED,
@@ -146,12 +147,17 @@ export async function recordAdvisoryBooking(b: AdvisoryBooking): Promise<void> {
    * A booking from the Agency VSL's calendar adds ?roas=1, so the page
    * keeps showing the ROAS calculator card that booking promised
    * (vslIncludesRoasCalculator in lib/advisory-config).
+   *
+   * Any VSL booking adds ?angle=, so the library opens on that VSL's
+   * questions (ANGLE_PARAM).
    */
   const resumeQuery = new URLSearchParams();
   if (lead?.firstName) resumeQuery.set('name', lead.firstName);
   if (direct && vslIncludesRoasCalculator(angle)) resumeQuery.set(ROAS_BONUS_PARAM, '1');
+  if (angle) resumeQuery.set(ANGLE_PARAM, angle);
   const resumeQs = resumeQuery.toString();
-  const resumeTo = `${BOOKING_CONFIRMED_B_PATH}${resumeQs ? `?${resumeQs}` : ''}`;
+  // The library since 2026-12-01 (AFTER_BOOKING_PATH), like the redirect.
+  const resumeTo = `${AFTER_BOOKING_PATH}${resumeQs ? `?${resumeQs}` : ''}`;
   const resumeUrl = `${SITE_URL}/api/advisory-pricing/resume?t=${encodeURIComponent(
     await createDemoToken(leadId),
   )}&to=${encodeURIComponent(resumeTo)}`;

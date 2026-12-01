@@ -5,10 +5,14 @@
 // checklist. The posts and topics arrive as props from the page (a server
 // component), so none of lib/education-library's sources ship to the client.
 //
-// THE CHECKLIST is the point of the page. Each topic is ticked once its
-// essentials (the posts marked `core`) have been seen, and "call-ready" is
-// the share of essentials seen. A prospect who reaches 100% has seen the
-// system, the math, the price and the answers to the objections, which is
+// THE ORDER follows the prospect's questions (order.ts): the questions of
+// the VSL they booked from first, then every buyer's, then the rest. The VSL
+// arrives as ?angle= from the booking page and is remembered here, so a
+// later visit without it keeps the same order.
+//
+// THE CHECKLIST is the point of the page: their VSL's questions and every
+// buyer's, each ticked once its essential answer has been seen. A prospect
+// who reaches 100% has had every question on their list answered, which is
 // what turns the call into "when do we start".
 //
 // WHAT IS REMEMBERED, AND WHERE: seen, liked and saved posts, in this
@@ -16,19 +20,33 @@
 // Nothing is sent anywhere; the page fires one ViewContent like the
 // booking page does.
 //
-// LINKS INTO IT: ?name=Dana greets them; ?topic=price opens on one topic;
-// #p-<post id> scrolls to one post (the share button copies that link).
+// THE STORY CIRCLES play each topic's videos in the Stories player
+// (StoryViewer), full screen on a phone and as a card on a desktop. Each
+// circle shows a moving clip of its topic, swapped in once the page has
+// loaded so the feed's own first video comes first.
+//
+// LINKS INTO IT: ?name=Dana greets them; ?angle=agency orders it for that
+// VSL; ?topic=price opens on one topic; #p-<post id> scrolls to one post
+// (the share button copies that link) and #q-<question id> to a question.
+// ?story= is the open player's own history entry; a page loaded with it
+// (a reload while watching) just drops it.
 // ---------------------------------------------------------------------------
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ArrowLeft, ArrowRight, BarChart3, Bookmark, Calculator, Check, ChevronRight, MessageCircle, Sparkles, UserRound, X } from 'lucide-react';
-import type { LibraryPost, LibraryTopic, TopicId } from '@/lib/education-library';
+import { ArrowLeft, ArrowRight, BarChart3, Bookmark, Calculator, Check, ChevronLeft, ChevronRight, MessageCircle, Sparkles, UserRound, X } from 'lucide-react';
+import type { LibraryPost, LibraryQuestion, LibraryTopic, QuestionGroup, TopicId } from '@/lib/education-library';
+import { ANGLE_PARAM, ROAS_BONUS_PARAM, isVslAngle, type VslAngle } from '@/lib/advisory-config';
+import { BOOKED_PARAM } from '@/lib/demo-config';
 import { trackMetaEvent } from '@/lib/meta-events';
 import { FeedProvider } from './feed-context';
 import PostCard from './PostCard';
 import { NexliMark } from './Cards';
 import { GRADIENT_TEXT } from './util';
+import { libraryLayout, type ChecklistItem, type FeedQuestion } from './order';
+import { GroupHeader, QuestionHeader, ROLE_LABEL, SectionHeader } from './QuestionHeader';
+import StoryViewer, { type StoryClose } from './StoryViewer';
+import { CIRCLE_CROP, animatedOf, buildStories, previewOf, stillOf, storyPosOf, videosOf, type StoryPos } from './stories';
 
 const STORE_KEY = 'nexli-library:v1';
 type Filter = 'all' | 'saved' | TopicId;
@@ -36,16 +54,25 @@ interface Store {
   seen: string[];
   liked: string[];
   saved: string[];
+  /** The VSL they booked from, once a link has said so. */
+  angle: VslAngle | null;
 }
 
 function load(): Store {
   try {
     const raw = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
     const arr = (x: unknown) => (Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string') : []);
-    return { seen: arr(raw.seen), liked: arr(raw.liked), saved: arr(raw.saved) };
+    return { seen: arr(raw.seen), liked: arr(raw.liked), saved: arr(raw.saved), angle: isVslAngle(raw.angle) ? raw.angle : null };
   } catch {
-    return { seen: [], liked: [], saved: [] };
+    return { seen: [], liked: [], saved: [], angle: null };
   }
+}
+
+interface FeedProps {
+  topics: LibraryTopic[];
+  posts: LibraryPost[];
+  groups: QuestionGroup[];
+  questions: LibraryQuestion[];
 }
 
 const TOOLS = [
@@ -54,6 +81,14 @@ const TOOLS = [
   { href: '/candor', label: 'Ask Daniela', sub: 'Our AI assistant, for anything else', Icon: MessageCircle },
   { href: '/ai-avatars', label: 'AI avatar library', sub: 'The faces we cast your ads from', Icon: UserRound },
 ];
+
+/** "3 questions · about 6 min", under a group's title: what this part of the feed asks of them. */
+function groupMeta(questions: FeedQuestion[]): string {
+  const n = questions.length;
+  const seconds = questions.flatMap((q) => q.posts).reduce((sum, p) => sum + videosOf(p).reduce((m, x) => m + x.video.seconds, 0), 0);
+  const minutes = Math.max(1, Math.round(seconds / 60));
+  return `${n} question${n === 1 ? '' : 's'}${seconds ? ` · about ${minutes} min` : ''}`;
+}
 
 function Ring({ pct, size = 36 }: { pct: number; size?: number }) {
   const r = size / 2 - 3;
@@ -83,43 +118,94 @@ function Ring({ pct, size = 36 }: { pct: number; size?: number }) {
   );
 }
 
-export default function LibraryFeed({ topics, posts }: { topics: LibraryTopic[]; posts: LibraryPost[] }) {
+export default function LibraryFeed(props: FeedProps) {
   return (
     <FeedProvider>
-      <Feed topics={topics} posts={posts} />
+      <Feed {...props} />
     </FeedProvider>
   );
 }
 
-function Feed({ topics, posts }: { topics: LibraryTopic[]; posts: LibraryPost[] }) {
+function Feed({ topics, posts, groups, questions }: FeedProps) {
   const params = useSearchParams();
   const firstName = (params.get('name') || '').trim().split(/\s+/)[0].slice(0, 40);
-  const [store, setStore] = useState<Store>({ seen: [], liked: [], saved: [] });
+  const urlAngle = params.get(ANGLE_PARAM);
+  // Every booking lands here (Marcel, 2026-12-01). ?booked=1 comes with the
+  // redirect straight after booking, so the page confirms it; ?roas=1 with a
+  // booking that includes the ROAS calculator (vslIncludesRoasCalculator).
+  const justBooked = params.get(BOOKED_PARAM) === '1';
+  const showRoas = params.get(ROAS_BONUS_PARAM) === '1';
+  const [store, setStore] = useState<Store>({ seen: [], liked: [], saved: [], angle: null });
   const [loaded, setLoaded] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
   const [sheet, setSheet] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  const [story, setStory] = useState<StoryPos | null>(null);
+  // The circles' moving clips, swapped in after the page has loaded.
+  const [motion, setMotion] = useState(false);
+  const [row, setRow] = useState({ left: false, right: true });
   const feedTop = useRef<HTMLDivElement>(null);
+  const circles = useRef<HTMLUListElement>(null);
 
   const topicById = useMemo(() => new Map(topics.map((t) => [t.id, t])), [topics]);
+  const stories = useMemo(() => buildStories(topics, posts), [topics, posts]);
   const seen = useMemo(() => new Set(store.seen), [store.seen]);
   const liked = useMemo(() => new Set(store.liked), [store.liked]);
   const saved = useMemo(() => new Set(store.saved), [store.saved]);
 
-  // Load what this browser remembers, then honour ?topic= and #p-<id>.
+  // Load what this browser remembers, then honour ?angle=, ?topic= and
+  // #p-<id> / #q-<id>. An angle in the link wins over a remembered one.
   useEffect(() => {
-    setStore(load());
+    const stored = load();
+    setStore(isVslAngle(urlAngle) ? { ...stored, angle: urlAngle } : stored);
     setLoaded(true);
     const t = params.get('topic');
     if (t && topics.some((x) => x.id === t)) setFilter(t as TopicId);
+    if (params.has('story')) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('story');
+      window.history.replaceState(null, '', url);
+    }
     const hash = window.location.hash;
-    if (hash.startsWith('#p-')) {
+    if (hash.startsWith('#p-') || hash.startsWith('#q-')) {
       setFilter('all');
       setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' }), 250);
     }
     trackMetaEvent('ViewContent', { content_name: 'Educational Library', content_category: 'Library' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // The circles' clips wait for the page's own load, then a beat.
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const go = () => {
+      timer = setTimeout(() => setMotion(true), 400);
+    };
+    if (document.readyState === 'complete') go();
+    else window.addEventListener('load', go, { once: true });
+    return () => {
+      window.removeEventListener('load', go);
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
+
+  // Which ends of the circles' row have more circles past them.
+  const measureRow = useCallback(() => {
+    const el = circles.current;
+    if (!el) return;
+    const left = el.scrollLeft > 4;
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+    setRow((r) => (r.left === left && r.right === right ? r : { left, right }));
+  }, []);
+  useEffect(() => {
+    measureRow();
+    window.addEventListener('resize', measureRow);
+    return () => window.removeEventListener('resize', measureRow);
+  }, [measureRow]);
+  const scrollRow = (dir: 1 | -1) => {
+    const el = circles.current;
+    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.75, behavior: 'smooth' });
+  };
 
   useEffect(() => {
     if (!loaded) return;
@@ -134,27 +220,30 @@ function Feed({ topics, posts }: { topics: LibraryTopic[]; posts: LibraryPost[] 
   const toggle = (key: 'liked' | 'saved', id: string) =>
     setStore((s) => ({ ...s, [key]: s[key].includes(id) ? s[key].filter((x) => x !== id) : [...s[key], id] }));
 
-  // Per topic: its essentials, and whether they've all been seen.
+  // Before the store loads, the link's angle; after, the store's (which the
+  // link's has already overwritten), so a reload without ?angle= keeps it.
+  const angle: VslAngle | null = loaded ? store.angle : isVslAngle(urlAngle) ? urlAngle : null;
+  const { sections, checklist: items } = useMemo(() => libraryLayout(angle, groups, questions, posts), [angle, groups, questions, posts]);
+  const hasOwn = sections.some((s) => s.kind === 'group' && s.role === 'own');
+
+  // Per topic, for the story circles: how many of its posts have been seen.
+  // Per question on the checklist: whether its essential answer has.
   const progress = useMemo(() => {
-    const byTopic = new Map<TopicId, { core: number; coreSeen: number; total: number; seen: number }>();
-    for (const t of topics) byTopic.set(t.id, { core: 0, coreSeen: 0, total: 0, seen: 0 });
+    const byTopic = new Map<TopicId, { total: number; seen: number }>();
+    for (const t of topics) byTopic.set(t.id, { total: 0, seen: 0 });
     for (const p of posts) {
       const b = byTopic.get(p.topic)!;
       b.total++;
       if (seen.has(p.id)) b.seen++;
-      if (p.core) {
-        b.core++;
-        if (seen.has(p.id)) b.coreSeen++;
-      }
     }
-    const core = posts.filter((p) => p.core).length;
-    const coreSeen = posts.filter((p) => p.core && seen.has(p.id)).length;
-    return { byTopic, core, coreSeen, pct: core ? coreSeen / core : 0 };
-  }, [topics, posts, seen]);
+    const done = items.filter((i) => seen.has(i.essential)).length;
+    return { byTopic, done, total: items.length, pct: items.length ? done / items.length : 0 };
+  }, [topics, posts, items, seen]);
   const topicDone = (id: TopicId) => {
     const b = progress.byTopic.get(id)!;
-    return b.core > 0 && b.coreSeen >= b.core;
+    return b.total > 0 && b.seen >= b.total;
   };
+  const answered = (q: LibraryQuestion) => q.answers.length > 0 && seen.has(q.answers[0]);
 
   const visible = useMemo(() => {
     if (filter === 'all') return posts;
@@ -169,6 +258,28 @@ function Feed({ topics, posts }: { topics: LibraryTopic[]; posts: LibraryPost[] 
       const el = feedTop.current;
       if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
+  };
+
+  // The Stories player: from a circle, or from a video's expand button.
+  const watch = (postId: string, slide: number) => {
+    const at = storyPosOf(stories, postId, slide);
+    if (at) setStory(at);
+  };
+  const closeStory = (how: StoryClose) => {
+    setStory(null);
+    if (how.topic) choose(how.topic);
+    else if (how.goTo) {
+      const id = `p-${how.goTo}`;
+      setFilter('all');
+      setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+    }
+  };
+
+  // A question on the checklist: back to the whole feed, then to it.
+  const goTo = (item: ChecklistItem) => {
+    setFilter('all');
+    setSheet(false);
+    setTimeout(() => document.getElementById(item.anchor)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   };
 
   const share = async (p: LibraryPost) => {
@@ -189,8 +300,30 @@ function Feed({ topics, posts }: { topics: LibraryTopic[]; posts: LibraryPost[] 
   const topicIndex = filter !== 'all' && filter !== 'saved' ? topics.findIndex((t) => t.id === filter) : -1;
   const current = topicIndex >= 0 ? topics[topicIndex] : null;
   const next = topicIndex >= 0 ? topics[topicIndex + 1] : null;
-  const remaining = topics.filter((t) => !topicDone(t.id));
+  const remaining = items.filter((i) => !seen.has(i.essential));
   const pctLabel = `${Math.round(progress.pct * 100)}%`;
+  const ownGroup = angle ? groups.find((g) => g.id === angle) : undefined;
+  const rowMask = `linear-gradient(90deg, ${row.left ? 'transparent 0, #000 10%' : '#000 0'}, ${row.right ? '#000 86%, transparent 100%' : '#000 100%'})`;
+  const roleOf = (g: QuestionGroup) => (g.id === 'shared' ? 'shared' : ownGroup && g.id === ownGroup.id ? 'own' : 'other');
+  const listGroups = groups.filter((g) => items.some((i) => i.group.id === g.id)).sort((a, b) => {
+    const rank = { own: 0, shared: 1, other: 2 } as const;
+    return rank[roleOf(a)] - rank[roleOf(b)];
+  });
+
+  const renderPost = (p: LibraryPost) => (
+    <PostCard
+      key={p.id}
+      post={p}
+      topic={topicById.get(p.topic)!}
+      state={{ seen: seen.has(p.id), liked: liked.has(p.id), saved: saved.has(p.id) }}
+      markSeen={markSeen}
+      onLike={() => toggle('liked', p.id)}
+      onSave={() => toggle('saved', p.id)}
+      onShare={() => share(p)}
+      onTopic={() => choose(p.topic)}
+      onWatch={(slide) => watch(p.id, slide)}
+    />
+  );
 
   const checklist = (
     <div>
@@ -202,7 +335,7 @@ function Feed({ topics, posts }: { topics: LibraryTopic[]; posts: LibraryPost[] 
         <div className="leading-tight">
           <span className="block text-[15px] font-black text-white">Your call prep</span>
           <span className="block text-[12.5px] text-white/55">
-            {progress.coreSeen} of {progress.core} essentials seen
+            {progress.done} of {progress.total} questions answered
           </span>
         </div>
       </div>
@@ -210,40 +343,43 @@ function Feed({ topics, posts }: { topics: LibraryTopic[]; posts: LibraryPost[] 
         <div className="mt-4 rounded-xl border border-emerald-400/25 bg-emerald-400/[0.07] p-3.5">
           <span className="block text-[14px] font-black text-emerald-300">You’re ready for your call.</span>
           <span className="mt-1 block text-[13px] leading-relaxed text-white/70">
-            You’ve seen the system, the math and the price. On the call, the only question left is when you’d like to start.
+            Every question on your list has its answer. On the call, the only question left is when you’d like to start.
           </span>
         </div>
       )}
-      <ul className="mt-4 space-y-1">
-        {topics.map((t) => {
-          const done = topicDone(t.id);
-          const b = progress.byTopic.get(t.id)!;
-          return (
-            <li key={t.id}>
-              <button
-                type="button"
-                onClick={() => choose(t.id)}
-                className={`flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-white/[0.05] ${filter === t.id ? 'bg-white/[0.06]' : ''}`}
-              >
-                <span
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
-                    done ? 'border-emerald-400 bg-emerald-400 text-[#04130d]' : 'border-white/25 text-transparent'
-                  }`}
-                >
-                  <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />
-                </span>
-                <span className="min-w-0 flex-1 leading-tight">
-                  <span className={`block text-[13.5px] font-bold ${done ? 'text-white/60' : 'text-white'}`}>{t.question}</span>
-                  <span className="block text-[12px] text-white/40">
-                    {t.label} · {b.seen}/{b.total} seen
-                  </span>
-                </span>
-                <ChevronRight className="h-4 w-4 shrink-0 text-white/30" aria-hidden="true" />
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      {listGroups.map((g) => (
+        <div key={g.id} className="mt-4">
+          <span className="block px-2 text-[11px] font-black uppercase tracking-[0.16em] text-white/40">{ROLE_LABEL[roleOf(g)]}</span>
+          <ul className="mt-1 space-y-0.5">
+            {items
+              .filter((i) => i.group.id === g.id)
+              .map((i) => {
+                const done = seen.has(i.essential);
+                return (
+                  <li key={i.question.id}>
+                    <button
+                      type="button"
+                      onClick={() => goTo(i)}
+                      className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors hover:bg-white/[0.05]"
+                    >
+                      <span
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border ${
+                          done ? 'border-emerald-400 bg-emerald-400 text-[#04130d]' : 'border-white/25 text-transparent'
+                        }`}
+                      >
+                        <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden="true" />
+                      </span>
+                      <span className={`line-clamp-2 min-w-0 flex-1 text-[13px] font-bold leading-snug ${done ? 'text-white/55' : 'text-white'}`}>
+                        {i.question.text}
+                      </span>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-white/30" aria-hidden="true" />
+                    </button>
+                  </li>
+                );
+              })}
+          </ul>
+        </div>
+      ))}
     </div>
   );
 
@@ -307,59 +443,65 @@ function Feed({ topics, posts }: { topics: LibraryTopic[]; posts: LibraryPost[] 
       <div className="mx-auto flex max-w-[1000px] justify-center gap-10 lg:px-4">
         <main className="w-full max-w-[470px] pb-24">
           {/* Greeting */}
-          <section className="px-4 pb-2 pt-6">
-            <span className="block text-[12px] font-black uppercase tracking-[0.18em] text-cyan-300">The Nexli library</span>
+          <section className="px-4 pb-1 pt-6">
+            {justBooked ? (
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/30 bg-emerald-400/10 py-1 pl-1.5 pr-3 text-[12px] font-black uppercase tracking-[0.14em] text-emerald-300">
+                <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-emerald-400 text-[#020617]">
+                  <Check className="h-3 w-3" strokeWidth={3.5} aria-hidden="true" />
+                </span>
+                Your call is booked
+              </span>
+            ) : (
+              <span className="block text-[12px] font-black uppercase tracking-[0.18em] text-cyan-300">The Nexli library</span>
+            )}
             <h1 className="mt-2 text-[26px] font-black leading-[1.08] tracking-tight sm:text-[30px]" style={{ color: '#fff' }}>
               {firstName ? `${firstName}, everything ` : 'Everything '}
               <span className={GRADIENT_TEXT}>before your call.</span>
             </h1>
             <span className="mt-2.5 block text-[14.5px] leading-relaxed text-white/65">
-              Scroll it like your feed. Each post answers one question firm owners ask before they buy, so by the time we speak the only
-              question left is when you’d like to start.
+              {hasOwn
+                ? 'Watch the stories or scroll the feed. It starts with the questions firms like yours ask most, so by the time we speak the only one left is when you’d like to start.'
+                : 'Watch the stories or scroll the feed. Each post answers a question firm owners ask before they buy, so by the time we speak the only one left is when you’d like to start.'}
             </span>
-            <button
-              type="button"
-              onClick={() => setSheet(true)}
-              className="mt-4 flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-left lg:hidden"
-            >
-              <span className="relative inline-flex">
-                <Ring pct={progress.pct} size={40} />
-                <span className="absolute inset-0 flex items-center justify-center text-[10.5px] font-black tabular-nums">{pctLabel}</span>
-              </span>
-              <span className="min-w-0 flex-1 leading-tight">
-                <span className="block text-[14px] font-bold">
-                  {progress.pct >= 1 ? 'You’re ready for your call' : `${progress.coreSeen} of ${progress.core} essentials seen`}
-                </span>
-                <span className="block text-[12.5px] text-white/50">
-                  {progress.pct >= 1 ? 'Everything else here is bonus' : 'Tap to see what’s left before the call'}
-                </span>
-              </span>
-              <ChevronRight className="h-4 w-4 text-white/35" aria-hidden="true" />
-            </button>
           </section>
 
-          {/* Story circles: one per topic */}
-          <nav aria-label="Topics" className="border-b border-white/10 sm:border-0">
+          {/* Stories: one circle per topic, each playing a clip of it */}
+          <nav aria-label="Stories" className="relative">
             <ul
+              ref={circles}
+              onScroll={measureRow}
               className="flex gap-3.5 overflow-x-auto px-4 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-              // Fades the last circle, so a row that runs off the edge reads as "scroll for more".
-              style={{ maskImage: 'linear-gradient(90deg, #000 86%, transparent)', WebkitMaskImage: 'linear-gradient(90deg, #000 86%, transparent)' }}
+              // Fades whichever end has more circles past it, so the row reads as "scroll for more".
+              style={{ maskImage: rowMask, WebkitMaskImage: rowMask }}
             >
-              {topics.map((t) => {
+              {stories.map((s, n) => {
+                const t = s.topic;
                 const b = progress.byTopic.get(t.id)!;
                 const done = topicDone(t.id);
                 const fresh = b.seen < b.total;
                 const on = filter === t.id;
+                const v = previewOf(t, posts);
                 return (
                   <li key={t.id} className="shrink-0">
-                    <button type="button" onClick={() => choose(t.id)} className="flex w-[72px] flex-col items-center gap-1.5" aria-pressed={on}>
+                    <button
+                      type="button"
+                      onClick={() => setStory({ t: n, i: 0 })}
+                      className="group flex w-[72px] flex-col items-center gap-1.5 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                      aria-label={`Watch ${t.label}, ${s.items.length} video${s.items.length === 1 ? '' : 's'}`}
+                    >
                       <span
-                        className="relative rounded-full p-[2.5px]"
+                        className="relative rounded-full p-[2.5px] transition-transform duration-200 group-hover:scale-[1.05] group-active:scale-95"
                         style={{ background: fresh ? 'conic-gradient(from 210deg, #2563eb, #22d3ee, #60a5fa, #2563eb)' : 'rgba(255,255,255,0.2)' }}
                       >
                         <span className={`block h-[62px] w-[62px] overflow-hidden rounded-full border-[3px] ${on ? 'border-white' : 'border-[#020617]'} bg-[#0b1220]`}>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={t.cover} alt="" className="h-full w-full object-cover object-top" loading="lazy" />
+                          {v && (
+                            // Still first (and for reduced motion); the moving clip once the page has loaded.
+                            <picture key={motion ? 'moving' : 'still'}>
+                              {motion && <source media="(prefers-reduced-motion: no-preference)" srcSet={animatedOf(v)} type="image/webp" />}
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img src={stillOf(v)} alt="" className="h-full w-full object-cover" style={CIRCLE_CROP} />
+                            </picture>
+                          )}
                         </span>
                         {done && (
                           <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#020617] bg-emerald-400 text-[#04130d]">
@@ -373,7 +515,75 @@ function Feed({ topics, posts }: { topics: LibraryTopic[]; posts: LibraryPost[] 
                 );
               })}
             </ul>
+            {/* A mouse can't swipe the row, so desktops get arrows. */}
+            {row.left && (
+              <button
+                type="button"
+                onClick={() => scrollRow(-1)}
+                aria-label="Earlier stories"
+                className="absolute left-1.5 top-[50px] hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#0b1220] shadow-lg transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 md:flex"
+              >
+                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+              </button>
+            )}
+            {row.right && (
+              <button
+                type="button"
+                onClick={() => scrollRow(1)}
+                aria-label="More stories"
+                className="absolute right-1.5 top-[50px] hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#0b1220] shadow-lg transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 md:flex"
+              >
+                <ChevronRight className="h-5 w-5" aria-hidden="true" />
+              </button>
+            )}
           </nav>
+
+          {/* The ROAS calculator, when their booking included it */}
+          {showRoas && (
+            <div className="px-4 pb-3">
+              <Link
+                href="/roas-calculator"
+                target="_blank"
+                rel="noopener"
+                className="flex items-center gap-3 rounded-xl border border-cyan-400/25 bg-gradient-to-br from-[#2563eb]/15 to-[#06b6d4]/10 p-3 transition-colors hover:border-cyan-300/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#2563eb]/35 to-[#06b6d4]/25">
+                  <Calculator className="h-5 w-5 text-cyan-300" aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1 leading-tight">
+                  <span className="block text-[11px] font-black uppercase tracking-[0.16em] text-cyan-300">Included with your booking</span>
+                  <span className="mt-0.5 block text-[14px] font-bold">Your ROAS calculator</span>
+                  <span className="mt-0.5 block text-[12.5px] leading-snug text-white/55">
+                    The cost per lead, show rate and close rate your ads need to pay off. Bring your numbers to the call.
+                  </span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-white/40" aria-hidden="true" />
+              </Link>
+            </div>
+          )}
+
+          {/* Phone: the call prep, under the stories */}
+          <div className="border-b border-white/10 px-4 pb-4 sm:border-0 lg:hidden">
+            <button
+              type="button"
+              onClick={() => setSheet(true)}
+              className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-3 text-left transition-colors hover:bg-white/[0.05] focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+            >
+              <span className="relative inline-flex">
+                <Ring pct={progress.pct} size={40} />
+                <span className="absolute inset-0 flex items-center justify-center text-[10.5px] font-black tabular-nums">{pctLabel}</span>
+              </span>
+              <span className="min-w-0 flex-1 leading-tight">
+                <span className="block text-[14px] font-bold">
+                  {progress.pct >= 1 ? 'You’re ready for your call' : `${progress.done} of ${progress.total} questions answered`}
+                </span>
+                <span className="block text-[12.5px] text-white/50">
+                  {progress.pct >= 1 ? 'Everything else here is bonus' : 'Tap to see what’s left before the call'}
+                </span>
+              </span>
+              <ChevronRight className="h-4 w-4 text-white/35" aria-hidden="true" />
+            </button>
+          </div>
 
           <div ref={feedTop} className="scroll-mt-14" />
 
@@ -392,21 +602,39 @@ function Feed({ topics, posts }: { topics: LibraryTopic[]; posts: LibraryPost[] 
             </div>
           )}
 
-          <div className="space-y-0 sm:space-y-5 sm:pt-2">
-            {visible.map((p) => (
-              <PostCard
-                key={p.id}
-                post={p}
-                topic={topicById.get(p.topic)!}
-                state={{ seen: seen.has(p.id), liked: liked.has(p.id), saved: saved.has(p.id) }}
-                markSeen={markSeen}
-                onLike={() => toggle('liked', p.id)}
-                onSave={() => toggle('saved', p.id)}
-                onShare={() => share(p)}
-                onTopic={() => choose(p.topic)}
-              />
-            ))}
-          </div>
+          {filter === 'all' ? (
+            // The whole feed, in the order of their questions.
+            sections.map((s) => {
+              if (s.kind === 'start') {
+                return (
+                  <div key="start" className="space-y-0 sm:space-y-5 sm:pt-2">
+                    {s.posts.map(renderPost)}
+                  </div>
+                );
+              }
+              if (s.kind === 'rest') {
+                return (
+                  <div key="rest">
+                    <SectionHeader kicker="More from the library" sub="The rest of the system, topic by topic" />
+                    <div className="space-y-0 sm:space-y-5 sm:pt-3">{s.posts.map(renderPost)}</div>
+                  </div>
+                );
+              }
+              return (
+                <div key={s.group.id}>
+                  <GroupHeader group={s.group} role={s.role} meta={groupMeta(s.questions)} />
+                  {s.questions.map((fq) => (
+                    <div key={fq.question.id}>
+                      <QuestionHeader question={fq.question} number={fq.number} count={fq.posts.length} done={answered(fq.question)} />
+                      <div className="space-y-0 sm:space-y-5">{fq.posts.map(renderPost)}</div>
+                    </div>
+                  ))}
+                </div>
+              );
+            })
+          ) : (
+            <div className="space-y-0 sm:space-y-5 sm:pt-2">{visible.map(renderPost)}</div>
+          )}
 
           {filter === 'saved' && visible.length === 0 && (
             <div className="px-6 py-16 text-center">
@@ -454,14 +682,14 @@ function Feed({ topics, posts }: { topics: LibraryTopic[]; posts: LibraryPost[] 
                 <div className="mx-auto mt-6 max-w-sm text-left">
                   <span className="block text-center text-[12px] font-black uppercase tracking-[0.16em] text-white/40">Still on your list</span>
                   <ul className="mt-2 space-y-1.5">
-                    {remaining.map((t) => (
-                      <li key={t.id}>
+                    {remaining.map((i) => (
+                      <li key={i.question.id}>
                         <button
                           type="button"
-                          onClick={() => choose(t.id)}
-                          className="flex w-full items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5 text-left text-[13.5px] font-bold hover:bg-white/[0.06]"
+                          onClick={() => goTo(i)}
+                          className="flex w-full items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/[0.03] px-3 py-2.5 text-left text-[13.5px] font-bold leading-snug hover:bg-white/[0.06]"
                         >
-                          {t.question}
+                          {i.question.text}
                           <ChevronRight className="h-4 w-4 shrink-0 text-white/35" aria-hidden="true" />
                         </button>
                       </li>
@@ -497,7 +725,8 @@ function Feed({ topics, posts }: { topics: LibraryTopic[]; posts: LibraryPost[] 
 
         {/* Desktop: the checklist and the tools beside the feed */}
         <aside className="hidden w-[320px] shrink-0 lg:block">
-          <div className="sticky top-20 space-y-6 pt-6">
+          {/* Its own scroll when the list is taller than the window, so the tools under it stay reachable. */}
+          <div className="sticky top-20 max-h-[calc(100vh-5rem)] space-y-6 overflow-y-auto overscroll-contain pb-6 pr-1 pt-6 [scrollbar-width:thin]">
             {checklist}
             {tools}
           </div>
@@ -518,6 +747,8 @@ function Feed({ topics, posts }: { topics: LibraryTopic[]; posts: LibraryPost[] 
           </div>
         </div>
       )}
+
+      {story && <StoryViewer stories={stories} start={story} seen={seen} markSeen={markSeen} onClose={closeStory} />}
 
       {toast && (
         <div className="fixed bottom-6 left-1/2 z-[70] max-w-[90vw] -translate-x-1/2 truncate rounded-full bg-white px-4 py-2 text-[13px] font-bold text-[#0b1220] shadow-xl">

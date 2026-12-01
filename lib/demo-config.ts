@@ -28,8 +28,29 @@ export const DEMO_THANK_YOU_PATH = '/demo/thank-you';
  *
  * Optional ?name=, which the call page appends so the page greets them.
  * Ungated: the resume link has to open on a phone that has never visited.
+ *
+ * No longer where a booking lands (see AFTER_BOOKING_PATH). It stays up:
+ * older emails and the library's "full pricing" and "portal demo" links
+ * still point at its sections.
  */
 export const BOOKING_CONFIRMED_B_PATH = '/booking-confirmed-b';
+
+/** The educational library: the feed a booked firm owner binges before the call. */
+export const LIBRARY_PATH = '/educational-library';
+
+/**
+ * Where a booked call lands, and where the GHL emails' signed resume link
+ * goes (Marcel, 2026-12-01: "going forward this should be the page that
+ * they are taken to when they book their call"). Every booking page sends
+ * ?name= (the greeting), ?angle= for a VSL (its questions first) and
+ * ?roas=1 when the booking includes the ROAS calculator. The redirect
+ * straight after booking also adds ?booked=1 (BOOKED_PARAM), so the page
+ * says the call is booked; the resume link leaves it off.
+ */
+export const AFTER_BOOKING_PATH = LIBRARY_PATH;
+
+/** ?booked=1: the visitor has just booked; the library confirms it. */
+export const BOOKED_PARAM = 'booked';
 
 /**
  * The welcome video on the confirmation page.

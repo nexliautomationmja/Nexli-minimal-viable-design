@@ -10,7 +10,19 @@
 // question a firm owner asks before buying, in the order a sale answers
 // them: what this is → how it works → no filming → what's built → the
 // numbers → the price → trust → the call. Value comes before the price on
-// purpose, so the price lands against the numbers.
+// purpose, so the price lands against the numbers. Tapping a circle plays
+// that topic's videos as Instagram-style Stories (components/library/
+// StoryViewer), on a phone and on a desktop alike.
+//
+// THE ORDER IS SET BY THE PROSPECT'S QUESTIONS (Marcel, 2026-11-30). Each
+// VSL leaves a firm owner with different questions, so the feed opens on
+// the questions of the VSL they booked from (?angle=, carried from the
+// booking), then the questions every buyer has (QUESTION_GROUPS 'shared'),
+// then the other VSLs' questions, then everything else. Since Marcel's
+// question reels (2026-11-30), the list holds only questions something in
+// the feed answers: a reel of Daniela's made for the question, or existing
+// posts. The ones nothing answered were dropped. components/library/order.ts
+// lays the feed out.
 //
 // DATA ONLY. No React. components/library/* draws it.
 //
@@ -45,9 +57,17 @@
 // the booking page's ad lab goes in lib/ad-creatives first; adReel() reads it
 // from there by id.
 //
-// ADDING A POST: add it to POSTS in its topic's block. `core: true` puts it
-// on the call-prep checklist; keep it to one or two per topic, or the
-// checklist stops meaning "the essentials".
+// ADDING A POST: add it to POSTS in its topic's block. If it answers one of
+// Marcel's questions, add its id to that question's `answers` in QUESTIONS.
+//
+// ADDING A VIDEO FOR A QUESTION:
+//   1. Add the post with reel() in the topic it fits (QUESTION_REELS holds
+//      the playback ids of the ones made for a question).
+//   2. Put its id FIRST in the question's `answers`. The first post is the
+//      essential one: seeing it ticks the question on the call-prep list.
+//      A new question goes in QUESTIONS with its reel first; it shows in the
+//      feed, under its VSL's group, and joins the checklist of everyone who
+//      booked from that VSL. A question with no posts stays hidden.
 // ---------------------------------------------------------------------------
 
 import {
@@ -66,6 +86,7 @@ import {
   PERFORMANCE_THRESHOLD,
   PERFORMANCE_YOURS,
   QUIET_MONTH,
+  RENEWAL_TERMS,
   usd,
 } from '@/lib/agency-offer';
 import { ROAS_CALCULATOR_PATH } from '@/lib/advisory-config';
@@ -92,8 +113,13 @@ export interface LibraryTopic {
   label: string;
   /** The question the topic answers, in the firm owner's voice. */
   question: string;
-  /** The story circle's picture. */
-  cover: string;
+  /**
+   * The post whose video plays, small and looping, in the story circle
+   * (Marcel, 2026-11-30: "an actual video rather than a photo"). It must be
+   * in this topic and have a video; for a carousel, its first video slide.
+   * Picked from the frames so the circles don't all show the same face.
+   */
+  preview: string;
 }
 
 export type LibraryAuthor =
@@ -177,8 +203,35 @@ export interface LibraryPost {
   answers?: string;
   /** The link bar under the media, the way a sponsored post carries one. */
   cta?: { label: string; href: string };
-  /** On the call-prep checklist. */
-  core?: boolean;
+}
+
+/**
+ * Who a group of questions belongs to: the prospects of one VSL (the ids
+ * are VSL_ANGLES values from lib/advisory-config), or every buyer. The
+ * Systems VSL has no group of its own; its prospects get 'shared' first.
+ */
+export type QuestionGroupId = 'agency' | 'acquisition' | 'better-clients' | 'shared';
+
+export interface QuestionGroup {
+  id: QuestionGroupId;
+  /** The decision these questions add up to, in the prospect's voice (Marcel's words). */
+  decision: string;
+  /** Under the decision, so the reader sees whose questions these are. */
+  who: string;
+}
+
+export interface LibraryQuestion {
+  /** Stable: it keys the #q-<id> link. */
+  id: string;
+  group: QuestionGroupId;
+  /** Marcel's question, word for word. */
+  text: string;
+  /**
+   * Post ids that answer it, best first. The FIRST is the essential one:
+   * seeing it ticks the question. Empty means it needs a video, and the
+   * question stays hidden until it has one.
+   */
+  answers: string[];
 }
 
 // ── Helpers ────────────────────────────────────────────────────────────────
@@ -283,17 +336,50 @@ const FEATURED_AVATARS = ['abbey', 'jasmine', 'donna', 'sofia']
 /** Lengths of the featured avatars' intros, read from storyboard.json. */
 const AVATAR_SECONDS: Record<string, number> = { abbey: 6.8, jasmine: 6.1, donna: 7.8, sofia: 6.2 };
 
+/**
+ * Daniela's question reels (Marcel, 2026-11-30): one vertical video per
+ * prospect question, each the essential answer to it in QUESTIONS. Playback
+ * ids checked against stream.mux.com; lengths from storyboard.json. The
+ * captions below were written from each reel's own words.
+ *
+ * POSTER 0.3 s: the reel's headline is up and Daniela's eyes are open, like
+ * an Instagram cover. Frame 0 has no headline and caught her mid-blink in
+ * two of them.
+ */
+const REEL_POSTER = 0.3;
+const QUESTION_REELS = {
+  leadsNotEngagements: reel('HTtV2BA00yO9I2ILVqQUOijraGoPbF4NkpHX8nGT01SfU', 'Library — leads, not engagements', 46.1, REEL_POSTER),
+  painNotCallout: reel('ikkiZXuukHUvALfimQRDyAXFzsJtglP8DxWxrYxau3M', 'Library — pain, not callouts', 44.1, REEL_POSTER),
+  whoDoesWhat: reel('8U1nWDE3kE6NFLMD8UyNPu02NLlc5B00QJzNcT58NH5eY', 'Library — your team’s only job', 51.2, REEL_POSTER),
+  warmAsReferrals: reel('pQLcmT026fdnvpJgT00ugkVjcQ7gcWOVS4thR01SFtVHIo', 'Library — warm as referrals', 65.6, REEL_POSTER),
+  hireFromAnAd: reel('Wf9JACXm91bTQUzz8JamLnPh917oAwLh9Np8ilOzggw', 'Library — hired from an ad', 43.6, REEL_POSTER),
+  showUp: reel('Uar1IRd1dZqbQwG4PoTpl5901V025ESOLlGX65e4TvMe00', 'Library — getting them to show up', 66.3, REEL_POSTER),
+  rightClients: reel('DfPMfKweExDLvYyd00TYpInpvJM6Ew02vdbxt016YJvYYQ', 'Library — the right clients', 45.1, REEL_POSTER),
+  // Added 2026-11-30. Its on-screen headline asks "How do I know you guys
+  // will actually deliver??", but what it says answers the 'downside'
+  // question: what happens if the ads don't work, and the commitment.
+  ifItDisappoints: reel('qxrjZr1u78fwqJ004lr7sJ0036zkfV6p4CrC01JZgPW8Rg', 'Library — if results disappoint', 124.8, REEL_POSTER),
+  // Marcel's re-cut (2026-11-30). The first cut (nriQHTsxiUuZok00muPdRwheDd1TM5JiQaRnvawQS7ko)
+  // said the 10% came "on top of" the $10,000; this one says the $10,000
+  // is credited against it (about 1:34). Don't swap the first cut back in.
+  willYouDeliver: reel('MqeeWg3j01E6fS5YkBT01YwrLgXboaAsZmDrNu2Hj3Kkg', 'Library — burned, will you deliver', 114.1, REEL_POSTER),
+  // Daniela's welcome (Marcel, 2026-12-01), the first thing on the page now
+  // that every booking lands here. Ends "more details on your call are
+  // right below this video", so one-thing-first sits right under it.
+  welcome: reel('cMrM902jpn4cfaoTwRr6bzjHlOJ00m00602j00yHz4yHyAWo', 'Library — welcome', 109.7, REEL_POSTER),
+};
+
 // ── Topics: the story circles, in the order a sale answers them ───────────
 
 export const TOPICS: LibraryTopic[] = [
-  { id: 'start', label: 'Start here', question: 'What should I see before the call?', cover: '/ai-avatars/daniela/portrait.webp' },
-  { id: 'system', label: 'How it works', question: 'How does this actually bring me clients?', cover: '/ads/thanksgiving-number.webp' },
-  { id: 'avatars', label: 'No filming', question: 'Do I have to be on camera?', cover: '/ai-avatars/abbey/portrait.webp' },
-  { id: 'build', label: 'What you get', question: 'What exactly am I paying for?', cover: '/library/website-phone.jpg' },
-  { id: 'numbers', label: 'The math', question: 'Will ads make money for my firm?', cover: '/library/roas-phone.jpg' },
-  { id: 'price', label: 'The price', question: "What's the catch?", cover: '/library/price-phone.jpg' },
-  { id: 'trust', label: 'Trust', question: "I've been burned before. Why you?", cover: '/library/marcel.webp' },
-  { id: 'call', label: 'Your call', question: 'What happens on the call?', cover: '/email/candor/candor.jpg' },
+  { id: 'start', label: 'Start here', question: 'What should I see before the call?', preview: 'welcome' },
+  { id: 'system', label: 'How it works', question: 'How does this actually bring me clients?', preview: 'ad-thanksgiving' },
+  { id: 'avatars', label: 'No filming', question: 'Do I have to be on camera?', preview: 'meet-the-avatars' },
+  { id: 'build', label: 'What you get', question: 'What exactly am I paying for?', preview: 'who-does-what' },
+  { id: 'numbers', label: 'The math', question: 'Will ads make money for my firm?', preview: 'leads-not-engagements' },
+  { id: 'price', label: 'The price', question: "What's the catch?", preview: 'diy' },
+  { id: 'trust', label: 'Trust', question: "I've been burned before. Why you?", preview: 'will-you-deliver' },
+  { id: 'call', label: 'Your call', question: 'What happens on the call?', preview: 'january' },
 ];
 
 // ── The posts ─────────────────────────────────────────────────────────────
@@ -301,12 +387,35 @@ export const TOPICS: LibraryTopic[] = [
 export const POSTS: LibraryPost[] = [
   // ── Start here ──────────────────────────────────────────────────────────
   {
+    // Daniela's welcome: what the library is and why it exists. First in the
+    // feed and first in the Start here story.
+    id: 'welcome',
+    topic: 'start',
+    author: { kind: 'daniela' },
+    media: QUESTION_REELS.welcome,
+    caption:
+      'Thanks for booking your call. This library is everything we’d otherwise try to squeeze into it: what we build for you, what’s yours to keep, the investment and how it works, how the ads bring in qualified owners, and how we work differently from other agencies.\n\nNobody can learn a whole business in a 45-minute call. Watch what you need here, and we can spend the call on getting you started.\n\nIt’s also the strategy we’d build for your firm: when your prospects book a call with you, they get a library like this one.',
+  },
+  {
+    id: 'one-thing-first',
+    topic: 'start',
+    author: { kind: 'marcel' },
+    media: {
+      kind: 'text',
+      kicker: 'One thing first',
+      title: 'Accept the invite, or reply *CONFIRM.*',
+      body: 'To the calendar invite or the text we sent when you booked. That’s all we need to hold your time.',
+      tone: 'green',
+    },
+    caption:
+      'Before anything else in here: accept the calendar invite, or reply CONFIRM to our text. That’s all it takes to hold the time.\n\nThen scroll. Write down anything this feed doesn’t answer, and we’ll walk through every one on the call.',
+  },
+  {
     // The whole of Daniela's Candor intro, the overview. Its sections are
     // also their own posts further down, in the topics they answer.
     id: 'daniela-intro',
     topic: 'start',
     author: { kind: 'daniela' },
-    core: true,
     media: reel(INTRO_PLAYBACK_ID, 'Candor — intro story', INTRO_SECONDS),
     caption:
       'The whole system in under two and a half minutes: why tax planning is the way in, how the ads find the right owners without you on camera, the math, and the risk.\n\nIf you watch one thing before the call, make it this. Each part also has its own short post further down.',
@@ -316,7 +425,6 @@ export const POSTS: LibraryPost[] = [
     id: 'how-to-use',
     topic: 'start',
     author: { kind: 'nexli' },
-    core: true,
     media: {
       kind: 'carousel',
       slides: [
@@ -335,7 +443,7 @@ export const POSTS: LibraryPost[] = [
         {
           kind: 'text',
           kicker: 'Go at your own pace',
-          title: 'Each topic gets a tick when you’ve *seen the essentials.*',
+          title: 'Each question gets a tick when you’ve *seen its answer.*',
           body: 'By the time we speak, the only question left should be when you’d like to start.',
           tone: 'green',
         },
@@ -344,37 +452,46 @@ export const POSTS: LibraryPost[] = [
     caption:
       'New here? Swipe through. This feed is the whole Digital Rainmaker System, in posts that take a minute or two each: the ads, the avatars, the website and portal, the math and the price.',
   },
-  {
-    id: 'one-thing-first',
-    topic: 'start',
-    author: { kind: 'marcel' },
-    media: {
-      kind: 'text',
-      kicker: 'One thing first',
-      title: 'Accept the invite, or reply *CONFIRM.*',
-      body: 'To the calendar invite or the text we sent when you booked. That’s all we need to hold your time.',
-      tone: 'green',
-    },
-    caption:
-      'Before anything else in here: accept the calendar invite, or reply CONFIRM to our text. That’s all it takes to hold the time.\n\nThen scroll. Write down anything this feed doesn’t answer, and we’ll walk through every one on the call.',
-  },
-
   // ── How it works ────────────────────────────────────────────────────────
   {
     id: 'tax-planning-first',
     topic: 'system',
     author: { kind: 'daniela' },
-    core: true,
     media: clip(DANIELA_CHAPTERS.system.clip, DANIELA_CHAPTERS.system.end),
     caption:
       'Going from $1 million to $10 million is often easier than going from zero to $1 million. If your firm has flatlined, it’s rarely a talent problem. It’s a system problem.\n\nThe system starts with tax planning as your acquisition strategy, not one more service on the menu. A planning client is worth far more than a returns client, and usually stays for bookkeeping and payroll too. Then a funnel with a qualifier keeps the wrong clients off your calendar.',
     answers: 'Why lead with tax planning?',
   },
   {
+    id: 'hire-from-an-ad',
+    topic: 'system',
+    author: { kind: 'daniela' },
+    media: QUESTION_REELS.hireFromAnAd,
+    caption:
+      'Most firms believe serious owners only come through referrals, and that social ads only bring bargain hunters. But those owners scroll Facebook and Instagram like everyone else.\n\nAn owner rarely signs on the strength of an ad alone. The ad opens the door; the funnel behind it earns the trust. A website that positions you as the planning firm, not a drop-off for returns. A shift in how they see the tax they pay. And a qualifier that screens owners before they reach your calendar, with their answers in front of you before the call.',
+    answers: 'Would a serious owner really hire a CPA from an ad?',
+  },
+  {
+    id: 'pain-not-callout',
+    topic: 'system',
+    author: { kind: 'daniela' },
+    media: QUESTION_REELS.painNotCallout,
+    caption:
+      '“Paying over six figures in taxes?” A callout like that asks people to pick themselves out by a number, and the people who raise a hand are usually curious, not hurting. Curious owners tend to shop the fee.\n\nWhat usually works better is pain before profile. Don’t call out the bracket; call out the loss they already feel, like writing the IRS a check for $1.25 million. That owner doesn’t need a number to recognize themselves.\n\nOn the call, we’ll show you the hooks we’d run for your firm.',
+    answers: 'Why not just call out who we’re targeting?',
+  },
+  {
+    id: 'right-clients',
+    topic: 'system',
+    author: { kind: 'daniela' },
+    media: QUESTION_REELS.rightClients,
+    caption: `Most people scrolling Facebook and Instagram run from callout ads, and almost everyone is running them. Nobody wants to be yelled at, and the owners you actually want rarely stop for it.\n\nWhat usually works is describing exactly what they’re going through, like writing the IRS a seven-figure check. Then every piece filters: the pain-point message, the qualifying questions, the copy, the presenter and the ad itself, all built for owners who can afford ${usd(AGENCY_ENGAGEMENT_LOW)} to ${usd(AGENCY_ENGAGEMENT_HIGH)} in planning, not the cheapest return in town.`,
+    answers: 'How do we keep the wrong clients out?',
+  },
+  {
     id: 'creative-targets',
     topic: 'system',
     author: { kind: 'daniela' },
-    core: true,
     media: clip(DANIELA_CHAPTERS.meta.clip, DANIELA_CHAPTERS.meta.end),
     caption:
       'The creative does the targeting. The video, the photo and the copy underneath tell Meta who an ad is for, and Meta puts it in front of them.\n\nMeta’s Andromeda update tends to favor advertisers who feed it lots of fresh creative, so yours is refreshed typically every 7 to 14 days, depending on performance.',
@@ -459,13 +576,30 @@ export const POSTS: LibraryPost[] = [
     caption: '“Most of my work comes from referrals, and that has worked well. Why would I pay for ads?”\n\nDaniela answers it in under 30 seconds.',
     answers: 'Referrals work fine for me.',
   },
+  {
+    id: 'warm-as-referrals',
+    topic: 'system',
+    author: { kind: 'daniela' },
+    media: QUESTION_REELS.warmAsReferrals,
+    caption:
+      'Referrals close better than ads. Of course they do: a friend already explained how your firm works before they ever called you.\n\nMost ad funnels send owners into a call with no idea what they’re walking into. We do that explaining for you, at scale: a library like this one, with short videos from an AI presenter, sent by email and text right up to the call. So the owners your ads bring arrive understanding how you work, the way a referral does.',
+    answers: 'Referrals close better than ads.',
+  },
+  {
+    id: 'show-up',
+    topic: 'system',
+    author: { kind: 'daniela' },
+    media: QUESTION_REELS.showUp,
+    caption:
+      'When someone books a call, they aren’t sold yet. A reminder text tells them what time it is. It doesn’t give them a single reason to show up.\n\nThe window between booking and the call is where the prospect is actually won. So we fill it: a library of short videos on who you are, how you work and the questions they really have, sent by email and text right up to the call. You’re scrolling ours right now.\n\nThe owners who watch arrive already knowing how you work, so the call usually becomes a conversation about when to start.',
+    answers: 'How do you get them to actually show up?',
+  },
 
   // ── No filming: the avatars ─────────────────────────────────────────────
   {
     id: 'agencies-dont-want-this',
     topic: 'avatars',
     author: { kind: 'daniela' },
-    core: true,
     media: {
       kind: 'video',
       playbackId: DANIELA_PAGE_VIDEO!.playbackId,
@@ -520,7 +654,6 @@ export const POSTS: LibraryPost[] = [
     id: 'own-avatar',
     topic: 'avatars',
     author: { kind: 'nexli' },
-    core: true,
     media: {
       kind: 'carousel',
       slides: [
@@ -546,7 +679,6 @@ export const POSTS: LibraryPost[] = [
     id: 'website',
     topic: 'build',
     author: { kind: 'nexli' },
-    core: true,
     media: {
       kind: 'showcase',
       kicker: 'Your website',
@@ -574,10 +706,17 @@ export const POSTS: LibraryPost[] = [
     cta: { label: 'See the portal demo', href: '/booking-confirmed-b#portal' },
   },
   {
+    id: 'who-does-what',
+    topic: 'build',
+    author: { kind: 'daniela' },
+    media: QUESTION_REELS.whoDoesWhat,
+    caption: `A lot of agencies hand you a to-do list: record videos, write emails, chase leads. That’s a second job.\n\nHere’s how the work splits with us. Our end: the ads, with nobody at your firm on camera; the website, the funnel and the qualifier; automated follow-up for everyone who doesn’t book; the client portal; and a report every week. Your end: deliver the planning, pay Meta directly on your own card (at least ${usd(AGENCY_MIN_AD_BUDGET)} a month, separate from our fee), and show up to the calls.`,
+    answers: 'Won’t this mean more work for my team?',
+  },
+  {
     id: 'included',
     topic: 'build',
     author: { kind: 'nexli' },
-    core: true,
     media: {
       kind: 'carousel',
       slides: [
@@ -640,10 +779,19 @@ export const POSTS: LibraryPost[] = [
 
   // ── The math ────────────────────────────────────────────────────────────
   {
+    id: 'leads-not-engagements',
+    topic: 'numbers',
+    author: { kind: 'daniela' },
+    media: QUESTION_REELS.leadsNotEngagements,
+    caption:
+      'If your ads bring in leads but not enough signed planning engagements, more leads usually aren’t the fix. The leak is the gap between a lead and an engagement.\n\nMost ads are tuned for cheap form fills, with no belief shift and no qualifier, so partners spend their calls covering the basics with people who rarely sign. We optimize for booked calls and owners who show up, and the weekly report shows the cost per lead, per booked call, per show-up and per new client, so you see which stage leaks instead of guessing.\n\nBefore the call, pull your numbers: leads, booked calls, show-ups and signed clients. We’ll find your gap together.',
+    answers: 'We get leads. Why don’t they sign?',
+    cta: { label: 'Run your numbers', href: ROAS_CALCULATOR_PATH },
+  },
+  {
     id: 'the-math',
     topic: 'numbers',
     author: { kind: 'daniela' },
-    core: true,
     media: clip(DANIELA_CHAPTERS.math.clip, DANIELA_CHAPTERS.math.end),
     caption: `The math, in half a minute. A booked call typically runs $150 to $250 with winning creatives, so ${usd(AD_SPEND)} a month in ads is roughly 20 to 33 booked calls. Tax planning engagements usually land between ${usd(AGENCY_ENGAGEMENT_LOW)} and ${usd(AGENCY_ENGAGEMENT_HIGH)}.\n\nThese are examples, not promises.`,
     answers: 'Will ads make money for my firm?',
@@ -652,7 +800,6 @@ export const POSTS: LibraryPost[] = [
     id: 'see-the-math',
     topic: 'numbers',
     author: { kind: 'nexli' },
-    core: true,
     media: {
       kind: 'showcase',
       kicker: 'See the Math',
@@ -731,29 +878,22 @@ export const POSTS: LibraryPost[] = [
 
   // ── The price ───────────────────────────────────────────────────────────
   {
+    // ONE CAROUSEL (Marcel, 2026-11-30): the price, then the four
+    // performance-pay slides, so the fee and how the 10% works are read
+    // together. Performance pay used to be its own post after this one.
     id: 'the-price',
     topic: 'price',
     author: { kind: 'nexli' },
-    core: true,
-    media: {
-      kind: 'showcase',
-      kicker: 'The price',
-      title: `${usd(AGENCY_RETAINER_MONTHLY)} a month. *No setup fee.*`,
-      device: 'phone',
-      image: { kind: 'image', src: '/library/price-phone.jpg', alt: 'The pricing on the booking page', ratio: 780 / 1688 },
-    },
-    caption: `${usd(AGENCY_RETAINER_MONTHLY)} a month, with no setup fee, ${AGENCY_RETAINER_TERM_MONTHS} months at a time. Your ad budget is separate: at least ${usd(AGENCY_MIN_AD_BUDGET)} a month, paid straight to Meta on your own card. It never passes through us.\n\nPlus ${AGENCY_PERFORMANCE_PERCENT} performance pay, which is not what it sounds like. The next post works it out.`,
-    answers: 'What does it cost?',
-    cta: { label: 'See the full pricing', href: '/booking-confirmed-b#price' },
-  },
-  {
-    id: 'performance-pay',
-    topic: 'price',
-    author: { kind: 'nexli' },
-    core: true,
     media: {
       kind: 'carousel',
       slides: [
+        {
+          kind: 'showcase',
+          kicker: 'The price',
+          title: `${usd(AGENCY_RETAINER_MONTHLY)} a month. *No setup fee.*`,
+          device: 'phone',
+          image: { kind: 'image', src: '/library/price-phone.jpg', alt: 'The pricing on the booking page', ratio: 780 / 1688 },
+        },
         { kind: 'text', kicker: 'Performance pay', title: `It’s not ${AGENCY_PERFORMANCE_PERCENT} of *every sale.*`, body: PERFORMANCE_SIMPLE_RULE },
         {
           kind: 'text',
@@ -789,8 +929,9 @@ export const POSTS: LibraryPost[] = [
         },
       ],
     },
-    caption: PERFORMANCE_PLAIN,
-    answers: `Is it ${AGENCY_PERFORMANCE_PERCENT} of my revenue?`,
+    caption: `${usd(AGENCY_RETAINER_MONTHLY)} a month, with no setup fee, ${AGENCY_RETAINER_TERM_MONTHS} months at a time. Your ad budget is separate: at least ${usd(AGENCY_MIN_AD_BUDGET)} a month, paid straight to Meta on your own card. It never passes through us.\n\nThen there’s the ${AGENCY_PERFORMANCE_PERCENT} performance pay, which is not what it sounds like. Swipe to see it worked out on a quiet month and a big one.\n\n${PERFORMANCE_PLAIN}`,
+    answers: 'What does it cost?',
+    cta: { label: 'See the full pricing', href: '/booking-confirmed-b#price' },
   },
   {
     id: 'price-built',
@@ -820,10 +961,17 @@ export const POSTS: LibraryPost[] = [
 
   // ── Trust ───────────────────────────────────────────────────────────────
   {
+    id: 'will-you-deliver',
+    topic: 'trust',
+    author: { kind: 'daniela' },
+    media: QUESTION_REELS.willYouDeliver,
+    caption: `If an agency has burned you before, you should be skeptical of us too. So don’t judge us on promises. Judge the process: the ad, the booking and everything after it, this library included. What we’re doing for you right now is what we do for your firm’s prospects.\n\nNobody should decide on ${usd(AGENCY_RETAINER_MONTHLY)} a month off one ad, so you get the time and the content to decide first. Your prospects get the same journey, built around one pain: overpaying the IRS. By the call, a qualified owner already sees why planning is the obvious move.\n\nMost agencies don’t tie their pay to results. ${PERFORMANCE_SIMPLE_RULE} So we only earn more when your firm does.\n\nHas a past agency done any of this for you?`,
+    answers: 'How do I know you’ll actually deliver?',
+  },
+  {
     id: 'burned',
     topic: 'trust',
     author: { kind: 'daniela' },
-    core: true,
     media: clip(objection('burned')),
     caption: '“I’ve hired a marketing agency before and it didn’t work. Why would this be any different?”\n\nIf that’s you, watch this before anything else.',
     answers: 'I’ve been burned by an agency before.',
@@ -832,7 +980,6 @@ export const POSTS: LibraryPost[] = [
     id: 'five-questions',
     topic: 'trust',
     author: { kind: 'marcel' },
-    core: true,
     media: {
       kind: 'carousel',
       slides: [
@@ -882,6 +1029,17 @@ export const POSTS: LibraryPost[] = [
     caption: faq('How often will we'),
   },
   {
+    // The reel also says a $5,000 month "typically" brings about 10 booked
+    // calls. It is labelled a hypothetical on screen; the caption leaves the
+    // count out (no lead counts) and keeps to the commitment and the price.
+    id: 'if-it-disappoints',
+    topic: 'trust',
+    author: { kind: 'daniela' },
+    media: QUESTION_REELS.ifItDisappoints,
+    caption: `What happens if the ads don’t work, and what are you actually committed to? Daniela works through a hypothetical month: ${usd(AGENCY_MIN_AD_BUDGET)} in ads, paid to Meta on your own card and separate from our fee, and the education that has owners understanding tax planning before they ever get on a call.\n\nThe commitment is a signed ${AGENCY_RETAINER_TERM_MONTHS}-month agreement. ${RENEWAL_TERMS} Why ${AGENCY_RETAINER_TERM_MONTHS} months: ads take time to build momentum, and an owner rarely hires for a high-ticket engagement after seeing one ad.\n\n${PERFORMANCE_SIMPLE_RULE} The full investment is worked out under “What is the full investment” in this library.\n\nNo guarantees. Be careful of anyone who offers one.`,
+    answers: 'What if the ads don’t work?',
+  },
+  {
     id: 'its-a-risk',
     topic: 'trust',
     author: { kind: 'daniela' },
@@ -910,7 +1068,6 @@ export const POSTS: LibraryPost[] = [
     id: 'call-prep',
     topic: 'call',
     author: { kind: 'marcel' },
-    core: true,
     media: {
       kind: 'carousel',
       slides: [
@@ -958,13 +1115,158 @@ export const POSTS: LibraryPost[] = [
   },
 ];
 
+// ── The questions, by VSL ──────────────────────────────────────────────────
+//
+// The questions a prospect of each VSL has, then the ones every buyer has
+// (Marcel, 2026-11-30). REORGANISED AROUND THE VIDEOS the same day: each
+// question Marcel made a reel for is worded the way he titled the reel, and
+// comes first in its group with the reel as its essential answer. Questions
+// already answered by existing posts stay. The ones nothing answered
+// (switching agencies, free-advice seekers, planning-ready, what an
+// engagement delivers, explaining it to a partner) were dropped: Marcel
+// isn't filming them. "How do you get them to show up?" is in 'shared'
+// because he expects it to be the question every firm asks.
+//
+// `answers` holds the posts that answer a question, best first; the first
+// is the essential one. An empty list hides the question.
+
+export const QUESTION_GROUPS: QuestionGroup[] = [
+  { id: 'agency', decision: 'Why should I choose Nexli instead of my current agency?', who: 'Asked most by firms already running ads' },
+  { id: 'acquisition', decision: 'Why should we use paid acquisition at all?', who: 'Asked most by firms that grew on referrals' },
+  {
+    id: 'better-clients',
+    decision: 'Can we improve our client mix without making the firm harder to run?',
+    who: 'Asked most by firms after better clients',
+  },
+  { id: 'shared', decision: 'Can we trust this and responsibly move forward?', who: 'Asked by every firm before it signs' },
+];
+
+export const QUESTIONS: LibraryQuestion[] = [
+  // ── Agency VSL ──────────────────────────────────────────────────────────
+  {
+    id: 'agency-breakdown',
+    group: 'agency',
+    text: 'We’re getting leads. Why aren’t we getting signed engagements?',
+    answers: ['leads-not-engagements', 'nine-numbers', 'roas-calculator'],
+  },
+  {
+    id: 'agency-pain-messaging',
+    group: 'agency',
+    text: 'Why does a pain-point ad work better than a regular callout to the people we target?',
+    answers: ['pain-not-callout', 'ad-thanksgiving', 'creative-targets'],
+  },
+  {
+    id: 'agency-video-testing',
+    group: 'agency',
+    text: 'How can you keep testing video ads without making me film, build a studio, or become an influencer?',
+    answers: ['no-camera', 'agencies-dont-want-this', 'never-one-ad', 'meet-the-avatars'],
+  },
+
+  // ── Acquisition VSL ─────────────────────────────────────────────────────
+  {
+    id: 'acquisition-referrals',
+    group: 'acquisition',
+    // Marcel titled the reel "How do the leads from ads beat my referrals?".
+    // The reel itself grants that referrals close better and shows how ad
+    // leads arrive as warm as one, so the question says "close like", not "beat".
+    text: 'How can leads from ads close like our referrals?',
+    answers: ['warm-as-referrals', 'referrals'],
+  },
+  {
+    id: 'acquisition-ad-to-client',
+    group: 'acquisition',
+    text: 'Why would a serious business owner hire us from an ad?',
+    answers: ['hire-from-an-ad', 'ad-tier-list', 'ad-thanksgiving'],
+  },
+  {
+    id: 'acquisition-journey',
+    group: 'acquisition',
+    text: 'What exactly happens between someone seeing our ad and becoming a planning client?',
+    answers: ['website', 'portal'],
+  },
+
+  // ── Better Clients VSL ──────────────────────────────────────────────────
+  {
+    id: 'better-clients-right-clients',
+    group: 'better-clients',
+    text: 'How do we make sure the right clients come in from the ads?',
+    answers: ['right-clients', 'creative-targets'],
+  },
+  {
+    id: 'better-clients-planning-offer',
+    group: 'better-clients',
+    text: 'Why build a planning offer instead of just raising our compliance fees?',
+    answers: ['tax-planning-first'],
+  },
+  {
+    id: 'better-clients-partner-work',
+    group: 'better-clients',
+    text: 'How do we know a higher-fee client improves the firm instead of creating more partner work?',
+    answers: ['capacity'],
+  },
+
+  // ── Every buyer ─────────────────────────────────────────────────────────
+  {
+    id: 'show-up',
+    group: 'shared',
+    text: 'How do you get prospects to actually show up to the calls?',
+    answers: ['show-up'],
+  },
+  {
+    id: 'workload',
+    group: 'shared',
+    text: 'What will Nexli handle, and what still falls on our team?',
+    answers: ['who-does-what', 'included', 'first-21-days', 'who-runs-it', 'weekly'],
+  },
+  {
+    id: 'investment',
+    group: 'shared',
+    text: 'What is the full investment, and what would have to be true for it to make financial sense for our firm?',
+    answers: ['the-price', 'the-math', 'see-the-math', 'price-built'],
+  },
+  {
+    id: 'downside',
+    group: 'shared',
+    text: 'What happens if results disappoint, and what are we actually committed to?',
+    // Daniela's reel for it (2026-11-30) leads and ticks it.
+    answers: ['if-it-disappoints', 'its-a-risk', 'what-you-own'],
+  },
+  {
+    id: 'inspect',
+    group: 'shared',
+    // Reworded by Marcel (2026-11-30); it used to ask what a firm could
+    // inspect without client testimonials. Daniela's reel made for it
+    // (re-cut so the $10,000 is credited against the 10%) leads and ticks
+    // it. Her shorter Candor "burned" clip makes the same point, so it no
+    // longer sits under this question; it stays in Trust.
+    text: 'I’ve been burned by an agency before. How do I know you’re going to actually deliver?',
+    answers: ['will-you-deliver', 'five-questions'],
+  },
+];
+
 // ── Lookups ────────────────────────────────────────────────────────────────
 
 export const postsIn = (topic: TopicId) => POSTS.filter((p) => p.topic === topic);
-export const CORE_POSTS = POSTS.filter((p) => p.core);
 
-/** Every topic has posts and every id is unique; checked once, at load. */
+/**
+ * Checked once, at load: every topic has posts, ids are unique, and every
+ * question is in a known group and points only at posts that exist.
+ */
 for (const t of TOPICS) {
   if (!POSTS.some((p) => p.topic === t.id)) throw new Error(`education-library: topic "${t.id}" has no posts`);
+  // Its story circle plays a video from the topic, and its story needs one.
+  const pv = POSTS.find((p) => p.id === t.preview);
+  const hasVideo = (p: LibraryPost) => (p.media.kind === 'carousel' ? p.media.slides : [p.media]).some((s) => s.kind === 'video');
+  if (!pv || pv.topic !== t.id || !hasVideo(pv)) throw new Error(`education-library: topic "${t.id}" preview "${t.preview}" is not a video post in it`);
 }
 if (new Set(POSTS.map((p) => p.id)).size !== POSTS.length) throw new Error('education-library: duplicate post id');
+if (new Set(QUESTIONS.map((q) => q.id)).size !== QUESTIONS.length) throw new Error('education-library: duplicate question id');
+{
+  const postIds = new Set(POSTS.map((p) => p.id));
+  for (const q of QUESTIONS) {
+    if (!QUESTION_GROUPS.some((g) => g.id === q.group)) throw new Error(`education-library: question "${q.id}" has an unknown group`);
+    for (const id of q.answers) {
+      if (!postIds.has(id)) throw new Error(`education-library: question "${q.id}" answers with unknown post "${id}"`);
+    }
+  }
+}
