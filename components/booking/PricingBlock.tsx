@@ -135,17 +135,6 @@ function NexliMark({ className }: { className?: string }) {
   );
 }
 
-/**
- * `feed` (the library, 2026-12-01): the phone layout at every width, because
- * the library's feed is a phone-width column even on a desktop. Drops the
- * breakpoint classes (sm:, md:, lg:) so only the phone's are left.
- */
-const phoneOnly = (c: string) =>
-  c
-    .split(/\s+/)
-    .filter((t) => !/^(sm|md|lg|xl|2xl):/.test(t))
-    .join(' ');
-
 const rise = (delay: number) => ({
   initial: { opacity: 0, y: 22 },
   whileInView: { opacity: 1, y: 0 },
@@ -160,24 +149,23 @@ const rise = (delay: number) => ({
  * $10,000 to the 10%: an arrow and "credited", never a plus (see the note
  * above). The cards say it in words too, so it is hidden from screen readers.
  */
-function Join({ tight = false, credit = false, phone = false }: { tight?: boolean; credit?: boolean; phone?: boolean }) {
-  const cx = (c: string) => (phone ? phoneOnly(c) : c);
+function Join({ tight = false, credit = false }: { tight?: boolean; credit?: boolean }) {
   return (
     <div
-      className={cx(`flex items-center justify-center lg:px-2 lg:py-0 ${tight ? 'relative z-10 -my-2.5 sm:my-0 sm:py-1' : 'py-1'}`)}
+      className={`flex items-center justify-center lg:px-2 lg:py-0 ${tight ? 'relative z-10 -my-2.5 sm:my-0 sm:py-1' : 'py-1'}`}
       aria-hidden="true"
     >
       {credit ? (
-        <span className={cx("flex items-center gap-1.5 rounded-full border border-amber-400/45 bg-[#0d1526] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-200 lg:flex-col lg:gap-1 lg:rounded-2xl lg:px-1.5 lg:py-2 lg:text-[9px]")}>
-          <ArrowDown className={cx("h-3.5 w-3.5 lg:hidden")} strokeWidth={2.5} />
-          <ArrowRight className={cx("hidden h-3.5 w-3.5 lg:block")} strokeWidth={2.5} />
+        <span className="flex items-center gap-1.5 rounded-full border border-amber-400/45 bg-[#0d1526] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber-200 lg:flex-col lg:gap-1 lg:rounded-2xl lg:px-1.5 lg:py-2 lg:text-[9px]">
+          <ArrowDown className="h-3.5 w-3.5 lg:hidden" strokeWidth={2.5} />
+          <ArrowRight className="hidden h-3.5 w-3.5 lg:block" strokeWidth={2.5} />
           credited
         </span>
       ) : (
         <span
-          className={cx(`flex items-center justify-center rounded-full border border-white/15 bg-[#0d1526] text-white/60 ${
+          className={`flex items-center justify-center rounded-full border border-white/15 bg-[#0d1526] text-white/60 ${
             tight ? 'h-7 w-7 sm:h-8 sm:w-8' : 'h-8 w-8'
-          }`)}
+          }`}
         >
           <Plus className="h-4 w-4" strokeWidth={2.5} />
         </span>
@@ -242,10 +230,7 @@ export default function PricingBlock({
   deck = false,
   phoneCompact = false,
   prepay = false,
-  feed = false,
 }: {
-  /** The library's feed: the full phone layout at every width (phoneOnly). */
-  feed?: boolean;
   headline?: React.ReactNode;
   /** /pitch only: the optional $50,000 six-month prepay, as six $10,000 credits. */
   prepay?: boolean;
@@ -356,49 +341,46 @@ export default function PricingBlock({
   // label across the top, then the number and the note full width. With
   // phoneCompact, a phone puts the number in the second column under the
   // label, beside the tile, which saves a row per card.
-  // Not compact in the feed: no calendar sits under it there, so it keeps
-  // the money diagram and the terms' wording, like /booking-confirmed-b.
   const pc = phoneCompact && !deck;
-  const cx = (c: string) => (feed ? phoneOnly(c) : c);
   const cards = (
     <div
-      className={cx(`grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr_auto_1fr] ${
+      className={`grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr_auto_1fr] ${
         deck ? '' : pc ? 'mt-6 sm:mt-8 lg:mt-10' : 'mt-8 lg:mt-10'
-      }`)}
+      }`}
     >
       {parts.map((p, i) => (
         <React.Fragment key={p.label}>
-          {i > 0 && <Join tight={pc} phone={feed} />}
+          {i > 0 && <Join tight={pc} />}
           <motion.div {...rise(0.08 * i)} className="flex">
             <div
-              className={cx(`grid w-full grid-cols-[auto_1fr] content-start gap-x-3 rounded-2xl border ${
+              className={`grid w-full grid-cols-[auto_1fr] content-start gap-x-3 rounded-2xl border ${
                 deck ? 'p-4' : pc ? 'p-4 sm:p-5 lg:p-6' : 'p-5 lg:p-6'
               } ${
                 p.highlight
                   ? 'border-emerald-400/55 shadow-[0_0_50px_-16px_rgba(52,211,153,0.6)]'
                   : 'border-white/10'
-              }`)}
+              }`}
               style={{ background: SURFACE }}
             >
               <span
-                className={cx(`col-start-1 row-start-1 pr-1.5 pt-1.5 ${pc ? 'row-span-2 self-center sm:row-span-1 sm:self-auto' : ''}`)}
+                className={`col-start-1 row-start-1 pr-1.5 pt-1.5 ${pc ? 'row-span-2 self-center sm:row-span-1 sm:self-auto' : ''}`}
               >
                 <Tile Icon={p.Icon} tone={p.tone} n={p.n} />
               </span>
               <span
-                className={cx(`col-start-2 row-start-1 text-[10px] font-bold uppercase tracking-[0.16em] sm:text-[11px] ${
+                className={`col-start-2 row-start-1 text-[10px] font-bold uppercase tracking-[0.16em] sm:text-[11px] ${
                   pc ? 'self-end justify-self-start sm:self-center sm:justify-self-end' : 'self-center justify-self-end'
-                } ${TONES[p.tone].text}`)}
+                } ${TONES[p.tone].text}`}
               >
                 {p.label}
               </span>
               <div
-                className={cx(`row-start-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 ${
+                className={`row-start-2 flex flex-wrap items-baseline gap-x-2 gap-y-1 ${
                   deck ? 'col-span-2 mt-3' : pc ? 'col-start-2 mt-1 sm:col-span-2 sm:col-start-1 sm:mt-4' : 'col-span-2 mt-4'
-                }`)}
+                }`}
               >
                 <span
-                  className={cx(`font-black leading-none tracking-tight text-white ${
+                  className={`font-black leading-none tracking-tight text-white ${
                     deck
                       ? 'text-[2.3rem]'
                       : p.long
@@ -408,16 +390,16 @@ export default function PricingBlock({
                         : pc
                           ? 'text-[2.1rem] sm:text-[2.6rem] lg:text-5xl'
                           : 'text-[2.6rem] lg:text-5xl'
-                  }`)}
+                  }`}
                 >
                   {p.value}
                 </span>
-                {p.unit && <span className={cx("text-sm font-bold text-white/70 sm:text-base")}>{p.unit}</span>}
+                {p.unit && <span className="text-sm font-bold text-white/70 sm:text-base">{p.unit}</span>}
               </div>
               <span
-                className={cx(`col-span-2 row-start-3 block leading-snug ${
+                className={`col-span-2 row-start-3 block leading-snug ${
                   deck ? 'mt-2 text-[12.5px]' : 'mt-3 text-[13px] sm:text-sm'
-                }`)}
+                }`}
                 style={{ color: MUTED }}
               >
                 {/* The full card from sm up; the short one on a phone and on
@@ -428,8 +410,8 @@ export default function PricingBlock({
                   p.noteShort
                 ) : (
                   <>
-                    <span className={cx("sm:hidden")}>{p.noteShort}</span>
-                    <span className={cx("hidden sm:inline")}>{p.note}</span>
+                    <span className="sm:hidden">{p.noteShort}</span>
+                    <span className="hidden sm:inline">{p.note}</span>
                   </>
                 )}
               </span>
@@ -445,18 +427,18 @@ export default function PricingBlock({
   const moneyGoes = (
     <motion.div
       {...rise(0.2)}
-      className={cx(`rounded-2xl border border-white/10 ${deck ? 'p-4' : 'p-4 sm:p-6'} ${pc ? 'hidden sm:block' : ''}`)}
+      className={`rounded-2xl border border-white/10 ${deck ? 'p-4' : 'p-4 sm:p-6'} ${pc ? 'hidden sm:block' : ''}`}
       style={{ background: SURFACE }}
     >
-      <div className={cx(`text-[10px] font-bold uppercase tracking-[0.16em] text-cyan-400/90 sm:text-[11px] ${deck ? 'mb-3' : 'mb-5'}`)}>
+      <div className={`text-[10px] font-bold uppercase tracking-[0.16em] text-cyan-400/90 sm:text-[11px] ${deck ? 'mb-3' : 'mb-5'}`}>
         Where your money goes
       </div>
-      <div className={cx("flex items-stretch gap-2 sm:gap-3")}>
+      <div className="flex items-stretch gap-2 sm:gap-3">
         <div className="flex shrink-0 flex-col items-center justify-center gap-2">
           <Tile Icon={Building2} tone="cyan" />
           <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-white/55">Your firm</span>
         </div>
-        <div className={cx(`relative flex flex-1 flex-col justify-center ${deck ? 'gap-2.5' : 'gap-4'}`)}>
+        <div className={`relative flex flex-1 flex-col justify-center ${deck ? 'gap-2.5' : 'gap-4'}`}>
           {/* The fork: one line down from the firm, a lane off each end. */}
           <span aria-hidden="true" className="absolute bottom-[22%] left-0 top-[22%] w-[2px] rounded-full bg-white/15" />
           {/* The plus here is allowed: it is explicitly only the amount
@@ -485,27 +467,27 @@ export default function PricingBlock({
   const termsPanel = (
     <motion.div
       {...rise(0.28)}
-      className={cx(`relative overflow-hidden rounded-2xl border pl-6 pr-5 sm:pl-7 ${deck ? 'py-4' : pc ? 'py-4 sm:py-5' : 'py-5'}`)}
+      className={`relative overflow-hidden rounded-2xl border pl-6 pr-5 sm:pl-7 ${deck ? 'py-4' : pc ? 'py-4 sm:py-5' : 'py-5'}`}
       style={{ borderColor: 'rgba(20,168,119,0.4)', background: 'linear-gradient(160deg, #0c2620 0%, #0a1020 100%)' }}
     >
       <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1" style={{ background: '#14A877' }} />
-      <div className={cx("text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-300 sm:text-[11px]")}>The terms</div>
-      <ul className={cx(`list-none p-0 ${deck ? 'mt-2.5 space-y-2.5' : pc ? 'mt-2.5 space-y-2 sm:mt-3 sm:space-y-3.5' : 'mt-3 space-y-3.5'}`)}>
+      <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-emerald-300 sm:text-[11px]">The terms</div>
+      <ul className={`list-none p-0 ${deck ? 'mt-2.5 space-y-2.5' : pc ? 'mt-2.5 space-y-2 sm:mt-3 sm:space-y-3.5' : 'mt-3 space-y-3.5'}`}>
         {terms.map(({ Icon, title, body }) => (
-          <li key={title} className={cx(`flex gap-3 ${pc ? 'items-center sm:items-start' : 'items-start'}`)}>
+          <li key={title} className={`flex gap-3 ${pc ? 'items-center sm:items-start' : 'items-start'}`}>
             <span
-              className={cx(`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/15 ${
+              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-emerald-500/30 bg-emerald-500/15 ${
                 pc ? 'sm:mt-0.5' : 'mt-0.5'
-              }`)}
+              }`}
             >
               <Icon className="h-3.5 w-3.5 text-emerald-400" strokeWidth={2.25} aria-hidden="true" />
             </span>
             <span>
-              <span className={cx("flex items-center gap-1.5 text-sm font-bold text-white sm:text-[15px]")}>
+              <span className="flex items-center gap-1.5 text-sm font-bold text-white sm:text-[15px]">
                 {title}
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
               </span>
-              <span className={cx(`mt-0.5 text-[13px] leading-snug ${pc ? 'hidden sm:block' : 'block'}`)} style={{ color: MUTED }}>
+              <span className={`mt-0.5 text-[13px] leading-snug ${pc ? 'hidden sm:block' : 'block'}`} style={{ color: MUTED }}>
                 {body}
               </span>
             </span>
@@ -523,7 +505,7 @@ export default function PricingBlock({
       className="rounded-2xl border border-white/10 p-4"
       style={{ background: SURFACE }}
     >
-      <div className={cx("text-[10px] font-bold uppercase tracking-[0.16em] text-violet-300 sm:text-[11px]")}>Optional payment route</div>
+      <div className="text-[10px] font-bold uppercase tracking-[0.16em] text-violet-300 sm:text-[11px]">Optional payment route</div>
       <div className="mt-1.5 text-[15px] font-bold leading-snug text-white">
         Optional: {usd(AGENCY_RETAINER_PREPAY)} paid upfront for {AGENCY_RETAINER_TERM_MONTHS} months
       </div>
@@ -540,7 +522,7 @@ export default function PricingBlock({
     return (
       <div style={OUTFIT}>
         {cards}
-        <div className={cx("mt-4 grid gap-4 lg:grid-cols-[1.45fr_1fr]")}>
+        <div className="mt-4 grid gap-4 lg:grid-cols-[1.45fr_1fr]">
           <motion.div {...rise(0.12)} className="flex">
             {explainPerformance && <PerformancePayExplainer compact sideBySide className="w-full" />}
           </motion.div>
@@ -554,8 +536,8 @@ export default function PricingBlock({
   }
 
   return (
-    <div className={cx(`mx-auto max-w-6xl md:mt-14 ${feed ? 'mt-0' : pc ? 'mt-0 sm:mt-10' : 'mt-10'}`)} style={OUTFIT}>
-      <p className={cx("text-center text-[11px] font-bold uppercase tracking-[0.18em] text-cyan-400 sm:text-xs")}>
+    <div className={`mx-auto max-w-6xl md:mt-14 ${pc ? 'mt-0 sm:mt-10' : 'mt-10'}`} style={OUTFIT}>
+      <p className="text-center text-[11px] font-bold uppercase tracking-[0.18em] text-cyan-400 sm:text-xs">
         What it costs
       </p>
       {headline}
@@ -565,12 +547,12 @@ export default function PricingBlock({
       {/* The 10%, shown rather than described: one number a month, two
           example months. Not on the VSLs. */}
       {explainPerformance && (
-        <motion.div {...rise(0.12)} className={cx("mt-5 lg:mt-6")}>
+        <motion.div {...rise(0.12)} className="mt-5 lg:mt-6">
           <PerformancePayExplainer />
         </motion.div>
       )}
 
-      <div className={cx(`grid gap-5 lg:mt-6 lg:grid-cols-[1.35fr_1fr] ${pc ? 'mt-4 sm:mt-5' : 'mt-5'}`)}>
+      <div className={`grid gap-5 lg:mt-6 lg:grid-cols-[1.35fr_1fr] ${pc ? 'mt-4 sm:mt-5' : 'mt-5'}`}>
         {moneyGoes}
         {termsPanel}
       </div>
