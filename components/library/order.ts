@@ -3,10 +3,11 @@
 // posts sit under each, and what goes on their call-prep checklist. Pure
 // functions over the page's props; LibraryFeed draws the result.
 //
-// EVERYONE starts on FEED_LEAD (Marcel, 2026-12-01): the welcome, the full
-// pricing, "Cold ads don't work unless you do this", then an example ad.
-// Each lead post that is a question's essential answer carries that
-// question's header, so the prospect sees which question it answers.
+// EVERYONE starts on FEED_LEAD (Marcel, 2026-12-01): the welcome, the price,
+// "Cold ads don't work unless you do this", Daniela on the AI avatars, the
+// avatar carousel, Jasmine's ad. A question whose essential answer is in
+// the lead heads the run of lead posts that answer it, so the prospect sees
+// which question they're on; it isn't asked again further down.
 // THEN, FOR A PROSPECT OF ONE VSL (agency, acquisition or better-clients):
 //   their VSL's questions → the questions every buyer has → the other VSLs'
 //   questions → everything else, in topic order.
@@ -15,8 +16,10 @@
 //
 // A question no post answers is skipped. Every post appears once, under the
 // first question in this order that claims it; a question whose posts were
-// all shown higher up gets no header of its own. One whose essential answer
-// is in the lead shows its other posts under a "more on this" header.
+// all shown higher up gets no header of its own. A question asked in the
+// lead isn't repeated (Marcel, 2026-12-01: "not too many questions and
+// repetitive"): its other posts go to whichever later question claims them,
+// or to the end.
 // ---------------------------------------------------------------------------
 import type { LibraryPost, LibraryQuestion, QuestionGroup } from '@/lib/education-library';
 
@@ -28,13 +31,16 @@ export interface FeedQuestion {
   /** 1-based, among the questions of its group that show. */
   number: number;
   posts: LibraryPost[];
-  /** Its essential answer is in the lead: these are the rest of its answers. */
-  continued: boolean;
+}
+
+/** A run of lead posts, under the question they answer (or none, like the welcome). */
+export interface LeadBlock {
+  question: LibraryQuestion | null;
+  posts: LibraryPost[];
 }
 
 export type FeedSection =
-  /** The lead, with the question each post is the essential answer to. */
-  | { kind: 'start'; posts: LibraryPost[]; questionOf: Record<string, LibraryQuestion> }
+  | { kind: 'start'; blocks: LeadBlock[] }
   | { kind: 'group'; role: GroupRole; group: QuestionGroup; questions: FeedQuestion[] }
   | { kind: 'rest'; posts: LibraryPost[] };
 
@@ -76,27 +82,42 @@ export function libraryLayout(
   ];
   start.forEach((p) => shown.add(p.id));
   const essentialOf = (q: LibraryQuestion) => q.answers.find((id) => byId.has(id));
-  const questionOf: Record<string, LibraryQuestion> = {};
+  // Which question each lead post sits under: the first question whose
+  // essential answer is in the lead and which lists the post.
+  const owner = new Map<string, LibraryQuestion>();
+  const asked = new Set<string>();
   for (const q of questions) {
     const e = essentialOf(q);
-    if (e && shown.has(e) && !questionOf[e]) {
-      questionOf[e] = q;
-      headed.add(q.id);
+    if (!e || !shown.has(e) || owner.has(e)) continue;
+    asked.add(q.id);
+    headed.add(q.id);
+    for (const id of q.answers) if (shown.has(id) && !owner.has(id)) owner.set(id, q);
+  }
+  // Consecutive posts under one question share one header; a question's
+  // header never shows twice.
+  const blocks: LeadBlock[] = [];
+  const opened = new Set<string>();
+  for (const p of start) {
+    const q = owner.get(p.id) ?? null;
+    const last = blocks[blocks.length - 1];
+    if (q && last?.question?.id === q.id) last.posts.push(p);
+    else {
+      const head = q && !opened.has(q.id) ? q : null;
+      if (head) opened.add(head.id);
+      blocks.push({ question: head, posts: [p] });
     }
   }
-  sections.push({ kind: 'start', posts: start, questionOf });
+  sections.push({ kind: 'start', blocks });
 
   for (const { group, role } of order) {
     const feedQuestions: FeedQuestion[] = [];
     for (const q of questions) {
-      if (q.group !== group.id) continue;
+      if (q.group !== group.id || asked.has(q.id)) continue;
       const fresh = q.answers.filter((id) => byId.has(id) && !shown.has(id)).map((id) => byId.get(id)!);
       if (!fresh.length) continue;
       fresh.forEach((p) => shown.add(p.id));
-      const e = essentialOf(q);
-      const continued = !!e && questionOf[e]?.id === q.id;
       headed.add(q.id);
-      feedQuestions.push({ question: q, number: feedQuestions.length + 1, posts: fresh, continued });
+      feedQuestions.push({ question: q, number: feedQuestions.length + 1, posts: fresh });
     }
     if (feedQuestions.length) sections.push({ kind: 'group', role, group, questions: feedQuestions });
   }

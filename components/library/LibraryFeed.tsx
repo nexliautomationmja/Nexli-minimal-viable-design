@@ -27,7 +27,8 @@
 // story circles, the call-prep card with a green shimmer so nobody misses
 // it, then the rest of FEED_LEAD: the price carousel (linking to the full
 // pricing on /booking-confirmed-b), "Cold ads don't work unless you do
-// this", an example ad. The video comes first so it is what they watch.
+// this", Daniela on the AI avatars, the avatar carousel and Jasmine's ad.
+// The video comes first so it is what they watch.
 //
 // THE STORY CIRCLES (STORIES: Start here, The price, The AI avatars, What
 // you get) play their videos in the Stories player (StoryViewer), full
@@ -45,7 +46,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ArrowLeft, ArrowRight, BarChart3, Bookmark, Calculator, Check, ChevronLeft, ChevronRight, MessageCircle, Sparkles, UserRound, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUp, BarChart3, Bookmark, Calculator, Check, ChevronLeft, ChevronRight, MessageCircle, Sparkles, UserRound, X } from 'lucide-react';
 import type { LibraryPost, LibraryQuestion, LibraryStory, LibraryTopic, QuestionGroup, TopicId } from '@/lib/education-library';
 import { ANGLE_PARAM, ROAS_BONUS_PARAM, isVslAngle, type VslAngle } from '@/lib/advisory-config';
 import { BOOKED_PARAM } from '@/lib/demo-config';
@@ -71,14 +72,16 @@ interface Store {
   angle: VslAngle | null;
   /** Their booking came with the ROAS calculator (?roas=1), once a link has said so. */
   roas: boolean;
+  /** They've had their link texted (Save), so Save stops calling for attention. */
+  linkSent: boolean;
 }
-const EMPTY: Store = { seen: [], liked: [], saved: [], angle: null, roas: false };
+const EMPTY: Store = { seen: [], liked: [], saved: [], angle: null, roas: false, linkSent: false };
 
 function load(): Store {
   try {
     const raw = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
     const arr = (x: unknown) => (Array.isArray(x) ? x.filter((v): v is string => typeof v === 'string') : []);
-    return { seen: arr(raw.seen), liked: arr(raw.liked), saved: arr(raw.saved), angle: isVslAngle(raw.angle) ? raw.angle : null, roas: raw.roas === true };
+    return { seen: arr(raw.seen), liked: arr(raw.liked), saved: arr(raw.saved), angle: isVslAngle(raw.angle) ? raw.angle : null, roas: raw.roas === true, linkSent: raw.linkSent === true };
   } catch {
     return EMPTY;
   }
@@ -263,10 +266,12 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
   // link's has already overwritten), so a reload without ?angle= keeps it.
   const angle: VslAngle | null = loaded ? store.angle : isVslAngle(urlAngle) ? urlAngle : null;
   const showRoas = urlRoas || store.roas;
+  // Save calls for attention until their link has been texted once.
+  const nudgeSave = !store.linkSent;
   const { sections, checklist: items } = useMemo(() => libraryLayout(angle, groups, questions, posts, lead), [angle, groups, questions, posts, lead]);
   // The welcome (the lead's first post) sits above the circles in the whole feed.
   const startSection = sections.find((s) => s.kind === 'start');
-  const heroPost = filter === 'all' && startSection?.kind === 'start' ? startSection.posts[0] : undefined;
+  const heroPost = filter === 'all' && startSection?.kind === 'start' ? startSection.blocks[0]?.posts[0] : undefined;
 
   // Per story circle: how many of its videos' posts have been seen.
   // Per question on the checklist: whether its essential answer has.
@@ -308,7 +313,7 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
     if (!post) return;
     const own: CircleStory = {
       circle: { id: `topic-${post.topic}`, label: topicById.get(post.topic)!.label, preview: post.id, topics: [] },
-      items: videosOf(post).map(({ video, slide: n }) => ({ key: `${post.id}-${n}`, post, slide: n, video })),
+      items: videosOf(post).map(({ video, slide: n }) => ({ key: `${post.id}-${n}`, post, slide: n, media: video })),
     };
     const i = Math.max(0, own.items.findIndex((x) => x.slide === slide));
     if (own.items.length) setViewer({ stories: [own], start: { t: 0, i } });
@@ -495,19 +500,61 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
               <span className="text-[13px] font-bold text-white/85">Call prep</span>
             </button>
             {/* Save: text me my link (Marcel, 2026-12-01). The saved posts
-                are inside it. */}
+                are inside it. Until they've saved once it wears the same
+                green shimmer as the call prep, with the arrow and the line
+                under the bar pointing at it. */}
             <button
               type="button"
               onClick={() => setSaveOpen(true)}
               aria-haspopup="dialog"
-              className="flex items-center gap-1.5 rounded-full border border-white/15 py-1.5 pl-2.5 pr-3 text-[13px] font-bold text-white transition-colors hover:bg-white/[0.06] focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+              className={`relative rounded-full text-[13px] font-bold text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 ${
+                nudgeSave ? 'p-[1.5px] shadow-[0_0_18px_-4px_rgba(163,230,53,0.6)]' : ''
+              }`}
             >
-              <Bookmark className={`h-4 w-4 ${saved.size ? 'fill-white' : ''}`} aria-hidden="true" />
-              Save
+              {nudgeSave && (
+                <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-full" aria-hidden="true">
+                  <span
+                    className="absolute inset-[-150%] animate-[shimmer_5s_linear_infinite] motion-reduce:animate-none"
+                    style={{ background: 'conic-gradient(from 0deg at 50% 50%, #bef264, #3f6212, #bef264, #3f6212, #bef264)' }}
+                  />
+                </span>
+              )}
+              <span
+                className={`relative z-10 flex items-center gap-1.5 rounded-full py-1.5 pl-2.5 pr-3 transition-colors ${
+                  nudgeSave ? '' : 'border border-white/15 hover:bg-white/[0.06]'
+                }`}
+                style={nudgeSave ? { background: 'linear-gradient(rgba(163,230,53,0.12), rgba(163,230,53,0.12)), #020617' } : undefined}
+              >
+                <Bookmark className={`h-4 w-4 ${saved.size ? 'fill-white' : ''}`} style={nudgeSave ? { color: CHIP_GREEN } : undefined} aria-hidden="true" />
+                Save
+              </span>
             </button>
           </div>
         </div>
       </header>
+
+      {/* The arrow up to Save, and why (Marcel, 2026-12-01: "save this
+          progress so you know you have this", framed as an easy way to keep
+          going). Lined up under the bar's Save at every width, and part of
+          the page, so it scrolls away. Gone once they've saved. */}
+      {nudgeSave && (
+        <div className="mx-auto flex max-w-[1000px] flex-col items-end px-4 pt-1.5">
+          <style>{'@keyframes lib-nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}'}</style>
+          <span className="flex w-[78px] justify-center" aria-hidden="true">
+            <ArrowUp className="h-5 w-5 animate-[lib-nudge_1.4s_ease-in-out_infinite] motion-reduce:animate-none" strokeWidth={3} style={{ color: CHIP_GREEN }} />
+          </span>
+          <button
+            type="button"
+            onClick={() => setSaveOpen(true)}
+            className="mt-0.5 max-w-[340px] rounded-xl border border-lime-300/30 bg-lime-300/[0.07] px-3 py-2 text-left text-[13px] leading-snug text-white/70 transition-colors hover:bg-lime-300/[0.11] focus-visible:outline focus-visible:outline-2 focus-visible:outline-lime-300"
+          >
+            <span className="font-bold" style={{ color: CHIP_GREEN }}>
+              Save your progress.
+            </span>{' '}
+            We’ll text you your link, so everything you need to know about us is one tap away, right up to your call.
+          </button>
+        </div>
+      )}
 
       <div className="mx-auto flex max-w-[1000px] justify-center gap-10 lg:px-4">
         <main className="w-full max-w-[470px] pb-24">
@@ -672,32 +719,9 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
             )}
           </div>
 
-          {/* The ROAS calculator, when their booking included it. Under the
-              call prep: the questions come first. */}
-          {showRoas && (
-            <div className="px-4 pb-3">
-              <Link
-                href="/roas-calculator"
-                target="_blank"
-                rel="noopener"
-                className="flex items-center gap-3 rounded-xl border border-cyan-400/25 bg-gradient-to-br from-[#2563eb]/15 to-[#06b6d4]/10 p-3 transition-colors hover:border-cyan-300/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
-              >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#2563eb]/35 to-[#06b6d4]/25">
-                  <Calculator className="h-5 w-5 text-cyan-300" aria-hidden="true" />
-                </span>
-                <span className="min-w-0 flex-1 leading-tight">
-                  <span className="block text-[11px] font-black uppercase tracking-[0.16em] text-cyan-300">Included with your booking</span>
-                  <span className="mt-0.5 block text-[14px] font-bold">Your ROAS calculator</span>
-                  {/* The long line from sm up: on a phone the top of the page stays short. */}
-                  <span className="mt-0.5 hidden text-[12.5px] leading-snug text-white/55 sm:block">
-                    The cost per lead, show rate and close rate your ads need to pay off. Bring your numbers to the call.
-                  </span>
-                </span>
-                <ArrowRight className="h-4 w-4 shrink-0 text-white/40" aria-hidden="true" />
-              </Link>
-            </div>
-          )}
-
+          {/* No ROAS card up here any more (Marcel, 2026-12-01): the calculator
+              is the "roas-calculator" post, under the question it answers,
+              and in the call prep's tools. */}
           {/* The line between the top of the page and the feed, on a phone. */}
           <div className="mt-1 border-b border-white/10 sm:hidden" />
 
@@ -722,19 +746,22 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
             // The whole feed, in the order of their questions.
             sections.map((s) => {
               if (s.kind === 'start') {
-                // The lead. A post that is a question's essential answer
-                // carries the question, so they see which one it answers.
+                // The lead, in runs: each run under the question it answers,
+                // so they see which one they're on.
                 return (
                   <div key="start" className="space-y-0 sm:space-y-5 sm:pt-2">
-                    {s.posts.filter((p) => p !== heroPost).map((p) => {
-                      const q = s.questionOf[p.id];
-                      return q ? (
-                        <div key={p.id}>
-                          <QuestionHeader question={q} number={null} count={1} done={answered(q)} />
-                          {renderPost(p)}
+                    {s.blocks.map((b, i) => {
+                      const ps = b.posts.filter((p) => p !== heroPost);
+                      if (!ps.length) return null;
+                      return b.question ? (
+                        <div key={b.question.id}>
+                          <QuestionHeader question={b.question} number={null} count={ps.length} done={answered(b.question)} />
+                          <div className="space-y-0 sm:space-y-5">{ps.map(renderPost)}</div>
                         </div>
                       ) : (
-                        renderPost(p)
+                        <div key={`lead-${i}`} className="space-y-0 sm:space-y-5">
+                          {ps.map(renderPost)}
+                        </div>
                       );
                     })}
                   </div>
@@ -753,7 +780,7 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
                   <GroupHeader group={s.group} role={s.role} meta={groupMeta(s.questions)} />
                   {s.questions.map((fq) => (
                     <div key={fq.question.id}>
-                      <QuestionHeader question={fq.question} number={fq.number} count={fq.posts.length} done={answered(fq.question)} continued={fq.continued} />
+                      <QuestionHeader question={fq.question} number={fq.number} count={fq.posts.length} done={answered(fq.question)} />
                       <div className="space-y-0 sm:space-y-5">{fq.posts.map(renderPost)}</div>
                     </div>
                   ))}
@@ -886,6 +913,7 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
           answered={`${progress.done} of ${progress.total}`}
           savedCount={saved.size}
           onSaved={() => choose('saved')}
+          onSent={() => setStore((s) => (s.linkSent ? s : { ...s, linkSent: true }))}
           onClose={() => setSaveOpen(false)}
         />
       )}

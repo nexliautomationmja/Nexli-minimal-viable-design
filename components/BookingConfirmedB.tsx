@@ -27,6 +27,7 @@ import {
   Calculator,
   CalendarCheck,
   CheckCircle2,
+  ExternalLink,
   FileSignature,
   Mail,
   PlaySquare,
@@ -375,14 +376,28 @@ export default function BookingConfirmedB() {
             body="A real one, running right now — not a screenshot. Scroll it, click it. Yours is built on your own domain with your brand."
           />
           <div className="mt-6">
+            {/* Shorter on a phone (Marcel, 2026-12-01: "optimized for mobile
+                so there are no issues"): a swipe that starts on the site
+                scrolls the site, so there has to be page around it to
+                scroll with, and the button under it opens it full screen. */}
             <BrowserFrame
               src={`${DEMO_FIRM_SITE_PATH}?theme=${theme}`}
               title="Example firm website"
               address="evergreentax.com"
               height={640}
+              phoneHeight={520}
               onLoad={() => setFrameReady(true)}
               className={frameReady ? '' : 'opacity-80'}
             />
+            <a
+              href={`${DEMO_FIRM_SITE_PATH}?theme=${theme}`}
+              target="_blank"
+              rel="noopener"
+              className="mt-3 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#2563eb] to-[#0891b2] text-sm font-bold text-white shadow-lg shadow-cyan-500/20 sm:hidden"
+            >
+              Open the website full screen
+              <ExternalLink className="h-4 w-4" aria-hidden="true" />
+            </a>
           </div>
         </motion.section>
 
@@ -420,6 +435,9 @@ export default function BookingConfirmedB() {
             never have to get on camera, and the brand their ads are
             positioned around. */}
         <motion.section
+          // The library's system carousel links here (#avatars, 2026-12-01).
+          id="avatars"
+          style={{ scrollMarginTop: '6rem' }}
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
@@ -439,6 +457,9 @@ export default function BookingConfirmedB() {
             The website and the portal are the easy things to show. This is
             what the ad spend actually buys, and it was missing. */}
         <motion.section
+          // And here (#ads, 2026-12-01).
+          id="ads"
+          style={{ scrollMarginTop: '6rem' }}
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}

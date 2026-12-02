@@ -159,13 +159,13 @@ export function ShowcaseView({ card }: { card: ShowcaseCard }) {
   return (
     <Frame>
       <div className="absolute inset-x-0 top-0 p-[7.5cqw] pb-0">
-        <div className="flex items-center justify-between">
-          <Brand />
-          <span className="font-black uppercase" style={{ fontSize: '3.1cqw', letterSpacing: '0.16em', color: '#22d3ee' }}>
-            {card.kicker}
-          </span>
-        </div>
-        <span className="mt-[4.5cqw] block font-black text-white" style={{ fontSize: '7.6cqw', lineHeight: 1.06, letterSpacing: '-0.025em' }}>
+        {/* The brand alone on its row and the kicker under it, like a text
+            card: a carousel's slide counter sits in the top-right corner. */}
+        <Brand />
+        <span className="mt-[4cqw] block font-black uppercase" style={{ fontSize: '3.1cqw', letterSpacing: '0.16em', color: '#22d3ee' }}>
+          {card.kicker}
+        </span>
+        <span className="mt-[1.8cqw] block font-black text-white" style={{ fontSize: '7.6cqw', lineHeight: 1.06, letterSpacing: '-0.025em' }}>
           <Stars text={card.title} />
         </span>
       </div>
@@ -175,7 +175,16 @@ export function ShowcaseView({ card }: { card: ShowcaseCard }) {
           style={{ top: '40%', width: '50cqw', height: '108cqw', borderRadius: '6.5cqw', borderWidth: '1.4cqw', borderColor: '#1e293b' }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={card.image.src} alt={card.image.alt} className="h-full w-full object-cover object-top" loading="lazy" decoding="async" />
+          {/* A phone screenshot (about 0.46 wide) fills the frame. Anything
+              wider, like a 9:16 ad or a portrait, fits the frame's width
+              instead, so its sides aren't cut off. */}
+          <img
+            src={card.image.src}
+            alt={card.image.alt}
+            className={`h-full w-full object-top ${card.image.ratio > 0.5 ? 'object-contain' : 'object-cover'}`}
+            loading="lazy"
+            decoding="async"
+          />
         </div>
       ) : (
         <div

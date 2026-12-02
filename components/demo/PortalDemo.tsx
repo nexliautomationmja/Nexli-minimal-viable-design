@@ -397,13 +397,13 @@ function InvoicesScreen() {
               {INVOICES.map((r) => (
                 <tr key={r.no}>
                   <td className="pd-strong">{r.client}</td>
-                  <td className="pd-mono">{r.no}</td>
-                  <td>{r.amount}</td>
-                  <td className="pd-muted">{r.paid}</td>
-                  <td>
+                  <td className="pd-mono" data-label="Invoice">{r.no}</td>
+                  <td data-label="Amount">{r.amount}</td>
+                  <td className="pd-muted" data-label="Paid">{r.paid}</td>
+                  <td className="pd-td-status">
                     <Badge tone={r.tone}>{r.status}</Badge>
                   </td>
-                  <td className="pd-muted">{r.due}</td>
+                  <td className="pd-muted" data-label="Due">{r.due}</td>
                 </tr>
               ))}
             </tbody>
@@ -682,11 +682,11 @@ function EngagementsScreen({
                   {rows.map((r, i) => (
                     <tr key={i} data-new={r.isNew ? 'true' : undefined}>
                       <td className="pd-strong">{r.to}</td>
-                      <td>{r.subject}</td>
-                      <td>
+                      <td data-label="Subject">{r.subject}</td>
+                      <td className="pd-td-status">
                         <Badge tone={r.tone}>{r.status}</Badge>
                       </td>
-                      <td className="pd-muted">{r.sent}</td>
+                      <td className="pd-muted" data-label="Sent">{r.sent}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -1106,12 +1106,12 @@ function OrganizerScreen() {
               {ORGANIZER_ROWS.map((r) => (
                 <tr key={r.client}>
                   <td className="pd-strong">{r.client}</td>
-                  <td className="pd-muted">{r.entity}</td>
-                  <td className="pd-mono">{r.docs}</td>
-                  <td>
+                  <td className="pd-muted" data-label="Entity">{r.entity}</td>
+                  <td className="pd-mono" data-label="Documents">{r.docs}</td>
+                  <td className="pd-td-status">
                     <Badge tone={r.tone}>{r.status}</Badge>
                   </td>
-                  <td className="pd-muted">{r.sent}</td>
+                  <td className="pd-muted" data-label="Sent">{r.sent}</td>
                 </tr>
               ))}
             </tbody>
@@ -1699,6 +1699,35 @@ const CSS = `
   .pd-stats { grid-template-columns: 1fr 1fr; gap: 0.6rem; }
   .pd-stat-value { font-size: 1.4rem; }
   .pd-btn-primary { padding: 0.5rem 0.75rem; font-size: 0.8125rem; }
+}
+/* PHONES (Marcel, 2026-12-01: "optimized for mobile so there are no issues").
+   The tab bar wrapped nothing: it scrolled sideways, so "Tax organizer" and
+   "What your clients see" sat off screen, and on the last tab the selected
+   one scrolled out of sight. It wraps onto two rows instead.
+   The tables were 640px wide in a 322px card: two columns showed and the
+   status was cut off. Each row becomes a small card: the name with its
+   status badge at the right, then the other cells underneath, small, each
+   with its column's name (data-label). tr::after is the line break: a
+   full-width flex item ordered between the two. */
+@media (max-width: 639px) {
+  .pd-tabs { flex-wrap: wrap; justify-content: center; width: 100%; border-radius: 1.1rem; overflow: visible; }
+  .pd-tab { padding: 0.45rem 0.8rem; }
+
+  .pd-table { min-width: 0; }
+  .pd-table thead { display: none; }
+  .pd-table tbody tr { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.9rem; row-gap: 0.3rem; padding: 0.8rem 1rem; border-bottom: 1px solid var(--pd-border); }
+  .pd-table tbody tr:last-child { border-bottom: 0; }
+  .pd-table tbody tr::after { content: ""; flex-basis: 100%; height: 0; order: 1; }
+  .pd-table tbody tr[data-new="true"] { background: rgba(var(--pd-accent-rgb), 0.07); }
+  .pd-table td { padding: 0; border-bottom: 0; white-space: normal; }
+  .pd-table td:first-child { order: 0; flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pd-table td.pd-td-status { order: 0; margin-left: auto; }
+  .pd-table td[data-label] { order: 2; font-size: 0.75rem; }
+  .pd-table td[data-label]::before { content: attr(data-label) " "; color: var(--pd-muted); font-family: inherit; }
+
+  /* "Try it — send one" lands above its button: the arrow points down at it. */
+  .pd-nudge-row { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+  .pd-nudge-arrow { transform: rotate(90deg); animation: none; }
 }
 `;
 
