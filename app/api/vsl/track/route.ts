@@ -62,54 +62,8 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// GET endpoint to retrieve tracking data for a session
-export async function GET(request: NextRequest) {
-  try {
-    const { searchParams } = new URL(request.url);
-    const sessionId = searchParams.get('session_id');
-    const email = searchParams.get('email');
-
-    if (!sessionId && !email) {
-      return NextResponse.json(
-        { error: 'Missing session_id or email parameter' },
-        { status: 400 }
-      );
-    }
-
-    // Get database connection
-    const db = getDb();
-
-    if (!db) {
-      return NextResponse.json({
-        data: [],
-        message: 'Database not yet connected'
-      });
-    }
-
-    // Query tracking data
-    const { eq, desc } = await import('drizzle-orm');
-
-    let trackingData;
-    if (sessionId) {
-      trackingData = await db
-        .select()
-        .from(vslTracking)
-        .where(eq(vslTracking.sessionId, sessionId))
-        .orderBy(desc(vslTracking.createdAt));
-    } else if (email) {
-      trackingData = await db
-        .select()
-        .from(vslTracking)
-        .where(eq(vslTracking.email, email))
-        .orderBy(desc(vslTracking.createdAt));
-    }
-
-    return NextResponse.json({ data: trackingData });
-  } catch (error) {
-    console.error('VSL tracking retrieval error:', error);
-    return NextResponse.json(
-      { error: 'Failed to retrieve tracking data' },
-      { status: 500 }
-    );
-  }
-}
+// No GET (removed 2026-12-01). It returned every event for any session_id
+// or email: the email, IP address, user agent and viewing history, to
+// anyone, with no sign-in. Nothing read it: the site only POSTs here, and
+// the portal reads vsl_tracking from the database directly. Without a
+// handler, Next answers GET with 405.

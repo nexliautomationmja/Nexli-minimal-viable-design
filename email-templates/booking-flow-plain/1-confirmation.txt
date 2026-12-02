@@ -1,18 +1,19 @@
-Subject: You're booked — one thing before we talk
+Subject: You're booked — start with this two-minute video
 
 
 Hello, {{inboundWebhookRequest.firstName}}
 
 You're on my calendar for {{contact.booking_start}}
 
-Before we speak, have a look at this:
+Accept the calendar invite, or reply CONFIRM to our text. That holds your time.
+
+Then, before we speak, open your library:
 
 {{contact.resume_url}}
 
-Short videos that answer what owners ask before they buy: the website
-we'd build you, the client portal, the ads, and what the whole thing
-costs. Watch what you need, and we won't spend your call on me
-explaining things you could have seen.
+Start with the two-minute video at the top. Under it are the fifteen questions owners ask before they buy, each answered in a short video: what it costs, who appears in your ads without you filming a thing, and what we build that stays yours. Your call prep ticks each one off as you watch, and every one you watch is one we don't spend the call on.
+
+One more reason to look: when your prospects book a call with you, they get a library like this one. You're seeing it from their side first.
 
 Come with the only question left: when do we start.
 

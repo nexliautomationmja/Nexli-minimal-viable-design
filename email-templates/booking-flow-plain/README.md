@@ -17,9 +17,16 @@ marketing and should look like it.
 
 ## Pasting into GHL
 
-Use the plain-text / rich-text body, NOT a code block. Keep the line
-breaks. Do not let the editor add a signature image or a logo header —
-that defeats the point.
+Use the plain-text / rich-text body, NOT a code block. Do not let the
+editor add a signature image or a logo header — that defeats the point.
+
+ONE LINE PER PARAGRAPH (Marcel, 2026-12-01). Each email is written with
+every paragraph on a single line and one blank line between paragraphs,
+so it pastes into GHL looking exactly as it does here and the email
+client wraps the text. Do not hard-wrap them at 72 characters again:
+every break becomes a real line break in GHL, and sentences snap in
+half on a phone. The Subject line goes in GHL's subject field; copy the
+body from "Hello" down.
 
 Type apostrophes and hyphens directly rather than pasting from a word
 processor, or smart quotes creep in and look wrong in a text email.
@@ -63,12 +70,13 @@ library") instead of being printed.
 
 | File | When | Job |
 |---|---|---|
-| 1-confirmation.txt | immediately | you are booked, here is the page |
+| 1-confirmation.txt | immediately | you are booked, hold the time, start with the library's video |
 | 5-candor.txt | between confirmation and 48h | five questions to ask any agency, asked of us first → Candor |
 | sms-candor.txt | same step as 5-candor | the same ask, as a text (SMS) |
-| 2-48h.txt | 48h before | pleasure — $15K to $55K |
-| 3-24h.txt | 24h before | pain — the clients you have now |
+| 2-48h.txt | 48h before | reassurance — better clients without more of their time: who does what |
+| 3-24h.txt | 24h before | pain — the firm needs you for everything; step back without a pay cut |
 | 4-30min.txt | 30min before | logistics — the Zoom link |
+| sms-booking.txt | immediately, and 24h before | the confirmation text (reply CONFIRM, the library link) and the reminder text |
 
 
 ## 5-candor.txt
