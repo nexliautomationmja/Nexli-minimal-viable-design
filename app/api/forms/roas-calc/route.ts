@@ -25,6 +25,7 @@ import { scoreLead } from '@/lib/lead-scoring';
 import { sendCAPIEvent } from '@/lib/meta-capi';
 import { EMAIL_RE } from '@/lib/contact-validation';
 import { addContactNote, isGhlConfigured, upsertContact } from '@/lib/ghl';
+import { saveGhlContactId } from '@/lib/ghl-sync';
 import { getSiteUrl } from '@/lib/site';
 import { DEFAULTS, MODEL_LABEL, SCENARIOS, breakEvenSales, run, sanitize, type Model } from '@/lib/roas-calc';
 
@@ -70,9 +71,10 @@ export async function POST(req: NextRequest) {
   const scoring = scoreLead({ email, firstName, formSource: FORM_SOURCE });
 
   const db = getDb();
+  let leadId: string | null = null;
   if (db) {
     try {
-      await db.insert(leads).values({
+      const [row] = await db.insert(leads).values({
         email,
         firstName,
         firmName: firmName || null,
@@ -92,7 +94,8 @@ export async function POST(req: NextRequest) {
         metaEventId: eventId,
         ipAddress: ip,
         userAgent,
-      });
+      }).returning({ id: leads.id });
+      leadId = row?.id ?? null;
     } catch {
       console.error('[ROAS Calc] DB insert failed');
     }
@@ -153,6 +156,7 @@ export async function POST(req: NextRequest) {
         attribution,
       });
       if (!contact.ok || !contact.data) return;
+      if (leadId) await saveGhlContactId(leadId, contact.data.id);
       const lines = [
         `ROAS Calculator (${MODEL_LABEL[model]})`,
         `Ad spend: ${usd(inputs.daily)}/day = ${usd(spend)}/month`,

@@ -315,7 +315,9 @@ export async function recordQualification(req: NextRequest, cfg: QualifierConfig
 
     // ── GoHighLevel: contact + tags + a note with every answer ────────────
     if (lead?.email) {
-      const sync = await syncContactToGhl({
+      // leadId: the sync stamps the row's ghl_contact_id itself.
+      await syncContactToGhl({
+        leadId,
         resumeUrl,
         email: lead.email,
         firstName: lead.firstName,
@@ -341,16 +343,6 @@ export async function recordQualification(req: NextRequest, cfg: QualifierConfig
         funnelPath: path,
         noteHeading: cfg.noteHeading,
       });
-      if (db && sync.contactId && !lead.ghlContactId) {
-        try {
-          await db
-            .update(leads)
-            .set({ ghlContactId: sync.contactId, updatedAt: new Date() })
-            .where(eq(leads.id, leadId));
-        } catch (err) {
-          console.error("[Qualify] ghlContactId persist failed:", err);
-        }
-      }
     }
 
     // ── Meta ──────────────────────────────────────────────────────────────

@@ -50,9 +50,27 @@ function safeDestination(raw: string | null): string {
   return raw;
 }
 
+// &play=<post id>: ONE VIDEO IN THE LIBRARY (Marcel, 2026-12-01, the booked
+// objection emails: each email links to the video that answers it). GHL
+// only has the contact's whole resume_url, so the emails append
+// `&play=<id>` to it rather than rebuilding the link. It always lands on the
+// library, whatever `to` the contact's resume_url carries (an older one may
+// point at the VSL), keeping the library's own ?name=/&angle= when `to`
+// already goes there; the library opens that post's video (LibraryFeed).
+const LIBRARY_PATH = '/educational-library';
+const PLAY_RE = /^[a-z0-9-]{1,60}$/;
+
+function libraryWith(to: string, play: string): string {
+  const url = new URL(to.startsWith(LIBRARY_PATH) ? to : LIBRARY_PATH, 'http://x');
+  url.searchParams.set('play', play);
+  return `${url.pathname}${url.search}`;
+}
+
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
-  const to = safeDestination(searchParams.get('to'));
+  const play = searchParams.get('play');
+  const toLibrary = !!play && PLAY_RE.test(play);
+  const to = toLibrary ? libraryWith(safeDestination(searchParams.get('to')), play) : safeDestination(searchParams.get('to'));
 
   let leadId: string | null = null;
 
@@ -75,9 +93,11 @@ export async function GET(req: NextRequest) {
   }
 
   // Expired or forged. Send them to the opt-in rather than an error page —
-  // they can identify themselves again in one field.
+  // they can identify themselves again in one field. A library video goes
+  // to the library anyway: it is ungated, so the email still plays its
+  // video, just without the visit being recorded against them.
   if (!leadId) {
-    return NextResponse.redirect(new URL(ADVISORY_PATH, req.url));
+    return NextResponse.redirect(new URL(toLibrary ? to : ADVISORY_PATH, req.url));
   }
 
   // The destination never carries the token onward, so it does not sit in

@@ -1,5 +1,7 @@
 # Booked nurture — six objection-beating emails
 
+> **2026-12-01: replaced by `../booked-objections`.** That series is 16 emails, four a day for the four days before the call, each linking to the library video that answers one objection. Turn off the Booked Nurture workflow when the new one goes live.
+
 For prospects who have **booked the Digital Rainmaker Audit**, from booking until the call. Each email takes one objection a CPA firm owner has before buying and answers it with something they can see:
 - the calculator;
 - the avatars;

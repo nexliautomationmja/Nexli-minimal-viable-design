@@ -184,6 +184,7 @@ export async function recordPartialLead(req: NextRequest, cfg: PartialLeadConfig
 
     if (!alreadyFinished) {
       await syncContactToGhl({
+        leadId,
         resumeUrl,
         email: contact.email,
         firstName: contact.firstName,

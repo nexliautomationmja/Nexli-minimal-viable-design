@@ -159,6 +159,7 @@ export async function POST(req: NextRequest) {
     if (email) {
       const { firstName, lastName } = splitName(name);
       await syncContactToGhl({
+        leadId,
         email,
         firstName,
         lastName,

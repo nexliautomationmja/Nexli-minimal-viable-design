@@ -27,7 +27,7 @@ const PrivacyPolicy: React.FC = () => (
         eyebrow="Security First"
         icon={Shield}
         title="Privacy Policy"
-        dateLine="Last Updated: November 19, 2026"
+        dateLine="Last Updated: December 1, 2026"
     >
         <LegalSection title="1. Introduction">
             <p>
@@ -62,7 +62,7 @@ const PrivacyPolicy: React.FC = () => (
                     <Strong>Purchase information:</Strong> when you pay by card, our payment processor collects your card details, name, email address and billing information. We receive confirmation of the payment, such as the amount, the date and a transaction reference. We never receive your full card number. When you pay by ACH bank transfer or wire transfer (any Digital Rainmaker System charge can be paid that way), the payment comes from your bank to ours, and we receive the sending account holder&apos;s name and bank details with it.
                 </li>
                 <li>
-                    <Strong>Information collected automatically:</Strong> your IP address, browser and device type, the pages you view and how long you spend on them, the page that referred you, how much of our videos you watch, and, if you arrived from an ad, the ad-click identifier and campaign (UTM) tags attached to the link.
+                    <Strong>Information collected automatically:</Strong> your IP address, browser and device type, the pages you view and how long you spend on them, the page that referred you, how much of our videos you watch, and, if you arrived from an ad, the ad-click identifier and campaign (UTM) tags attached to the link. In our pre-call library, if we already know who you are (you opened it from a link we sent you, such as the one in your booking emails, or you filled in one of our forms on the same browser), we also record, with your contact record, when you open it, which of its videos and posts you have seen (a post with several slides counts once you reach its last slide), which questions on your list they answer, how far through the list you are, and the links you click there. If we don&apos;t know who you are, that stays in your browser.
                 </li>
             </ul>
         </LegalSection>
@@ -72,7 +72,7 @@ const PrivacyPolicy: React.FC = () => (
             <ul className="list-disc pl-6 space-y-2">
                 <li>To present our Website and its contents to you.</li>
                 <li>To process your purchases, deliver what you bought, and handle refunds and support requests.</li>
-                <li>To assess whether our services fit your firm, schedule calls, and follow up on them.</li>
+                <li>To assess whether our services fit your firm, schedule calls, prepare for them (including seeing what you have already watched in our pre-call library, and keeping your place in it from one device to another), and follow up on them.</li>
                 <li>To send you the information you requested, and SMS or email messages you have consented to. You can opt out at any time.</li>
                 <li>To measure which ads and pages bring visitors and customers, so we can improve our advertising and our Website.</li>
                 <li>To prevent fraud, keep our systems secure, and meet our legal, tax and accounting obligations.</li>
@@ -94,7 +94,7 @@ const PrivacyPolicy: React.FC = () => (
                     <Strong>Analytics:</Strong> Vercel Analytics and Vercel Speed Insights record page views and performance. Our own analytics script, served from portal.nexli.net, records the pages you view, the referring page, your browser type and country, and a visitor identifier derived from your browser type, screen size and time zone, so we can count unique visitors.
                 </li>
                 <li>
-                    <Strong>Essential and preference storage:</Strong> a signed session cookie that keeps your place in our sign-up steps, your light or dark theme choice, and, if you use Candor, your conversation, stored in your browser so you can pick it up again.
+                    <Strong>Essential and preference storage:</Strong> a signed session cookie that keeps your place in our sign-up steps, your light or dark theme choice, the pre-call library posts you have seen, liked or saved, and, if you use Candor, your conversation, stored in your browser so you can pick it up again.
                 </li>
             </ul>
             <p>

@@ -19,11 +19,21 @@ import {
   updateContactCustomFields,
   upsertContact,
 } from './ghl';
+import { and, eq, sql } from 'drizzle-orm';
 import { candorLink } from './candor-transcript';
+import { getDb } from './db';
+import { leads } from './leads-schema';
 import { qualificationLabel, type QualificationAnswers } from './qualification-steps';
 import type { FunnelPath } from './demo-config';
 
 export interface SyncContactInput {
+  /**
+   * The site's lead row. Its ghl_contact_id is set to the contact this
+   * sync lands on (saveGhlContactId), which is how nexli-portal matches the
+   * row, and its library activity, to a Pipeline lead. Pass it whenever
+   * the row is known.
+   */
+  leadId?: string | null;
   email: string;
   firstName?: string | null;
   lastName?: string | null;
@@ -112,6 +122,25 @@ export interface SyncResult {
 }
 
 /**
+ * Stamp a lead row with its GHL contact id. GHL upserts by email, so the
+ * contact a sync returns is the current one for the row's email: a
+ * different id on the row (a merged or re-created contact) is replaced.
+ * Never throws.
+ */
+export async function saveGhlContactId(leadId: string, contactId: string): Promise<void> {
+  const db = getDb();
+  if (!db) return;
+  try {
+    await db
+      .update(leads)
+      .set({ ghlContactId: contactId })
+      .where(and(eq(leads.id, leadId), sql`${leads.ghlContactId} IS DISTINCT FROM ${contactId}`));
+  } catch (err) {
+    console.error(`[GHL] ghl_contact_id not saved on lead ${leadId}:`, err instanceof Error ? err.message : err);
+  }
+}
+
+/**
  * Push a lead and its qualifier answers onto the GoHighLevel contact.
  * Safe to call from any route: it never throws and logs its own failures.
  */
@@ -153,6 +182,7 @@ export async function syncContactToGhl(input: SyncContactInput): Promise<SyncRes
     return { ok: false, error: upserted.error };
   }
   const contactId = upserted.data.id;
+  if (input.leadId) await saveGhlContactId(input.leadId, contactId);
 
   // Needs the id, so it cannot ride on the upsert. Before the tags below,
   // so it is on the contact as early as possible for a tag-started flow.
