@@ -66,6 +66,11 @@ send shows it blank, the contact sync failed for that booking: check the
 GHL's editor the long link can sit behind link text ("Open your pre-call
 library") instead of being printed.
 
+NO QUESTION COUNT (2026-12-02). The library's call prep shows a VSL
+booker that VSL's questions plus the ones every buyer gets (10 on
+12-02), and the number changes whenever a question is added. So the
+emails say "the questions owners ask", never a number.
+
 ## The five, and the text
 
 | File | When | Job |
