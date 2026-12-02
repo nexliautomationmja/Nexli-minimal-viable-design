@@ -7,11 +7,16 @@
 //     shown whole: PostCard gives it a 9:16 frame.
 //   - It plays, muted, once 60% of it is on screen, and pauses when it
 //     leaves. One at a time (feed-context).
-//   - Tap anywhere to turn the feed's sound on or off. The first time a reel
-//     gets sound it starts again from the top, so nobody hears Daniela from
-//     mid-sentence.
-//   - If the browser refuses sound without a tap it counts, the video keeps
-//     playing muted and says "Tap for sound".
+//   - It tries to play WITH sound (the feed's sound starts on, so the first
+//     video a prospect lands on speaks). Where the browser refuses sound
+//     before a tap (every iPhone, most first visits), it keeps playing muted
+//     and says "Tap for sound".
+//   - Then the first tap anywhere on the page that isn't a control (a
+//     button, a link, a field) turns its sound on: phones count any tap as
+//     permission, and most people tap the page or the video first.
+//   - Tap the video to turn the feed's sound on or off. The first time a
+//     reel gets sound it starts again from the top, so nobody hears Daniela
+//     from mid-sentence.
 //
 // Until its post is within a screen or so, it is only a poster image; the
 // player itself (FeedPlayer, next/dynamic) mounts on approach and unmounts
@@ -52,7 +57,10 @@ export default function FeedVideo({
   const [visible, setVisible] = useState(false);
   const [pageHidden, setPageHidden] = useState(false);
   const [blocked, setBlocked] = useState(false);
-  const [heard, setHeard] = useState(false);
+  // Whether it has played with sound yet: the first time it gets sound it
+  // goes back to the top. A ref, set by watch() while audible, so a video
+  // that started with sound doesn't jump back if it's muted and unmuted.
+  const heard = useRef(false);
   const [restart, setRestart] = useState(0);
   const [progress, setProgress] = useState(0);
   const watched = useRef(0);
@@ -84,22 +92,48 @@ export default function FeedVideo({
   const playing = active === videoKey && visible && enabled && !pageHidden && !overlay;
   const muted = !soundOn || blocked;
   const mounted = near && enabled;
+  const audible = useRef(false);
+  audible.current = !muted;
 
-  const tap = () => {
-    if (muted) {
-      setSoundOn(true);
-      setBlocked(false);
-      if (!heard) {
-        setHeard(true);
-        setRestart((r) => r + 1);
-      }
-      claim(videoKey);
-    } else {
-      setSoundOn(false);
+  const unmute = () => {
+    setSoundOn(true);
+    setBlocked(false);
+    if (!heard.current) {
+      heard.current = true;
+      setRestart((r) => r + 1);
     }
+    claim(videoKey);
   };
 
+  const tap = () => {
+    if (muted) unmute();
+    else setSoundOn(false);
+  };
+
+  // Refused sound, playing muted: the first tap or key anywhere that isn't a
+  // control gives it sound. A control does its own thing (the video's own
+  // frame is a button and toggles itself), and a scroll is not a tap: it
+  // ends in pointercancel, not pointerup.
+  const unmuteRef = useRef(unmute);
+  unmuteRef.current = unmute;
+  useEffect(() => {
+    if (!(blocked && playing && soundOn)) return;
+    const onGesture = (e: Event) => {
+      if (e instanceof KeyboardEvent && (e.key === 'Tab' || e.key === 'Escape' || e.metaKey || e.ctrlKey || e.altKey)) return;
+      const t = e.target;
+      if (t instanceof Element && t.closest('a, button, input, textarea, select, label, summary, [role="button"], [role="dialog"], [contenteditable="true"]')) return;
+      unmuteRef.current();
+    };
+    window.addEventListener('pointerup', onGesture, true);
+    window.addEventListener('keydown', onGesture, true);
+    return () => {
+      window.removeEventListener('pointerup', onGesture, true);
+      window.removeEventListener('keydown', onGesture, true);
+    };
+  }, [blocked, playing, soundOn]);
+
   const watch = (d: number) => {
+    if (audible.current) heard.current = true;
     watched.current += d;
     if (!seen.current && watched.current >= watchToSee(video)) {
       seen.current = true;
@@ -144,8 +178,10 @@ export default function FeedVideo({
         </span>
       )}
 
+      {/* At the top: a reel is taller than a phone's first screen, so near the
+          bottom it would sit under the fold on the video a prospect lands on. */}
       {mounted && muted && blocked && (
-        <span className="pointer-events-none absolute bottom-16 left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-white px-4 py-2 text-[13px] font-bold text-[#0b1220] shadow-xl shadow-black/40">
+        <span className="pointer-events-none absolute left-1/2 top-3 z-20 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-white px-4 py-2 text-[13px] font-bold text-[#0b1220] shadow-xl shadow-black/40">
           <Volume2 className="h-4 w-4" aria-hidden="true" />
           Tap for sound
         </span>
