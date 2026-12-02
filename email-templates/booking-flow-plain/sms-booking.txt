@@ -1,0 +1,99 @@
+Booked Appointment Flow - the confirmation and reminder texts
+=============================================================
+
+Written 2026-12-01, when every booking started landing on the
+educational library instead of /booking-confirmed-b. The texts send
+people to the library and say the same things its top says: start with
+the video, then accept the invite or reply CONFIRM.
+
+ASCII only. Type apostrophes and hyphens directly rather than pasting
+from a doc: a smart quote or an em dash drops the message out of GSM-7
+encoding and segments go from 153 characters to 67, so the same text
+silently costs three times as much to send.
+
+
+--------------------------------------------------------------------
+1. THE CONFIRMATION TEXT - immediately on booking
+--------------------------------------------------------------------
+
+Hi {{contact.first_name}}, it's Marcel at Nexli. You're booked for {{contact.booking_start}}. Reply CONFIRM to hold your time.
+
+Start with the 2-minute video here. The price and the questions owners ask are right under it:
+
+{{contact.resume_url}}
+
+Reply STOP to opt out.
+
+
+~447 characters with an 8-letter first name and a 19-character date,
+3 segments (459 is the cap). The link is ~218 of them: resume_url is a
+signed link (/api/advisory-pricing/resume?t=...&to=...), and the
+signature is what greets them by name and records what they watch. A
+first name over ~20 letters tips it to 4 segments. If you edit the copy,
+recount against the rendered link, not the tag.
+
+"Reply CONFIRM" is the instruction the library repeats at the top of the
+page ("accept the calendar invite, or reply CONFIRM to our text"), so
+keep the two worded the same.
+
+
+--------------------------------------------------------------------
+2. THE 48-HOUR TEXT - 48 hours before, with 2-48h.txt
+--------------------------------------------------------------------
+
+Hi {{contact.first_name}}, Marcel at Nexli. We're on in two days. If you haven't opened your library yet, this is how you land $15K to $55K tax planning clients - the ads, the AI avatars in them, and the site those owners land on:
+
+{{contact.resume_url}}
+
+
+~436 characters with an 8-letter first name, 3 segments. A first name
+over ~30 letters tips it to 4.
+
+The same promise as the 48h email's subject. That makes it persuasive
+rather than a pure reminder, so gate the step on
+marketing_sms_opt_in = true, as the Candor text is.
+
+
+--------------------------------------------------------------------
+3. THE REMINDER TEXT - 24 hours before
+--------------------------------------------------------------------
+
+Hi {{contact.first_name}}, Marcel at Nexli. We're on {{contact.booking_start}}. Every question you watch the answer to before then is one we don't spend the call on:
+
+{{contact.resume_url}}
+
+
+~365 characters, 3 segments.
+
+If they tapped Save in the library, resume_url now carries their
+progress (the site rewrote it), so this link opens where they left off.
+
+
+--------------------------------------------------------------------
+THE DAY-OF TEXT (1 hour or 30 minutes before)
+--------------------------------------------------------------------
+
+Logistics only, no library link, the same as 4-30min.txt: the job at
+that point is getting them onto the call, not sending them somewhere
+else. If yours links the old /booking-confirmed-b page, take the link
+out.
+
+
+--------------------------------------------------------------------
+SETUP IN GHL
+--------------------------------------------------------------------
+
+Consent:  the confirmation and the reminder are transactional, covered
+          by non_marketing_sms_opt_in (docs/advisory-funnel-launch.md).
+          They point at the call the person booked; neither pitches.
+
+Name:     {{contact.first_name}}, not {{inboundWebhookRequest.firstName}} -
+          a contact field renders whatever started the workflow.
+
+Date:     {{contact.booking_start}}, the custom field, never the webhook
+          value (that one prints an ISO timestamp; see README.md).
+
+The link: {{contact.resume_url}}. The site writes it onto the contact
+          before the booking webhook fires (lib/advisory-booking). If a
+          test send shows it blank, the contact sync failed for that
+          booking: check the [GHL] lines in the Vercel logs.

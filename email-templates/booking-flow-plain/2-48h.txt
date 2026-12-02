@@ -1,17 +1,25 @@
-Subject: This is how you land $15K to $55K clients
+Subject: Land better clients without the logistics nightmare
 
 
 Hello, {{inboundWebhookRequest.firstName}}
 
-Looking forward to this one. We're on in two days.
+We're on in two days.
 
-If you haven't had a look yet, it's worth a few minutes before we talk:
+You already know the opportunity. Planning clients pay $15,000 to $55,000 an engagement, and you could serve more of them. The question most owners actually ask isn't "can I make more?" It's "how much more of me will it take?"
+
+More marketing to run. More leads to chase. More follow-up, more paperwork, more evenings. That's the nightmare, and it's why most firms never go after the clients they want.
+
+So here's how the work splits with us.
+
+Our end: the ads, with nobody at your firm on camera, because AI avatars appear in them instead. The website and funnel prospects land on. Follow-up for everyone who doesn't book. The client portal your engagement letters, organizers and invoices go out through. And a report every week, so you can see it working without running it.
+
+Your end: show up to the calls, deliver the planning, and pay Meta directly on your own card.
+
+That's the point of the system. Finding owners, warming them up and following up with them runs whether you're at your desk or not. Your time goes to the work only you can do.
+
+Tap "What you get" at the top of your library and click through every piece of it before we talk:
 
 {{contact.resume_url}}
-
-The website, the client portal, and the ad setup that fills it. That's
-how you land tax planning clients at $15,000 to $55,000 per engagement
-— and $15,000 is the floor of that range, not the average.
 
 See you {{contact.booking_start}}.
 
