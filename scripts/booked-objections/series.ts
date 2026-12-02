@@ -89,6 +89,8 @@ export interface ObjectionEmail {
   watch?: string;
   /** Added between two others: numbered after the one before it (6b), so no file is renumbered. */
   insert?: boolean;
+  /** The preview GIF's name when it isn't the post id. A new name also makes GHL fetch it afresh. */
+  preview?: string;
 }
 
 /** In send order: day 1 is 1–4, day 2 is 5–8, and so on. */
@@ -192,6 +194,9 @@ export const SERIES: ObjectionEmail[] = [
     button: 'See the math',
     pill: 'THE MATH',
     watch: 'See the scenarios',
+    // The math page's scenario table, each scenario lit in turn (previews.ts
+    // mathPreview): the card alone is a still.
+    preview: 'see-the-math-scenarios',
   },
   {
     post: 'who-does-what',
