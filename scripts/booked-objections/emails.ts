@@ -69,7 +69,7 @@ const quoted = (s: string) => `“${s}${/[.?!]$/.test(s) ? '' : '.'}”`;
 async function render(e: ObjectionEmail, n: number, label: string): Promise<string> {
   const post = POSTS.find((p) => p.id === e.post);
   if (!post) throw new Error(`no post ${e.post}`);
-  const gif = path.join(GIFS, `${e.post}.gif`);
+  const gif = path.join(GIFS, `${e.preview ?? e.post}.gif`);
   if (!fs.existsSync(gif)) throw new Error(`no preview ${gif}: run previews.ts first`);
   const { width = 420, height = 680 } = await sharp(gif).metadata();
   const shownHeight = Math.round((height * SHOWN) / width);
@@ -103,7 +103,7 @@ async function render(e: ObjectionEmail, n: number, label: string): Promise<stri
   {{contact.resume_url}} means the booking's contact sync failed: check the
   [GHL] lines in the Vercel logs.
 
-  THE PREVIEW is public/email/objections/${e.post}.gif (previews.ts), with
+  THE PREVIEW is public/email/objections/${e.preview ?? e.post}.gif (previews.ts), with
   the play button drawn on. It loads from nexli.net, so it only shows once
   that folder is deployed. Outlook on Windows shows its first frame only.
 
@@ -139,7 +139,7 @@ async function render(e: ObjectionEmail, n: number, label: string): Promise<stri
                in their library. -->
           <tr>
             <td align="center" style="padding: 0 0 14px 0;">
-              <a href="${href}" target="_blank" style="text-decoration: none;"><img src="${SITE}/email/objections/${e.post}.gif" alt="${esc(w.alt)}" width="${SHOWN}" height="${shownHeight}" style="display: block; width: ${SHOWN}px; max-width: 100%; height: auto; border: 0; border-radius: 16px;" /></a>
+              <a href="${href}" target="_blank" style="text-decoration: none;"><img src="${SITE}/email/objections/${e.preview ?? e.post}.gif" alt="${esc(w.alt)}" width="${SHOWN}" height="${shownHeight}" style="display: block; width: ${SHOWN}px; max-width: 100%; height: auto; border: 0; border-radius: 16px;" /></a>
             </td>
           </tr>
           <tr>

@@ -166,6 +166,81 @@ async function slidesPreview(b: Browser, post: LibraryPost, pill: string) {
   await writeGif(frames, frames.map((_, i) => (i === 0 ? 2600 : 2000)), out);
 }
 
+/**
+ * 6b's preview. Its answer, See the Math, is one still card, and a still
+ * doesn't read as a preview (Marcel, 2026-12-01: "it's not showing the gif
+ * in 6b"). So it shows the math page's own three-scenario table instead
+ * (/math#scenarios): the whole table, then each scenario lit in turn. The
+ * first frame is the whole table, which is what Outlook shows.
+ */
+async function mathPreview(b: Browser, out: string) {
+  const p = await b.newPage();
+  await p.setRequestInterception(true);
+  p.on('request', (r) => (/facebook|fbcdn|portal\.nexli\.net|vercel-insights|\/api\/library\//.test(r.url()) ? r.abort() : r.continue()));
+  await p.setViewport({ width: W, height: 900, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
+  await p.goto(`${DEV}/math#scenarios`, { waitUntil: 'networkidle2', timeout: 120_000 });
+  await new Promise((r) => setTimeout(r, 2000));
+  const section = await p.$('#scenarios');
+  if (!section) throw new Error('/math has no #scenarios');
+  // Where the table and its three scenario columns sit, in the section's own coordinates.
+  const geo = await section.evaluate((el) => {
+    for (const x of Array.from(document.querySelectorAll<HTMLElement>('body *'))) {
+      const pos = getComputedStyle(x).position;
+      if (pos === 'fixed' || pos === 'sticky') x.style.opacity = '0';
+    }
+    document.querySelectorAll<HTMLElement>('nextjs-portal').forEach((x) => (x.style.display = 'none'));
+    el.scrollIntoView();
+    // No named helper functions in here: tsx wraps them in a __name() the browser doesn't have.
+    const top = el.getBoundingClientRect().top;
+    const leaves = Array.from(el.querySelectorAll<HTMLElement>('*')).filter((x) => x.childElementCount === 0);
+    const heads: HTMLElement[] = [];
+    for (const label of ['Conservative', 'Moderate', 'Best case']) {
+      const found = leaves.find((x) => x.textContent?.trim() === label);
+      if (!found) throw new Error(`scenario header ${label} not found`);
+      heads.push(found);
+    }
+    let box: HTMLElement | null = heads[0];
+    while (box && getComputedStyle(box).borderTopLeftRadius === '0px') box = box.parentElement;
+    if (!box) throw new Error('table box not found');
+    const tb = box.getBoundingClientRect();
+    const kicker = el.querySelector('p, span, div')!.getBoundingClientRect();
+    const centers: number[] = [];
+    for (const h of heads) {
+      const r = h.getBoundingClientRect();
+      centers.push(r.left + r.width / 2);
+    }
+    return { centers, left: tb.left, right: tb.right, tableTop: tb.top - top, tableBottom: tb.bottom - top, kickerTop: kicker.top - top };
+  });
+  const shot = Buffer.from(await section.screenshot({ type: 'png' }));
+  const top = Math.max(0, Math.round(geo.kickerTop) - 24);
+  const cropH = Math.round(geo.tableBottom) + 16 - top;
+  // A band under the table for the pills, so they never sit on the numbers.
+  const band = 64;
+  const h = cropH + band;
+  const [r, g, bl] = (await sharp(shot).extract({ left: 2, top: 2, width: 1, height: 1 }).raw().toBuffer()) as unknown as number[];
+  const base = await sharp({ create: { width: W, height: h, channels: 3, background: { r, g, b: bl } } })
+    .composite([{ input: await sharp(shot).extract({ left: 0, top, width: W, height: cropH }).png().toBuffer(), left: 0, top: 0 }])
+    .png()
+    .toBuffer();
+  const over = await overlay(b, 'THE MATH', '3 SCENARIOS', false, h);
+  const [c1, c2, c3] = geo.centers;
+  const edges = [c1 - (c2 - c1) / 2, (c1 + c2) / 2, (c2 + c3) / 2, Math.min(geo.right - 2, c3 + (c3 - c2) / 2)];
+  const y0 = geo.tableTop - top + 2;
+  const y1 = geo.tableBottom - top - 2;
+  const lit = (i: number) => {
+    const dim = [0, 1, 2]
+      .filter((k) => k !== i)
+      .map((k) => `<rect x="${edges[k]}" y="${y0}" width="${edges[k + 1] - edges[k]}" height="${y1 - y0}" fill="rgba(2,6,23,0.62)"/>`)
+      .join('');
+    const ring = `<rect x="${edges[i] + 2}" y="${y0 + 2}" width="${edges[i + 1] - edges[i] - 4}" height="${y1 - y0 - 4}" rx="10" fill="none" stroke="#22d3ee" stroke-width="3"/>`;
+    return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${h}">${dim}${ring}</svg>`);
+  };
+  const frames = [await sharp(base).composite([{ input: over }]).png().toBuffer()];
+  for (const i of [0, 1, 2]) frames.push(await sharp(base).composite([{ input: lit(i) }, { input: over }]).png().toBuffer());
+  await p.close();
+  await writeGif(frames, [2600, 1800, 1800, 1800], out);
+}
+
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
   const only = process.argv.slice(2);
@@ -176,7 +251,8 @@ async function main() {
       const post = POSTS.find((x) => x.id === id);
       if (!post) throw new Error(`no post ${id}`);
       const e = SERIES.find((x) => x.post === id)!;
-      if (videoOf(post)) await videoPreview(b, post);
+      if (id === 'see-the-math') await mathPreview(b, path.join(OUT, `${e.preview ?? id}.gif`));
+      else if (videoOf(post)) await videoPreview(b, post);
       else if (e.pill) await slidesPreview(b, post, e.pill);
       else throw new Error(`${id} has no video: give it a pill and a watch line in series.ts`);
     }
