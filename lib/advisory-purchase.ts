@@ -171,7 +171,9 @@ export async function recordAdvisoryPurchase(session: Stripe.Checkout.Session): 
   // below triggers a workflow but does not set contact fields, so the retired
   // roadmap branch — which fired only the webhook — never tagged anyone.
   if (email) {
-    const sync = await syncContactToGhl({
+    // leadId: the sync stamps the row's ghl_contact_id itself.
+    await syncContactToGhl({
+      leadId: lead?.id ?? null,
       email,
       firstName: lead?.firstName || firstName,
       lastName: lead?.lastName || lastName,
@@ -185,16 +187,6 @@ export async function recordAdvisoryPurchase(session: Stripe.Checkout.Session): 
       removeTags: [TAG_ADVISORY_OPT_IN],
       noteHeading: `Bought the ${ADVISORY_PRODUCT_NAME} ($${amountCents / 100})`,
     });
-    if (db && sync.contactId && lead && !lead.ghlContactId) {
-      try {
-        await db
-          .update(leads)
-          .set({ ghlContactId: sync.contactId, updatedAt: new Date() })
-          .where(eq(leads.id, lead.id));
-      } catch (err) {
-        console.error("[Stripe Webhook] advisory ghlContactId persist failed:", err);
-      }
-    }
   }
 
   // GHL workflow: email the download link and start the nurture.

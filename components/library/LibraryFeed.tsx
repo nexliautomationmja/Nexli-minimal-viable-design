@@ -22,6 +22,12 @@
 // link and their progress go to their GHL contact (/api/library/save-link),
 // and a GHL workflow texts it to them.
 //
+// A KNOWN LEAD IS ALSO RECORDED on the server (use-library-sync, Marcel,
+// 2026-12-01): someone who came from a booking email's resume link, or
+// went through the qualifier here, has their opens, seen posts, ticked
+// questions, call-prep % and link clicks stored for the portal. Their posts
+// seen on other devices merge into this page. Anyone else: localStorage only.
+//
 // THE TOP (Marcel, 2026-12-01): a short greeting ("start with this video",
 // then accept the invite or reply CONFIRM), the welcome video, the four
 // story circles, the call-prep card with a green shimmer so nobody misses
@@ -40,6 +46,8 @@
 // VSL; ?topic=price opens on one topic; #p-<post id> scrolls to one post
 // (the share button copies that link) and #q-<question id> to a question;
 // ?s= carries the posts they've seen from a saved link (util.seenToParam).
+// ?play=<post id> opens that post's video in the Stories player (the booked
+// objection emails link to it through the resume link's &play=).
 // ?story= is the open player's own history entry; a page loaded with it
 // (a reload while watching) just drops it.
 // ---------------------------------------------------------------------------
@@ -59,6 +67,7 @@ import { libraryLayout, type ChecklistItem, type FeedQuestion } from './order';
 import { GroupHeader, QuestionHeader, ROLE_LABEL, SectionHeader } from './QuestionHeader';
 import StoryViewer, { type StoryClose } from './StoryViewer';
 import SaveSheet from './SaveSheet';
+import { useLibrarySync } from './use-library-sync';
 import { CIRCLE_CROP, animatedOf, buildStories, postsOfStory, previewOf, stillOf, storyPosOf, videosOf, type CircleStory, type StoryPos } from './stories';
 
 const STORE_KEY = 'nexli-library:v1';
@@ -212,6 +221,22 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
       setFilter('all');
       setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' }), 250);
     }
+    // ?play=<post id>, from the booked objection emails (through the resume
+    // link): that post's video opens in the Stories player. A post without
+    // one (the price carousel) is scrolled to instead.
+    const play = params.get('play');
+    if (play) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('play');
+      window.history.replaceState(null, '', url);
+      const post = posts.find((p) => p.id === play);
+      if (post) {
+        setFilter('all');
+        const first = videosOf(post)[0];
+        if (first) watch(post.id, first.slide);
+        else setTimeout(() => document.getElementById(`p-${post.id}`)?.scrollIntoView({ block: 'start' }), 250);
+      }
+    }
     trackMetaEvent('ViewContent', { content_name: 'Educational Library', content_category: 'Library' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -259,6 +284,18 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
 
   const markSeen = useCallback((id: string) => setStore((s) => (s.seen.includes(id) ? s : { ...s, seen: [...s.seen, id] })), []);
 
+  // A known lead's activity, to the server; their other devices' seen posts, back.
+  useLibrarySync({
+    loaded,
+    seen: store.seen,
+    angle: store.angle,
+    onRemote: (r) =>
+      setStore((s) => {
+        const more = r.seen.filter((id) => !s.seen.includes(id));
+        const angle = s.angle ?? r.angle;
+        return more.length || angle !== s.angle ? { ...s, seen: [...s.seen, ...more], angle } : s;
+      }),
+  });
   const toggle = (key: 'liked' | 'saved', id: string) =>
     setStore((s) => ({ ...s, [key]: s[key].includes(id) ? s[key].filter((x) => x !== id) : [...s[key], id] }));
 

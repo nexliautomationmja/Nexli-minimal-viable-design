@@ -43,10 +43,21 @@ If the field is empty on a test send, drop the date sentence rather than
 shipping a blank or an ISO string — "we're on in two days" carries the
 message on its own.
 
-PLAIN URL, NOT A RESUME LINK. /booking-confirmed-b is ungated, so the
-bare link opens on any device. The resume URL would also greet them by
-name, but it depends on the GHL contact sync having written it, and a
-blank href is a dead email.
+THE LIBRARY LINK IS {{contact.resume_url}} (Marcel, 2026-12-01). The
+confirmation, 48h and 24h emails used to print the bare
+https://www.nexli.net/educational-library, because the page is ungated and
+a blank merge tag is a dead email. The library now records what a booked
+lead watches for the portal (call prep, the Library sheet, the alert
+texts), and it can only tell who they are if they arrive through the
+signed resume link, which also greets them by name and opens on their
+VSL's questions. The bare URL opens anonymous.
+
+The booking sync writes resume_url onto the contact before the booking
+webhook fires (lib/advisory-booking), pointing at the library. If a test
+send shows it blank, the contact sync failed for that booking: check the
+[GHL] lines in the Vercel logs rather than going back to the bare URL. In
+GHL's editor the long link can sit behind link text ("Open your pre-call
+library") instead of being printed.
 
 ## The five, and the text
 

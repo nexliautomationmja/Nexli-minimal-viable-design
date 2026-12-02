@@ -12,7 +12,6 @@
 // the cookie — is identical, and two copies would drift.
 // ---------------------------------------------------------------------------
 import { NextRequest, NextResponse } from "next/server";
-import { eq } from "drizzle-orm";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { getDb } from "@/lib/db";
 import { leads } from "@/lib/leads-schema";
@@ -193,7 +192,9 @@ export async function handleOptIn(req: NextRequest, cfg: OptInConfig) {
 
   // ---- GHL contact API (writes the data) ----------------------------------
   try {
-    const sync = await syncContactToGhl({
+    // leadId: the sync stamps the row's ghl_contact_id itself.
+    await syncContactToGhl({
+      leadId,
       resumeUrl,
       email,
       firstName,
@@ -206,12 +207,6 @@ export async function handleOptIn(req: NextRequest, cfg: OptInConfig) {
       leadScore: scoring.classification,
       noteHeading: "Opted in for demo access",
     });
-    if (sync.contactId) {
-      await db
-        .update(leads)
-        .set({ ghlContactId: sync.contactId })
-        .where(eq(leads.id, leadId));
-    }
   } catch (err) {
     console.error("[Opt-In] GHL sync failed:", err);
   }

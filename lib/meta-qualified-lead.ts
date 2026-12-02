@@ -2,6 +2,7 @@ import { createHash } from 'crypto';
 import type { CAPIEvent, CAPIUserData } from '@/lib/meta-capi';
 import type { leads } from '@/lib/leads-schema';
 import { SITE_URL } from '@/lib/site';
+import { parseContactId } from '@/lib/candor-transcript';
 
 // ---------------------------------------------------------------------------
 // QualifiedLead FROM THE GOHIGHLEVEL PIPELINE (Marcel, 2026-11-20)
@@ -40,6 +41,8 @@ export interface QualifiedLeadRequest {
   phone: string;
   firstName: string;
   lastName: string;
+  /** GHL's contact id (contact_id on its Webhook action), or null. */
+  contactId: string | null;
   /** The stage and pipeline the opportunity moved to, when GHL sends them. */
   stage: string;
   pipeline: string;
@@ -73,6 +76,7 @@ export function readQualifiedLeadRequest(body: unknown): QualifiedLeadRequest {
     phone: pick('phone'),
     firstName: pick('first_name', 'firstName'),
     lastName: pick('last_name', 'lastName'),
+    contactId: parseContactId(pick('contact_id', 'contactId')),
     // GHL's own payload spells it "pipleline_stage".
     stage: pick('pipeline_stage', 'pipleline_stage', 'stage'),
     pipeline: pick('pipeline_name', 'pipeline'),

@@ -99,6 +99,7 @@ export async function POST(req: NextRequest) {
 
     if (lead?.email) {
       await syncContactToGhl({
+        leadId,
         // {{contact.candor_url}} in the booking-flow Candor email and SMS.
         candorUrl: true,
         email: lead.email,

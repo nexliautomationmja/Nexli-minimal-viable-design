@@ -74,7 +74,13 @@ export async function POST(req: NextRequest) {
     try {
       await db
         .update(leads)
-        .set({ leadScore: "qualified", updatedAt: new Date() })
+        // The contact id too, when GHL sent it: nexli-portal matches the
+        // row (and its library activity) to the Pipeline lead by it.
+        .set({
+          leadScore: "qualified",
+          ...(input.contactId ? { ghlContactId: input.contactId } : {}),
+          updatedAt: new Date(),
+        })
         .where(eq(leads.id, lead.id));
     } catch (err) {
       console.error("[Meta QualifiedLead] lead update failed:", err);

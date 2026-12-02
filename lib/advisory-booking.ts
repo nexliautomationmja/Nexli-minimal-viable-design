@@ -164,6 +164,7 @@ export async function recordAdvisoryBooking(b: AdvisoryBooking): Promise<void> {
 
   if (lead?.email) {
     await syncContactToGhl({
+      leadId,
       resumeUrl,
       // {{contact.candor_url}} in the booking-flow Candor email and SMS.
       candorUrl: true,

@@ -177,6 +177,19 @@ export async function upsertContact(input: UpsertContactInput): Promise<GhlResul
 }
 
 /**
+ * The contact id for an email, or null. A lookup only: unlike
+ * upsertContact it never creates or changes a contact, so nothing in GHL
+ * fires. For filling in leads.ghl_contact_id on rows the sync never stamped.
+ */
+export async function findContactIdByEmail(email: string): Promise<string | null> {
+  if (!isGhlConfigured() || !email) return null;
+  const qs = new URLSearchParams({ locationId: getLocationId(), email });
+  const res = await ghlFetch<{ contact?: { id?: string } | null }>(`/contacts/search/duplicate?${qs}`, { method: 'GET' });
+  const id = res.ok ? res.data?.contact?.id : null;
+  return typeof id === 'string' && /^[A-Za-z0-9]{10,40}$/.test(id) ? id : null;
+}
+
+/**
  * Set custom fields on an existing contact by id. For values that can only
  * be built once the id is known — the upsert has to return it first.
  */
