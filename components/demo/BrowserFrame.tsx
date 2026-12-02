@@ -10,6 +10,12 @@ interface BrowserFrameProps {
   device?: BrowserDevice;
   /** Viewport height of the framed page in px. */
   height?: number;
+  /**
+   * Its height on a phone (under 640px), when it should differ: shorter, so
+   * there's page above and below it to scroll with, since a swipe that
+   * starts on the frame scrolls the framed site instead.
+   */
+  phoneHeight?: number;
   /** Shown in the address bar, e.g. the firm's future domain. */
   address?: string;
   iframeRef?: React.Ref<HTMLIFrameElement>;
@@ -28,6 +34,7 @@ export default function BrowserFrame({
   title,
   device = 'desktop',
   height = 720,
+  phoneHeight,
   address = 'yourfirm.com',
   iframeRef,
   onLoad,
@@ -113,7 +120,10 @@ export default function BrowserFrame({
         </div>
         <RotateCw size={13} aria-hidden="true" style={{ color: 'rgba(255,255,255,0.35)' }} className="shrink-0" />
       </div>
-      <div className="bg-white" style={{ height }}>
+      <div
+        className="h-[var(--bf-h-phone)] bg-white sm:h-[var(--bf-h)]"
+        style={{ ['--bf-h' as string]: `${height}px`, ['--bf-h-phone' as string]: `${phoneHeight ?? height}px` }}
+      >
         <iframe
           ref={iframeRef}
           src={src}

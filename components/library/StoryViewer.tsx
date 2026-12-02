@@ -9,6 +9,12 @@
 //   PHONE    Full screen. Tap the left third to go back, anywhere else for
 //            the next video. Hold to pause. Swipe sideways for the next or
 //            previous circle, down to close. The back gesture closes it too.
+// CARDS play too (Marcel, 2026-12-01): a circle can lead with a carousel
+// (the price, the system), and its cards show for CARD_MS each, with the
+// same progress bars, taps and hold to pause. A card with its own link
+// (the system's "01 · Click through the live website") puts that link
+// under it in place of "See the full post".
+//
 //   DESKTOP  A 9:16 card on a blurred backdrop, the topics either side
 //            peeking in (click one to jump to it), arrows beside the card.
 //            ← → step, Space pauses, M mutes, Esc closes.
@@ -27,11 +33,12 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, MessageCircle, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, ExternalLink, MessageCircle, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
 import { useFeed } from './feed-context';
 import { AUTHORS, AuthorAvatar } from './authors';
 import { NexliMark } from './Cards';
-import { CIRCLE_CROP, stillOf, type StoryPos, type CircleStory } from './stories';
+import { CIRCLE_CROP, stillOf, videoOf, type StoryPos, type CircleStory } from './stories';
+import { ImageView, ShowcaseView, TextCardView } from './Cards';
 import { clock, posterOf, watchToSee } from './util';
 
 const FeedPlayer = dynamic(() => import('./FeedPlayer'), { ssr: false });
@@ -47,11 +54,15 @@ export interface StoryClose {
 // action bar; from 768px up it sits on the backdrop, at most 860px tall.
 const CSS = `
 .lib-story-card{width:min(100vw,calc((100svh - 72px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 9 / 16));aspect-ratio:9/16;border-radius:10px}
+.lib-story-row{width:min(100vw,calc((100svh - 72px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 9 / 16))}
 .lib-story-side{width:calc(min(100svh - 120px,860px) * 9 / 16 * .42);aspect-ratio:9/16}
-@media (min-width:768px){.lib-story-card{width:calc(min(100svh - 120px,860px) * 9 / 16);border-radius:14px}}
+@media (min-width:768px){.lib-story-card{width:calc(min(100svh - 120px,860px) * 9 / 16);border-radius:14px}.lib-story-row{width:calc(min(100svh - 120px,860px) * 9 / 16)}}
 `;
 
 const FOCUSABLE = 'button:not([disabled]),a[href],[tabindex]:not([tabindex="-1"])';
+
+/** How long a card shows before the next item: long enough to read a slide. */
+const CARD_MS = 6500;
 
 export default function StoryViewer({
   stories,
@@ -77,6 +88,7 @@ export default function StoryViewer({
   const [dragY, setDragY] = useState(0);
   const dialog = useRef<HTMLDivElement>(null);
   const watched = useRef(0);
+  const cardElapsed = useRef(0);
   const itemStarted = useRef(0);
   const lastVideo = useRef<string | null>(null);
   const onCloseRef = useRef(onClose);
@@ -84,7 +96,10 @@ export default function StoryViewer({
 
   const story = stories[pos.t];
   const item = story.items[pos.i];
-  const v = item.video;
+  const v = videoOf(item);
+  const card = v ? null : item.media;
+  // A card with a link of its own (the system carousel's slides).
+  const cardCta = card?.kind === 'showcase' ? card.cta : undefined;
   const author = AUTHORS[item.post.author.kind];
   const muted = !soundOn || blocked;
   const hook = item.post.caption.split('\n\n')[0];
@@ -171,18 +186,51 @@ export default function StoryViewer({
 
   useEffect(() => {
     watched.current = 0;
+    cardElapsed.current = 0;
     itemStarted.current = performance.now();
     setProgress(0);
     setPaused(false);
-    // Two chapters of the same file (Daniela's intro) don't reload, so the
-    // player is sent to this chapter's start. A new file starts at its own.
-    if (lastVideo.current === v.playbackId) setRestart((r) => r + 1);
-    lastVideo.current = v.playbackId;
+    if (v) {
+      // Two chapters of the same file (Daniela's intro) don't reload, so the
+      // player is sent to this chapter's start. A new file starts at its own.
+      if (lastVideo.current === v.playbackId) setRestart((r) => r + 1);
+      lastVideo.current = v.playbackId;
+    } else {
+      lastVideo.current = null;
+      // A carousel counts as seen once its last slide shows, as in the feed.
+      const m = item.post.media;
+      if (m.kind !== 'carousel' || item.slide >= m.slides.length - 1) {
+        if (!seen.has(item.post.id)) markSeen(item.post.id);
+      }
+    }
     // The next video's poster, so a tap shows a picture straight away.
     const n = nextPos(pos);
-    if (n) new Image().src = posterOf(stories[n.t].items[n.i].video, 720);
+    const nv = n ? videoOf(stories[n.t].items[n.i]) : null;
+    if (nv) new Image().src = posterOf(nv, 720);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item.key]);
+
+  // A card's clock: it fills its bar over CARD_MS, then moves on. Held,
+  // paused or in a background tab, it stops.
+  useEffect(() => {
+    if (v || paused || held || pageHidden) return;
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      cardElapsed.current += now - last;
+      last = now;
+      const p = Math.min(1, cardElapsed.current / CARD_MS);
+      setProgress(p);
+      if (p >= 1) {
+        next();
+        return;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [item.key, paused, held, pageHidden]);
 
   const ended = () => {
     // An "ended" from the last video while this one loads: not this one's.
@@ -191,6 +239,7 @@ export default function StoryViewer({
   };
 
   const watch = (d: number) => {
+    if (!v) return;
     watched.current += d;
     if (watched.current >= watchToSee(v) && !seen.has(item.post.id)) markSeen(item.post.id);
   };
@@ -341,25 +390,42 @@ export default function StoryViewer({
               transition: dragY ? 'none' : 'transform 0.2s ease',
             }}
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img key={`poster-${item.key}`} src={posterOf(v, 720)} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
-            <div className="absolute inset-0">
-              <FeedPlayer
-                playbackId={v.playbackId}
-                title={v.title}
-                poster={posterOf(v, 720)}
-                start={v.start}
-                end={v.end}
-                playing={!paused && !held && !pageHidden}
-                muted={muted}
-                restartToken={restart}
-                loop={false}
-                onEnded={ended}
-                onWatched={watch}
-                onBlocked={() => setBlocked(true)}
-                onProgress={setProgress}
-              />
-            </div>
+            {v ? (
+              <>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img key={`poster-${item.key}`} src={posterOf(v, 720)} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
+                <div className="absolute inset-0">
+                  <FeedPlayer
+                    playbackId={v.playbackId}
+                    title={v.title}
+                    poster={posterOf(v, 720)}
+                    start={v.start}
+                    end={v.end}
+                    playing={!paused && !held && !pageHidden}
+                    muted={muted}
+                    restartToken={restart}
+                    loop={false}
+                    onEnded={ended}
+                    onWatched={watch}
+                    onBlocked={() => setBlocked(true)}
+                    onProgress={setProgress}
+                  />
+                </div>
+              </>
+            ) : (
+              // A card (4:5), in the middle of the 9:16 story, on the feed's navy.
+              <div key={`card-${item.key}`} className="absolute inset-0 flex items-center bg-[#050a18]">
+                <div className="relative w-full" style={{ aspectRatio: '4 / 5' }}>
+                  {card?.kind === 'text' ? (
+                    <TextCardView card={card} />
+                  ) : card?.kind === 'showcase' ? (
+                    <ShowcaseView card={card} />
+                  ) : card?.kind === 'image' ? (
+                    <ImageView image={card} />
+                  ) : null}
+                </div>
+              </div>
+            )}
 
             {/* Taps, holds and swipes */}
             <div
@@ -391,7 +457,8 @@ export default function StoryViewer({
                     <span className="truncate text-[13px] font-semibold text-white/85">{story.circle.label}</span>
                   </div>
                   <span className="block text-[11.5px] tabular-nums text-white/65">
-                    {pos.i + 1} of {story.items.length} · {clock(v.seconds)}
+                    {pos.i + 1} of {story.items.length}
+                    {v ? ` · ${clock(v.seconds)}` : ''}
                   </span>
                 </div>
                 <button
@@ -406,7 +473,7 @@ export default function StoryViewer({
                   type="button"
                   onClick={toggleSound}
                   aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
-                  className="pointer-events-auto flex h-10 w-10 items-center justify-center rounded-full text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
+                  className={`pointer-events-auto h-10 w-10 items-center justify-center rounded-full text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 ${v ? 'flex' : 'invisible flex'}`}
                 >
                   {muted ? <VolumeX className="h-5 w-5" aria-hidden="true" /> : <Volume2 className="h-5 w-5" aria-hidden="true" />}
                 </button>
@@ -427,7 +494,7 @@ export default function StoryViewer({
               </span>
             )}
 
-            {muted && blocked && (
+            {v && muted && blocked && (
               <button
                 type="button"
                 onClick={toggleSound}
@@ -445,15 +512,32 @@ export default function StoryViewer({
           </div>
 
           {/* Under the card: to the post, to the circle's posts, to Daniela */}
-          <div className={`mt-3 flex w-full items-center gap-2 px-3 transition-opacity duration-200 md:px-0 ${chrome}`}>
-            <button
-              type="button"
-              onClick={() => close({ goTo: item.post.id })}
-              className="flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-[14px] font-bold text-[#0b1220] transition-transform active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-            >
-              <span className="truncate">See the full post</span>
-              <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </button>
+          {/* lib-story-row: exactly the card's width, so a long link label
+              truncates instead of widening the column and pushing the card
+              off centre. */}
+          <div className={`lib-story-row mt-3 flex items-center gap-2 px-3 transition-opacity duration-200 md:px-0 ${chrome}`}>
+            {cardCta ? (
+              // The slide's own link, to its part of /booking-confirmed-b.
+              <a
+                href={cardCta.href}
+                target="_blank"
+                rel="noopener"
+                onClick={() => setPaused(true)}
+                className="flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-[14px] font-bold text-[#0b1220] transition-transform active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+              >
+                <span className="truncate">{cardCta.label}</span>
+                <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </a>
+            ) : (
+              <button
+                type="button"
+                onClick={() => close({ goTo: item.post.id })}
+                className="flex h-11 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-[14px] font-bold text-[#0b1220] transition-transform active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+              >
+                <span className="truncate">See the full post</span>
+                <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => close({ story: story.circle.id })}
@@ -478,7 +562,7 @@ export default function StoryViewer({
             <button
               type="button"
               onClick={prev}
-              aria-label="Previous video"
+              aria-label="Previous"
               className="absolute -left-16 top-[calc(50%-28px)] hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#0b1220] shadow-lg transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 md:flex"
             >
               <ChevronLeft className="h-6 w-6" aria-hidden="true" />
@@ -487,7 +571,7 @@ export default function StoryViewer({
           <button
             type="button"
             onClick={next}
-            aria-label="Next video"
+            aria-label="Next"
             className="absolute -right-16 top-[calc(50%-28px)] hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#0b1220] shadow-lg transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 md:flex"
           >
             <ChevronRight className="h-6 w-6" aria-hidden="true" />
@@ -511,8 +595,10 @@ function Side({ stories, n, seen, onPick }: { stories: CircleStory[]; n: number;
   const s = stories[n];
   // An empty slot keeps the card in the middle at the first and last topics.
   if (!s) return <span className="lib-story-side block" aria-hidden="true" />;
-  const first = s.items[0].video;
-  const circle = s.items.find((x) => x.post.id === s.circle.preview)?.video ?? first;
+  // Its first video's frame (a circle may open on cards), and its circle's video.
+  const videos = s.items.map(videoOf).filter((x): x is NonNullable<typeof x> => !!x);
+  const circle = videoOf(s.items.find((x) => x.post.id === s.circle.preview) ?? s.items[0]) ?? videos[0];
+  const first = videos[0] ?? circle;
   const fresh = s.items.some((x) => !seen.has(x.post.id));
   return (
     <button

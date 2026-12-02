@@ -1,24 +1,28 @@
 // ---------------------------------------------------------------------------
 // The library's Stories, worked out from the posts: one story per circle
-// (STORIES in lib/education-library), made of the videos of its lead posts
-// and then of its topics, in feed order (a carousel gives its video slides).
+// (STORIES in lib/education-library). First its lead posts, whole: every
+// slide of a carousel, cards included (Marcel, 2026-12-01: the price circle
+// opens on the price carousel, What you get on the system carousel). Then
+// the VIDEOS of its topics, in feed order (Marcel, 2026-11-30: "an actual
+// video rather than a photo"); the rest of their cards stay in the feed.
 // Pure functions, no React; StoryViewer plays them and the story circles in
 // LibraryFeed open them.
-//
-// Videos only, on purpose (Marcel, 2026-11-30: "an actual video rather than
-// a photo"). The cards, carousels and screenshots stay in the feed.
 // ---------------------------------------------------------------------------
-import type { LibraryPost, LibraryStory, VideoMedia } from '@/lib/education-library';
+import type { LibraryPost, LibraryStory, Slide, VideoMedia } from '@/lib/education-library';
 import { posterOf } from './util';
 
 export interface StoryItem {
   /** Unique across the stories: the post id, plus the slide for a carousel. */
   key: string;
   post: LibraryPost;
-  /** Which slide of a carousel it is; 0 for a video post. */
+  /** Which slide of a carousel it is; 0 for a single post. */
   slide: number;
-  video: VideoMedia;
+  /** A video plays to its end; a card shows for a few seconds (StoryViewer). */
+  media: Slide;
 }
+
+/** The item's video, or null for a card. */
+export const videoOf = (x: StoryItem): VideoMedia | null => (x.media.kind === 'video' ? x.media : null);
 
 export interface CircleStory {
   circle: LibraryStory;
@@ -31,11 +35,23 @@ export interface StoryPos {
   i: number;
 }
 
+/** Every slide of a post with its number: one for a single post, all of a carousel's. */
+export function slidesOf(post: LibraryPost): { media: Slide; slide: number }[] {
+  const slides = post.media.kind === 'carousel' ? post.media.slides : [post.media];
+  return slides.map((media, slide) => ({ media, slide }));
+}
+
 /** A post's videos with their slide numbers: one for a reel, any number for a carousel. */
 export function videosOf(post: LibraryPost): { video: VideoMedia; slide: number }[] {
-  const slides = post.media.kind === 'carousel' ? post.media.slides : [post.media];
-  return slides.flatMap((s, slide) => (s.kind === 'video' ? [{ video: s, slide }] : []));
+  return slidesOf(post).flatMap(({ media, slide }) => (media.kind === 'video' ? [{ video: media, slide }] : []));
 }
+
+const itemOf = (post: LibraryPost, media: Slide, slide: number): StoryItem => ({
+  key: post.media.kind === 'carousel' ? `${post.id}-${slide}` : post.id,
+  post,
+  slide,
+  media,
+});
 
 /** A circle's posts, for its "All posts" view: its lead posts, then its topics' posts in feed order. */
 export function postsOfStory(circle: LibraryStory, posts: LibraryPost[]): LibraryPost[] {
@@ -44,20 +60,20 @@ export function postsOfStory(circle: LibraryStory, posts: LibraryPost[]): Librar
   return [...lead, ...rest];
 }
 
-/** Every circle with a video, in STORIES order. */
+/** Every circle with something to show, in STORIES order: its lead posts whole, then its topics' videos. */
 export function buildStories(circles: LibraryStory[], posts: LibraryPost[]): CircleStory[] {
   return circles
-    .map((circle) => ({
-      circle,
-      items: postsOfStory(circle, posts).flatMap((post) =>
-        videosOf(post).map(({ video, slide }) => ({
-          key: post.media.kind === 'carousel' ? `${post.id}-${slide}` : post.id,
-          post,
-          slide,
-          video,
-        })),
-      ),
-    }))
+    .map((circle) => {
+      const lead = (circle.lead ?? []).map((id) => posts.find((p) => p.id === id)).filter((p): p is LibraryPost => !!p);
+      const rest = posts.filter((p) => circle.topics.includes(p.topic) && !lead.includes(p));
+      return {
+        circle,
+        items: [
+          ...lead.flatMap((post) => slidesOf(post).map(({ media, slide }) => itemOf(post, media, slide))),
+          ...rest.flatMap((post) => videosOf(post).map(({ video, slide }) => itemOf(post, video, slide))),
+        ],
+      };
+    })
     .filter((s) => s.items.length > 0);
 }
 

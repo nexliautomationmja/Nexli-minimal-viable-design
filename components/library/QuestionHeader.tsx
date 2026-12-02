@@ -45,25 +45,17 @@ export function QuestionHeader({
   number,
   count,
   done,
-  continued = false,
 }: {
   question: LibraryQuestion;
   /** Its place in its group; null at the top of the feed, where it has no group. */
   number: number | null;
   count: number;
   done: boolean;
-  /** Its essential answer is at the top of the feed; these are its other posts. */
-  continued?: boolean;
 }) {
-  const sub = continued
-    ? `More on this question, in ${count === 1 ? 'the next post' : `the next ${count} posts`}`
-    : done
-      ? 'Answered'
-      : `Answered in ${count === 1 ? 'the next post' : `the next ${count} posts`}`;
+  const sub = done ? 'Answered' : `Answered in ${count === 1 ? 'the next post' : `the next ${count} posts`}`;
   return (
-    // The anchor the checklist scrolls to. A "more on this" header has
-    // none: its question's anchor is its header at the top of the feed.
-    <div id={continued ? undefined : `q-${question.id}`} className="flex scroll-mt-20 items-start gap-3 px-4 pb-3 pt-7 sm:px-1">
+    // The anchor the checklist scrolls to.
+    <div id={`q-${question.id}`} className="flex scroll-mt-20 items-start gap-3 px-4 pb-3 pt-7 sm:px-1">
       {/* 26px badge on a 22px first line: centred on it, not on the block. */}
       <span
         className={`-mt-px flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full text-[12.5px] font-black tabular-nums ${

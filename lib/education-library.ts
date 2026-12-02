@@ -136,7 +136,7 @@ export interface LibraryStory {
    * the story's videos.
    */
   preview: string;
-  /** These posts' videos first, in this order, from any topic. */
+  /** These posts first, whole (a carousel's cards too), in this order, from any topic. */
   lead?: string[];
   /** Then the video posts of these topics, in feed order. */
   topics: TopicId[];
@@ -200,6 +200,8 @@ export interface ShowcaseCard {
   title: string;
   device: 'phone' | 'browser';
   image: ImageMedia;
+  /** In a carousel, this slide's own link bar (it replaces the post's while the slide shows). */
+  cta?: { label: string; href: string };
 }
 
 export type Slide = VideoMedia | TextCard | ShowcaseCard | ImageMedia;
@@ -397,7 +399,8 @@ const QUESTION_REELS = {
 export const TOPICS: LibraryTopic[] = [
   { id: 'start', label: 'Start here', question: 'What should I see before the call?' },
   { id: 'system', label: 'How it works', question: 'How does this actually bring me clients?' },
-  { id: 'avatars', label: 'No filming', question: 'Do I have to be on camera?' },
+  // Labelled like its story circle (Marcel, 2026-12-01: "the AI avatars").
+  { id: 'avatars', label: 'The AI avatars', question: 'Do I have to be on camera?' },
   { id: 'build', label: 'What you get', question: 'What exactly am I paying for?' },
   { id: 'numbers', label: 'The math', question: 'Will ads make money for my firm?' },
   { id: 'price', label: 'The price', question: "What's the catch?" },
@@ -476,8 +479,9 @@ export const POSTS: LibraryPost[] = [
     // to the 'ad-content' question. Its banner reads "The polarizing content
     // we use to get you planning clients!"; the ad underneath is "filers,
     // not planners". 84.0 s, 1080x1920. The caption quotes the ad's own
-    // words (read from its burned-in captions); the presenter is an AI
-    // avatar, not named here.
+    // words (read from its burned-in captions). The presenter is Jasmine,
+    // one of the library's AI avatars (Marcel, 2026-12-01: "the Jasmine
+    // video"); she's in the avatar carousel right before it at the top.
     id: 'ad-filers-not-planners',
     topic: 'system',
     author: { kind: 'nexli' },
@@ -485,7 +489,7 @@ export const POSTS: LibraryPost[] = [
     // Frame 0 has no banner.
     media: reel('27p2aJt7XHXrLbHKXShmCKzjsMo1EgRl18fG28XW9z4', 'Ad creative — filers, not planners', 84.0, 1),
     caption:
-      'An example of the content we’d make for your ads. It opens: “Here’s the tax code. Look how big this thing is. Do you think your CPA is using all of it to keep more of your money legally?”\n\nIt’s polarizing on purpose. It names strategies most high earners have never heard from their CPA (drilling costs under Section 263(c), the short-term rental rules, cost segregation), then says the uncomfortable part out loud: a lot of firms are filers, not planners. “That’s not strategy, that’s paperwork.” It’s written for the owner paying six or seven figures in taxes, not the one shopping for the cheapest return.\n\nIt ends on a short video about how a real tax plan gets built, so the tap leads into your funnel, not a cold sales pitch. The presenter is one of our AI avatars, so nobody at your firm films a thing, and every ad is written for your firm and refreshed typically every 7 to 14 days.',
+      'An example of the content we’d make for your ads. It opens: “Here’s the tax code. Look how big this thing is. Do you think your CPA is using all of it to keep more of your money legally?”\n\nIt’s polarizing on purpose. It names strategies most high earners have never heard from their CPA (drilling costs under Section 263(c), the short-term rental rules, cost segregation), then says the uncomfortable part out loud: a lot of firms are filers, not planners. “That’s not strategy, that’s paperwork.” It’s written for the owner paying six or seven figures in taxes, not the one shopping for the cheapest return.\n\nIt ends on a short video about how a real tax plan gets built, so the tap leads into your funnel, not a cold sales pitch. The presenter is Jasmine, one of our AI avatars, so nobody at your firm films a thing, and every ad is written for your firm and refreshed typically every 7 to 14 days.',
     answers: 'What type of content would you be creating for the ads?',
   },
   {
@@ -666,6 +670,58 @@ export const POSTS: LibraryPost[] = [
   },
 
   // ── What you get ────────────────────────────────────────────────────────
+  {
+    // The system, slide by slide (Marcel, 2026-12-01: "the website, the
+    // portal, the avatar system and the ads... so they see the system
+    // that's built for them"). Each slide's link opens its numbered part of
+    // /booking-confirmed-b (01 to 04), where they can click through it, and
+    // where the visit is tracked. Right after Jasmine's ad at the top of
+    // the feed (FEED_LEAD).
+    id: 'the-system',
+    topic: 'build',
+    author: { kind: 'nexli' },
+    media: {
+      kind: 'carousel',
+      slides: [
+        {
+          kind: 'showcase',
+          kicker: '01 · Your website',
+          title: 'The website your clients *land on.*',
+          device: 'phone',
+          image: { kind: 'image', src: '/library/website-phone.jpg', alt: `The ${DEMO_FIRM_NAME} demo website on a phone`, ratio: 780 / 1688 },
+          cta: { label: '01 · Click through the live website', href: '/booking-confirmed-b#website' },
+        },
+        {
+          kind: 'showcase',
+          kicker: '02 · Your portal',
+          title: 'Where your clients *sign, upload and pay.*',
+          device: 'browser',
+          image: { kind: 'image', src: '/email/system/portal.jpg', alt: 'The branded client portal', ratio: 1200 / 722 },
+          cta: { label: '02 · Try the portal yourself', href: '/booking-confirmed-b#portal' },
+        },
+        {
+          kind: 'showcase',
+          kicker: '03 · Your AI avatar',
+          title: 'Your ads need a face. *Not yours.*',
+          device: 'phone',
+          image: { kind: 'image', src: '/ai-avatars/jasmine/05-selfie-turquoise.webp', alt: 'Jasmine, one of the AI avatars, in the outfit from her ad', ratio: 893 / 1600 },
+          cta: { label: '03 · Meet your AI avatar', href: '/booking-confirmed-b#avatars' },
+        },
+        {
+          kind: 'showcase',
+          kicker: '04 · Your ads',
+          title: 'Several angles at once. *The spend decides.*',
+          device: 'phone',
+          image: { kind: 'image', src: adCreative('not-normal').src!, alt: `Example ad: ${adCreative('not-normal').angle}`, ratio: 1080 / 1920 },
+          cta: { label: '04 · See the ads we’d run', href: '/booking-confirmed-b#ads' },
+        },
+      ],
+    },
+    caption: `The system we build for you, in four parts. Swipe through them, then tap the link under each one to click through it yourself.
+
+Your website, on your own domain. Your branded client portal. Your AI avatar, the face of your ads, so nobody at your firm films a thing. And the ads themselves, several angles at once, refreshed typically every 7 to 14 days.`,
+    answers: 'What exactly are you building for me?',
+  },
   {
     id: 'website',
     topic: 'build',
@@ -1111,28 +1167,34 @@ export const POSTS: LibraryPost[] = [
 
 // ── The top of the feed, the same for everyone ─────────────────────────────
 //
-// Marcel, 2026-12-01: "the very top pieces of content", before any VSL's
-// questions, so nobody lands in analysis paralysis. The welcome, first on
-// the page, above the story circles and the call prep, so it is what they
-// watch; the price carousel (it links to the full pricing on
-// /booking-confirmed-b); Daniela's "Cold ads don't work unless you do this"
-// (the show-up reel); then an example of the ads we'd make. Everything
-// after follows the prospect's questions (components/library/order.ts).
+// Marcel, 2026-12-01, in his order: "1. Intro video 2. the stories 3. the
+// questions that need to be answered 4. the pricing 5. the cold ads 'Ads
+// don't work unless you do this' 6. the AI avatars, Daniela explaining it
+// 7. the following videos after that." So: the welcome (above the circles
+// and the call prep, so it is what they watch); the price carousel (it links
+// to the full pricing on /booking-confirmed-b); Daniela's "Cold ads don't
+// work unless you do this" (the show-up reel); Daniela on the AI avatars,
+// the 30-avatar carousel, then Jasmine's polarizing ad; then the system
+// built for them (website, portal, avatar, ads), one slide each, each
+// linking to its part of /booking-confirmed-b. Each run carries
+// the question it answers, once (components/library/order.ts); everything
+// after follows the prospect's questions.
 
-export const FEED_LEAD = ['welcome', 'the-price', 'show-up', 'ad-filers-not-planners'];
+export const FEED_LEAD = ['welcome', 'the-price', 'show-up', 'agencies-dont-want-this', 'meet-the-avatars', 'ad-filers-not-planners', 'the-system'];
 
 // ── The story circles ──────────────────────────────────────────────────────
 //
 // Four, and no more (Marcel, 2026-12-01: "we don't want to create too many
 // options"): Start here, the price, the AI avatars (How it works and No
-// filming in one circle) and What you get. Stories are videos only, so the
-// price circle plays the videos about the money: the math, what happens
-// if results disappoint, and doing it yourself. The price carousel is the
-// second post in the feed.
+// filming in one circle) and What you get. Each opens where Marcel asked
+// (2026-12-01): the price on the price carousel, its cards and all, then
+// the videos about the money; the AI avatars on Daniela's "Ad agencies
+// don't want you to see this"; What you get on the system carousel
+// (website, portal, avatar, ads), each card with its link.
 
 export const STORIES: LibraryStory[] = [
   { id: 'start', label: 'Start here', preview: 'welcome', topics: ['start'] },
-  { id: 'price', label: 'The price', preview: 'diy', lead: ['the-math', 'if-it-disappoints'], topics: ['price'] },
+  { id: 'price', label: 'The price', preview: 'diy', lead: ['the-price', 'the-math', 'if-it-disappoints'], topics: ['price'] },
   {
     id: 'avatars',
     label: 'The AI avatars',
@@ -1141,7 +1203,7 @@ export const STORIES: LibraryStory[] = [
     lead: ['agencies-dont-want-this', 'no-camera', 'meet-the-avatars', 'ad-filers-not-planners', 'ad-thanksgiving', 'ad-overpaid'],
     topics: ['avatars', 'system'],
   },
-  { id: 'build', label: 'What you get', preview: 'who-does-what', topics: ['build'] },
+  { id: 'build', label: 'What you get', preview: 'who-does-what', lead: ['the-system'], topics: ['build'] },
 ];
 
 // ── The questions, by VSL ──────────────────────────────────────────────────
@@ -1246,10 +1308,11 @@ export const QUESTIONS: LibraryQuestion[] = [
     group: 'shared',
     // Marcel, 2026-12-01, with an example creative made to answer it. Every
     // buyer wonders what their ads will look like, so it's on everyone's
-    // checklist. The example leads and ticks it; the statics and the
-    // creative-refresh carousel show the rest of the mix.
+    // checklist. Jasmine's ad ticks it (it's first); at the top of the feed
+    // it comes after Daniela on the AI avatars and the avatar carousel,
+    // which answer it with it (FEED_LEAD order).
     text: 'What type of content would you be creating for the ads?',
-    answers: ['ad-filers-not-planners', 'ad-statics', 'never-one-ad'],
+    answers: ['ad-filers-not-planners', 'agencies-dont-want-this', 'meet-the-avatars'],
   },
   {
     id: 'workload',
@@ -1303,8 +1366,7 @@ for (const t of TOPICS) {
   // A circle plays its preview, so the preview must be one of its videos.
   for (const s of STORIES) {
     for (const id of s.lead ?? []) {
-      const p = byId.get(id);
-      if (!p || !hasVideo(p)) throw new Error(`education-library: story "${s.id}" leads with "${id}", which is not a video post`);
+      if (!byId.has(id)) throw new Error(`education-library: story "${s.id}" leads with unknown post "${id}"`);
     }
     const pv = byId.get(s.preview);
     if (!pv || !hasVideo(pv) || !((s.lead ?? []).includes(pv.id) || s.topics.includes(pv.topic))) {

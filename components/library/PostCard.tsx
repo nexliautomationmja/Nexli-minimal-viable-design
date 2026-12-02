@@ -173,6 +173,8 @@ export default function PostCard({
   const m = post.media;
   const slides = m.kind === 'carousel' ? m.slides : null;
   const author = AUTHORS[post.author.kind];
+  const current = slides?.[index];
+  const cta = (current?.kind === 'showcase' && current.cta) || post.cta;
   const length = postLength(post);
   // Every post is vertical. Reels and 9:16 ads show whole, at 9:16, because
   // creatives carry text at the very top and bottom that a 4:5 crop cuts
@@ -263,15 +265,16 @@ export default function PostCard({
       </div>
       </div>
 
-      {/* The link bar, the way a sponsored post carries one */}
-      {post.cta && (
+      {/* The link bar, the way a sponsored post carries one. In a carousel
+          a slide can have its own, which shows while it does. */}
+      {cta && (
         <Link
-          href={post.cta.href}
+          href={cta.href}
           target="_blank"
           rel="noopener"
           className="flex items-center justify-between gap-3 border-b border-white/10 bg-gradient-to-r from-[#2563eb]/25 to-[#06b6d4]/15 px-3 py-2.5 text-[14px] font-bold text-white transition-colors hover:from-[#2563eb]/40 hover:to-[#06b6d4]/25"
         >
-          {post.cta.label}
+          {cta.label}
           <ExternalLink className="h-4 w-4 shrink-0 text-cyan-300" aria-hidden="true" />
         </Link>
       )}

@@ -38,6 +38,7 @@ export default function SaveSheet({
   answered,
   savedCount,
   onSaved,
+  onSent,
   onClose,
 }: {
   seen: string[];
@@ -48,6 +49,8 @@ export default function SaveSheet({
   savedCount: number;
   /** Show the posts they bookmarked. */
   onSaved: () => void;
+  /** Their link is on its way: the page stops pointing at Save. */
+  onSent: () => void;
   onClose: () => void;
 }) {
   const [phase, setPhase] = useState<Phase>('checking');
@@ -111,6 +114,7 @@ export default function SaveSheet({
       if (r.ok && d.ok) {
         setSentTo(d.phone ?? null);
         setPhase('sent');
+        onSent();
         return;
       }
       setError(ERRORS[d.reason ?? ''] ?? 'Something went wrong on our side. Try again in a moment.');
@@ -133,10 +137,10 @@ export default function SaveSheet({
           <MessageSquareText className="h-5 w-5 text-cyan-300" aria-hidden="true" />
         </span>
         <span id="lib-save-title" className="mt-3 block text-[20px] font-black leading-tight text-white">
-          Save your library
+          Save your progress
         </span>
         <span className="mt-1.5 block text-[14px] leading-relaxed text-white/65">
-          We’ll text you your link, so you can keep watching right up to your call. Your progress comes with it: {answered} questions answered so far.
+          We’ll text you your link, so everything you need to know about us is one tap away, right up to your call. You pick up right where you left off: {answered} questions answered so far.
         </span>
 
         {phase === 'sent' ? (
