@@ -25,12 +25,14 @@ Start with the 2-minute video here. The price and the questions owners ask are r
 Reply STOP to opt out.
 
 
-~447 characters with an 8-letter first name and a 19-character date,
-3 segments (459 is the cap). The link is ~218 of them: resume_url is a
-signed link (/api/advisory-pricing/resume?t=...&to=...), and the
-signature is what greets them by name and records what they watch. A
-first name over ~20 letters tips it to 4 segments. If you edit the copy,
-recount against the rendered link, not the tag.
+~303 characters with an 8-letter first name and a 19-character date,
+2 segments (306 is the cap for 2). The link is 75 of them: since
+2026-12-02 resume_url is the short link, www.nexli.net/library?t=<43>
+(lib/library-link), signed, which greets them by name and records what
+they watch. Contacts who booked before then keep the old ~218-character
+link until they book again or tap Save, which puts these at 3-4
+segments for them. If you edit the copy, recount against the rendered
+link, not the tag.
 
 "Reply CONFIRM" is the instruction the library repeats at the top of the
 page ("accept the calendar invite, or reply CONFIRM to our text"), so
@@ -46,8 +48,7 @@ Hi {{contact.first_name}}, Marcel at Nexli. We're on in two days. If you haven't
 {{contact.resume_url}}
 
 
-~436 characters with an 8-letter first name, 3 segments. A first name
-over ~30 letters tips it to 4.
+~293 characters with an 8-letter first name, 2 segments.
 
 The same promise as the 48h email's subject. That makes it persuasive
 rather than a pure reminder, so gate the step on
@@ -63,7 +64,7 @@ Hi {{contact.first_name}}, Marcel at Nexli. We're on {{contact.booking_start}}. 
 {{contact.resume_url}}
 
 
-~365 characters, 3 segments.
+~222 characters, 2 segments.
 
 If they tapped Save in the library, resume_url now carries their
 progress (the site rewrote it), so this link opens where they left off.

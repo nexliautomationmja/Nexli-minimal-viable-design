@@ -52,6 +52,21 @@ async function sign(payload: string): Promise<string> {
   return base64url(sig);
 }
 
+/**
+ * Raw HMAC-SHA256 of some bytes with the session secret. For the compact
+ * library-link token (lib/library-link), which packs its fields as bytes.
+ */
+export async function hmacBytes(data: Uint8Array): Promise<Uint8Array> {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(getSecret()),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  return new Uint8Array(await crypto.subtle.sign('HMAC', key, data));
+}
+
 /** Constant-time string compare. */
 function safeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
