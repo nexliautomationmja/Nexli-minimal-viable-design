@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// The booked objection emails: 16 between booking and the call, three a
+// The booked objection emails: 27 between booking and the call, three a
 // day, starting 24 hours after booking (Marcel, 2026-12-01: four a day at
 // first, then three "to be safe" for deliverability). They replace the
 // Booked Nurture series (email-templates/booked-nurture). The goal is to keep
@@ -16,8 +16,17 @@
 // THE ORDER IS THE PRIORITY. The four themes (will ads work for my firm,
 // the money, what it takes from me, trust) rotate, most pressing first, so
 // any run of emails in a row covers different doubts. The sequence stops on
-// the call day, and most calls come before all 16 have gone, so the ones a
-// prospect is likeliest to need come first.
+// the call day, and most calls come before all of them have gone, so the
+// ones a prospect is likeliest to need come first. 17-26 were added later
+// (Marcel, 2026-12-01: "10 more ... the videos or even some of the
+// carousels"), after the first 16, so those keep their numbers. So was 6b,
+// a second answer to email 6's question (Marcel: "add another for email
+// 6"): an `insert` sends in its place in this list but is numbered after the
+// email before it, so no other file is renumbered.
+//
+// NOT EVERY ANSWER IS A VIDEO. A carousel or a card works too: its preview
+// is its slides, screenshotted from the library (previews.ts), and its link
+// scrolls the library to it. Give those a `pill` and a `watch` line.
 //
 // SENT AS DANIELA (Marcel, 2026-12-01: "make it as if they're coming from
 // Daniela"). GHL's sender name is hers, and the copy is in her voice. She is
@@ -42,6 +51,7 @@
 import {
   AGENCY_ENGAGEMENT_HIGH,
   AGENCY_ENGAGEMENT_LOW,
+  AGENCY_LAUNCH_DAYS,
   AGENCY_MIN_AD_BUDGET,
   AGENCY_PERFORMANCE_PERCENT,
   AGENCY_RETAINER_MONTHLY,
@@ -49,6 +59,13 @@ import {
   PERFORMANCE_SIMPLE_RULE,
   usd,
 } from '@/lib/agency-offer';
+import { AD_SPEND, MONTHLY_TOTAL, PLAN_FEE, SCENARIOS, chain, times } from '@/lib/see-the-math';
+
+/** See the Math's three scenarios, one line each, as its library card's caption gives them. */
+const SCENARIO_LINES = SCENARIOS.map((s) => {
+  const c = chain(s);
+  return `${s.label}: ${c.bookedCalls} booked calls, ${c.callsHeld} held, ${c.clients} new clients. ${usd(c.newFees)} in new fees, ${times(c.multiple)} the whole monthly bill.`;
+});
 
 export type Theme = 'ads' | 'money' | 'effort' | 'trust';
 
@@ -66,6 +83,12 @@ export interface ObjectionEmail {
   lead: string;
   /** The button. */
   button: string;
+  /** A carousel or card only: the label on its preview (plain ASCII, it is drawn on the GIF). */
+  pill?: string;
+  /** A carousel or card only: the link text under the preview. */
+  watch?: string;
+  /** Added between two others: numbered after the one before it (6b), so no file is renumbered. */
+  insert?: boolean;
 }
 
 /** In send order: day 1 is 1–4, day 2 is 5–8, and so on. */
@@ -97,6 +120,8 @@ export const SERIES: ObjectionEmail[] = [
     ],
     lead: 'Every number, on five slides.',
     button: 'See the price',
+    pill: 'THE PRICE',
+    watch: 'Swipe through the price',
   },
   {
     post: 'agencies-dont-want-this',
@@ -150,6 +175,23 @@ export const SERIES: ObjectionEmail[] = [
     ],
     lead: 'The math, in half a minute.',
     button: 'Watch my answer',
+  },
+  {
+    // 6b: email 6's question again, answered with the scenarios.
+    post: 'see-the-math',
+    theme: 'money',
+    insert: true,
+    subject: `Is ${usd(AGENCY_RETAINER_MONTHLY)} a month worth it?`,
+    preheader: `What ${usd(AD_SPEND)} a month in ads can turn into, worked out three ways.`,
+    body: [
+      `Fair question. The whole monthly bill is our fee and your ads: ${usd(MONTHLY_TOTAL)}. So here’s what ${usd(AD_SPEND)} a month in ads can turn into, from one ${usd(PLAN_FEE)} plan per client, with every step rounded down.`,
+      ...SCENARIO_LINES,
+      'These are examples, not promises, and every assumption is written down. On your call, Marcel runs them with your own fees.',
+    ],
+    lead: 'Three scenarios, every assumption shown.',
+    button: 'See the math',
+    pill: 'THE MATH',
+    watch: 'See the scenarios',
   },
   {
     post: 'who-does-what',
@@ -279,6 +321,147 @@ export const SERIES: ObjectionEmail[] = [
       'You’ve had exactly that from me these past few days. It’s what your prospects would get from you, with a presenter cast for your firm.',
     ],
     lead: 'The strategy you’ve been watching work.',
+    button: 'Watch my answer',
+  },
+
+  // ── 17–26, added later: one of each theme per round again ──────────────
+  {
+    post: 'never-one-ad',
+    theme: 'ads',
+    subject: 'What happens when an ad stops working?',
+    preheader: 'One perfect ad is a guess. Several at once is a test.',
+    body: [
+      'Every ad wears out. One that runs for months gets tired, and tired ads get expensive.',
+      'So we never run just one. Several angles run at once: the ones bringing in calls get more of the budget, new ones are tested against them, and what isn’t working is paused, with the reason in your weekly update. The creative is refreshed typically every 7 to 14 days.',
+      'And you never write a script or film a frame.',
+    ],
+    lead: 'A month inside the account, in four slides.',
+    button: 'See how it works',
+    pill: 'HOW WE RUN ADS',
+    watch: 'Swipe through it',
+  },
+  {
+    post: 'included',
+    theme: 'money',
+    subject: 'What exactly am I paying for?',
+    preheader: 'Everything, for one monthly fee. Here’s the list.',
+    body: [
+      'Everything, for one monthly fee, with no setup fee. We don’t sell the pieces separately, because they don’t work separately.',
+      'Built for you: a custom website on your own domain, your branded client portal, engagement letters with legally binding e-signature, tax organizers that chase the documents, and invoicing with online payments.',
+      'Run for you: secure client messaging, AI automations for intake, follow-up and reminders, your own AI avatar, ad creative refreshed typically every 7 to 14 days, and the Meta campaigns, built, run and reported on.',
+    ],
+    lead: 'The whole list, in three slides.',
+    button: 'See what’s included',
+    pill: 'WHAT YOU GET',
+    watch: 'Swipe through it',
+  },
+  {
+    post: 'first-21-days',
+    theme: 'effort',
+    subject: 'How long until it’s up and running?',
+    preheader: `About ${AGENCY_LAUNCH_DAYS} days. Here’s what happens when.`,
+    body: [
+      `About ${AGENCY_LAUNCH_DAYS} days. On day 0 you sign and pay the first month, ${usd(AGENCY_RETAINER_MONTHLY)}, with no setup fee. On days 1 to 3 we collect your logo, bios, services, ad account and domain. That’s the only part that needs you.`,
+      `By day ${AGENCY_LAUNCH_DAYS}, everything is live: the website, the client portal, the funnel, the automations, the texting registration and invoicing. Then the campaigns run, and a report every week shows you the pace.`,
+      'The variable is how fast your assets come back, plus Meta’s and the phone carriers’ own reviews, which nobody controls.',
+    ],
+    lead: `The first ${AGENCY_LAUNCH_DAYS} days, step by step.`,
+    button: 'See the timeline',
+    pill: `THE FIRST ${AGENCY_LAUNCH_DAYS} DAYS`,
+    watch: 'Swipe through it',
+  },
+  {
+    post: 'what-you-own',
+    theme: 'trust',
+    subject: 'What do I keep if we part ways?',
+    preheader: 'Everything but the ad creative.',
+    body: [
+      'Everything but the ad creative. The website, the client portal, the funnel and the automations we build are yours, along with your domain, your content, your ad account and your client data. You pay your hosting provider directly, so none of it sits on our bill.',
+      'The ad creative we make for your campaigns, the videos and images, stays ours. What the monthly pays for is the work: keeping the system maintained, changing it as it needs it, and running the campaigns. If you leave, that work stops. The system stays yours.',
+    ],
+    lead: 'What’s yours, in one card.',
+    button: 'See what you own',
+    pill: 'WHAT YOU OWN',
+    watch: 'Read it in your library',
+  },
+  {
+    post: 'creative-targets',
+    theme: 'ads',
+    subject: 'How do the ads find the right people?',
+    preheader: 'The creative does the targeting.',
+    body: [
+      'The creative does the targeting. The video, the photo and the copy underneath tell Meta who an ad is for, and Meta puts it in front of them.',
+      'Meta’s Andromeda update tends to favor advertisers who feed it lots of fresh creative, so yours is refreshed typically every 7 to 14 days, depending on performance.',
+    ],
+    lead: 'How Meta decides who sees your ads.',
+    button: 'Watch my answer',
+  },
+  {
+    post: 'tax-planning-first',
+    theme: 'money',
+    subject: 'Why not just raise our fees?',
+    preheader: 'A planning client is worth far more than a returns client.',
+    body: [
+      'Going from $1 million to $10 million is often easier than going from zero to $1 million. If your firm has flatlined, it’s rarely a talent problem. It’s a system problem.',
+      'That’s why the system leads with tax planning as your acquisition strategy, not one more service on the menu. A planning client is worth far more than a returns client, and usually stays for bookkeeping and payroll too.',
+    ],
+    lead: 'Why the system starts with tax planning.',
+    button: 'Watch my answer',
+  },
+  {
+    post: 'call-prep',
+    theme: 'effort',
+    subject: 'Is the call just a sales pitch?',
+    preheader: 'No pitch. Here’s how to get the most from it.',
+    body: [
+      'No pitch. By the time you’re on with Marcel, you’ve seen the system, the math and the price. If it’s a fit, the only question left is when you’d like to start.',
+      'Three things make the call about your firm instead of the basics. Bring your numbers: your average engagement fee, what you spend on ads now, and how many new clients you could take on this year. Bring whoever signs. And bring the questions your library didn’t answer.',
+    ],
+    lead: 'How to get the most from your call.',
+    button: 'See the call prep',
+    pill: 'YOUR CALL',
+    watch: 'Swipe through it',
+  },
+  {
+    post: 'security',
+    theme: 'trust',
+    subject: 'Is my clients’ data safe?',
+    preheader: 'Encrypted at rest. Encrypted in transit.',
+    body: [
+      'In the client portal, documents are encrypted with AES-256 at rest and TLS in transit, the same standard banks use. It’s built to the GLBA/FTC Safeguards and IRS Publication 4557 requirements for tax professionals, and access is per client, so one of your clients can never see another one.',
+      'What that doesn’t mean: we’re not your compliance department. Your WISP, your retention policy and who on your team gets access are yours to set, and we build around whatever you already have.',
+    ],
+    lead: 'How your clients’ data is protected.',
+    button: 'See the details',
+    pill: 'CLIENT DATA',
+    watch: 'Read it in your library',
+  },
+  {
+    post: 'own-avatar',
+    theme: 'ads',
+    subject: 'Won’t I look like every other firm?',
+    preheader: 'Not with a face no other client’s ads use.',
+    body: [
+      'Most agencies run the same ads for every client: same people, same ad, a different firm’s name on it. Firms that look the same get priced the same.',
+      'Your firm gets its own AI avatar instead. While you’re a client, no other client’s ads use it. We cast it from your firm, your market and the clients you want, because who appears in an ad changes who Meta shows it to.',
+      'Like me, every avatar is AI-generated, and nobody at your firm films anything.',
+    ],
+    lead: 'Why your firm gets its own face.',
+    button: 'See why',
+    pill: 'YOUR AVATAR',
+    watch: 'Swipe through it',
+  },
+  {
+    post: 'its-a-risk',
+    theme: 'trust',
+    subject: 'It feels like a big risk',
+    preheader: 'It is. Here’s a better way to weigh it.',
+    body: [
+      'It is a risk to get started, and I won’t pretend otherwise. There are no guarantees here, and be careful of anyone who offers one.',
+      'The better question is where you want the firm to be in 6 to 12 months, and what’s really holding it back. That’s what my answer is about.',
+      'Bring your answer to your call with Marcel.',
+    ],
+    lead: 'Where do you want the firm in a year?',
     button: 'Watch my answer',
   },
 ];
