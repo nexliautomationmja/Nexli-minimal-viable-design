@@ -24,13 +24,11 @@
 
 import { formatBookingStart } from '@/lib/booking-time';
 import { sendCAPIEvent } from '@/lib/meta-capi';
-import { createDemoToken } from '@/lib/demo-session';
+import { libraryLink } from '@/lib/library-link';
 import { syncContactToGhl } from '@/lib/ghl-sync';
-import { AFTER_BOOKING_PATH, TAG_CALL_BOOKED, VSL_CALL_NAME } from '@/lib/demo-config';
+import { TAG_CALL_BOOKED, VSL_CALL_NAME } from '@/lib/demo-config';
 import {
   ADVISORY_PRODUCT_NAME,
-  ANGLE_PARAM,
-  ROAS_BONUS_PARAM,
   vslIncludesRoasCalculator,
   TAG_ADVISORY_BOOKED,
   TAG_ADVISORY_BUYER,
@@ -128,39 +126,26 @@ export async function recordAdvisoryBooking(b: AdvisoryBooking): Promise<void> {
   }
 
   /**
-   * Back to the confirmation page, from an email, on any device.
+   * Their library, from any email or text, on any device: resume_url on
+   * the contact, and in the booking webhook.
    *
-   * Points at booking-confirmed B — the long version, with the website,
-   * the portal, the ad library, the diagram and the price. That page is
-   * the whole pre-call brief, and the single most useful thing a reminder
-   * email can link to: "here is everything again before we speak".
-   *
-   * The first name rides along in `to` so the page still greets them;
-   * without it they get the generic heading. The resume route only
-   * accepts same-origin paths, and a query string on one is fine.
+   * The short link since 2026-12-02 (lib/library-link, app/library):
+   * www.nexli.net/library?t=<43 characters>, instead of the ~218-character
+   * /api/advisory-pricing/resume?t=…&to=…, which still works for the links
+   * already out. The token carries the lead, their VSL (so the library opens
+   * on its questions) and whether to show the ROAS calculator card (a
+   * booking from the Agency VSL's calendar promises it:
+   * vslIncludesRoasCalculator); the route looks up their first name when
+   * they tap it.
    *
    * Signed and time-limited on the same 30-day clock as the session
    * cookie, so a reminder sent inside the usual booking window always
-   * works. Written to the contact as well as sent in the webhook, so a
-   * workflow built later can still use it.
-   *
-   * A booking from the Agency VSL's calendar adds ?roas=1, so the page
-   * keeps showing the ROAS calculator card that booking promised
-   * (vslIncludesRoasCalculator in lib/advisory-config).
-   *
-   * Any VSL booking adds ?angle=, so the library opens on that VSL's
-   * questions (ANGLE_PARAM).
+   * works. The objection emails append &play=<post> to it.
    */
-  const resumeQuery = new URLSearchParams();
-  if (lead?.firstName) resumeQuery.set('name', lead.firstName);
-  if (direct && vslIncludesRoasCalculator(angle)) resumeQuery.set(ROAS_BONUS_PARAM, '1');
-  if (angle) resumeQuery.set(ANGLE_PARAM, angle);
-  const resumeQs = resumeQuery.toString();
-  // The library since 2026-12-01 (AFTER_BOOKING_PATH), like the redirect.
-  const resumeTo = `${AFTER_BOOKING_PATH}${resumeQs ? `?${resumeQs}` : ''}`;
-  const resumeUrl = `${SITE_URL}/api/advisory-pricing/resume?t=${encodeURIComponent(
-    await createDemoToken(leadId),
-  )}&to=${encodeURIComponent(resumeTo)}`;
+  const resumeUrl = await libraryLink(leadId, {
+    angle,
+    roas: direct && vslIncludesRoasCalculator(angle),
+  });
 
   if (lead?.email) {
     await syncContactToGhl({
@@ -261,7 +246,13 @@ export async function recordAdvisoryBooking(b: AdvisoryBooking): Promise<void> {
   const webhook =
     process.env.GHL_ADVISORY_BOOKING_WEBHOOK_URL || process.env.GHL_QUALIFICATION_WEBHOOK_URL;
   if (webhook) {
-    fetch(webhook, {
+    // AWAITED, with a timeout (2026-12-02). It used to be fire-and-forget,
+    // and a serverless function can be frozen once its response is sent,
+    // dropping the request; this webhook is what starts the GHL booking flow
+    // (confirmation, reminders, the objection emails), so a dropped one
+    // means a booker hears nothing. A failure is logged with GHL's answer:
+    // a stale trigger URL (the trigger re-created in GHL) shows up here.
+    const res = await fetch(webhook, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -303,7 +294,15 @@ export async function recordAdvisoryBooking(b: AdvisoryBooking): Promise<void> {
           : {}),
         submitted_at: new Date().toISOString(),
       }),
-    }).catch(() => {});
+      signal: AbortSignal.timeout(8000),
+    }).catch((err: unknown) => {
+      console.error(`[Advisory Booked] GHL booking webhook failed for lead ${leadId}: ${err instanceof Error ? err.message : String(err)}`);
+      return null;
+    });
+    if (res && !res.ok) {
+      const text = await res.text().catch(() => '');
+      console.error(`[Advisory Booked] GHL booking webhook answered ${res.status} for lead ${leadId}: ${text.slice(0, 300)}`);
+    }
   } else {
     console.warn('[Advisory Booked] no GHL booking webhook configured — skipping GHL webhook');
   }
