@@ -389,6 +389,11 @@ const QUESTION_REELS = {
   // that every booking lands here. Ends "more details on your call are
   // right below this video", so one-thing-first sits right under it.
   welcome: reel('cMrM902jpn4cfaoTwRr6bzjHlOJ00m00602j00yHz4yHyAWo', 'Library — welcome', 109.7, REEL_POSTER),
+  // Marcel, 2026-12-02: "Should I wait for tax season". On screen: "Should I
+  // wait until tax season to invest?" Daniela, tough love: waiting for the
+  // tax-season cash is why the firm is stuck; it gets built when you stop
+  // waiting. No prices or numbers in it.
+  waitForTaxSeason: reel('amsfi64KsPoch3AIiTgHa3IobwphYCdoUCv1QF00AQqE', 'Library — wait for tax season', 38.4, REEL_POSTER),
 };
 
 // ── Topics: what each post is about, in the order a sale answers them ────
@@ -1008,6 +1013,16 @@ Your website, on your own domain. Your branded client portal. Your AI avatar, th
     caption: '“Couldn’t I just run the ads myself, or have someone in the office do it?” Daniela’s answer, in 20 seconds.',
     answers: 'Can’t I do this myself?',
   },
+  {
+    // Its caption follows what the reel says (read from its burned-in captions).
+    id: 'wait-for-tax-season',
+    topic: 'price',
+    author: { kind: 'daniela' },
+    media: QUESTION_REELS.waitForTaxSeason,
+    caption:
+      '“Can’t I just wait until tax season is over?” Daniela’s answer to the owner asking it: no. That exact thinking is why the firm is stuck where it is.\n\nTax season hits, the cash comes in, you’re a little liquid, and everything gets pushed off again. Another year the firm doesn’t grow the way you want, and still can’t run without you.\n\nThe firm that runs without you doesn’t get built after tax season. It gets built when you stop waiting.',
+    answers: 'Should I wait until after tax season?',
+  },
 
   // ── Trust ───────────────────────────────────────────────────────────────
   {
@@ -1345,6 +1360,14 @@ export const QUESTIONS: LibraryQuestion[] = [
     // longer sits under this question; it stays in Trust.
     text: 'I’ve been burned by an agency before. How do I know you’re going to actually deliver?',
     answers: ['will-you-deliver', 'five-questions'],
+  },
+  {
+    id: 'wait',
+    group: 'shared',
+    // Marcel, 2026-12-02, with Daniela's reel made for it. Last of the
+    // shared questions: it's the "why now" once everything else is answered.
+    text: 'Should I wait until tax season is over to invest?',
+    answers: ['wait-for-tax-season'],
   },
 ];
 
