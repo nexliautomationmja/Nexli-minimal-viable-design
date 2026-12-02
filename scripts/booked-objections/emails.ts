@@ -44,11 +44,17 @@ function videoOf(p: LibraryPost) {
 }
 
 /** What the preview plays, in words: the line under it and the image's alt text. */
-function watchLine(post: LibraryPost): { link: string; rest: string; len: string; alt: string } {
+function watchLine(post: LibraryPost, e: ObjectionEmail): { link: string; rest: string; len: string; alt: string } {
   const v = videoOf(post);
   if (!v) {
+    // A carousel or a card: series.ts names it (`watch`, `pill`).
     const n = post.media.kind === 'carousel' ? post.media.slides.length : 1;
-    return { link: 'Swipe through the price', rest: ' in your library.', len: `${n} slides`, alt: `The price, on ${n} slides: tap to open it in your library` };
+    const what = (e.pill ?? 'it').toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
+    const link = e.watch ?? (n > 1 ? 'Swipe through it' : 'Read it in your library');
+    const where = /library/.test(link) ? '.' : ' in your library.';
+    return n > 1
+      ? { link, rest: where, len: `${n} slides`, alt: `${what}, on ${n} slides: tap to open it in your library` }
+      : { link, rest: where, len: '', alt: `${what}: tap to open it in your library` };
   }
   const len = clock(v.seconds ?? (v.end ?? 0) - (v.start ?? 0));
   if (post.author.kind === 'daniela') {
@@ -60,7 +66,7 @@ function watchLine(post: LibraryPost): { link: string; rest: string; len: string
 /** The headline: the objection, in their voice. */
 const quoted = (s: string) => `“${s}${/[.?!]$/.test(s) ? '' : '.'}”`;
 
-async function render(e: ObjectionEmail, n: number): Promise<string> {
+async function render(e: ObjectionEmail, n: number, label: string): Promise<string> {
   const post = POSTS.find((p) => p.id === e.post);
   if (!post) throw new Error(`no post ${e.post}`);
   const gif = path.join(GIFS, `${e.post}.gif`);
@@ -69,7 +75,7 @@ async function render(e: ObjectionEmail, n: number): Promise<string> {
   const shownHeight = Math.round((height * SHOWN) / width);
   const day = Math.floor(n / PER_DAY) + 1;
   const href = `{{contact.resume_url}}&amp;play=${e.post}`;
-  const w = watchLine(post);
+  const w = watchLine(post, e);
   const p = (text: string, last = false) =>
     `              <p style="margin: 0${last ? '' : ' 0 16px 0'}; font-size: 17px; line-height: 1.65; color: #b4bcc8;">\n                ${esc(text)}\n              </p>`;
 
@@ -83,7 +89,7 @@ async function render(e: ObjectionEmail, n: number): Promise<string> {
   <title>${esc(e.subject)}</title>
 </head>
 <!--
-  ${n + 1} OF 16 in the booked objection series, about day ${day} of the
+  EMAIL ${label.replace(/^0/, '')}, sent ${n + 1} of ${SERIES.length} in the booked objection series, about day ${day} of the
   sends (three a day, from 24 hours after booking). Subject:
   ${esc(e.subject)}
 
@@ -139,7 +145,7 @@ async function render(e: ObjectionEmail, n: number): Promise<string> {
           <tr>
             <td align="center" style="padding: 0 0 36px 0;">
               <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #8b94a3; text-align: center;">
-                <a href="${href}" target="_blank" style="color: #22d3ee; font-weight: 700; text-decoration: none;">&#9654;&#xFE0E;&nbsp; ${esc(w.link)}</a>${esc(w.rest)} <span style="white-space: nowrap;">${esc(w.len)}</span>
+                <a href="${href}" target="_blank" style="color: #22d3ee; font-weight: 700; text-decoration: none;">&#9654;&#xFE0E;&nbsp; ${esc(w.link)}</a>${esc(w.rest)}${w.len ? ` <span style="white-space: nowrap;">${esc(w.len)}</span>` : ''}
               </p>
             </td>
           </tr>
@@ -223,10 +229,14 @@ ${e.body.map((t, i) => p(t, i === e.body.length - 1)).join('\n')}
 
 async function main() {
   fs.mkdirSync(OUT, { recursive: true });
+  // Numbers stay put when an email is inserted: it takes the number before
+  // it plus "b" (06b), and the ones after keep theirs.
+  let num = 0;
   for (const [i, e] of SERIES.entries()) {
-    const file = path.join(OUT, `${String(i + 1).padStart(2, '0')}-${e.post}.html`);
-    fs.writeFileSync(file, await render(e, i));
-    console.log(`| ${i + 1} | ${Math.floor(i / PER_DAY) + 1} | \`${path.basename(file)}\` | ${e.subject} | ${e.post} |`);
+    const label = e.insert ? `${String(num).padStart(2, '0')}b` : String(++num).padStart(2, '0');
+    const file = path.join(OUT, `${label}-${e.post}.html`);
+    fs.writeFileSync(file, await render(e, i, label));
+    console.log(`| ${label.replace(/^0/, '')} | ${Math.floor(i / PER_DAY) + 1} | \`${path.basename(file)}\` | ${e.subject} | ${e.post} |`);
   }
 }
 

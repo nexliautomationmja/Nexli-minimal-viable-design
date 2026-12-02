@@ -27,10 +27,13 @@
 // Each carries the call-prep % at that moment, and they are stamped a
 // millisecond apart so the portal lists them in order.
 //
-// NEVER TEST ROWS: DATABASE_URL in .env.local is the live database the
-// portal reads. Outside a production deploy, libraryWritesEnabled() is false
-// and the sync is worked out and logged instead of written. Reads still run.
-// LIBRARY_TRACKING_WRITES=1 forces writes (a Neon branch), =0 stops them.
+// NEVER TEST ROWS. Outside a production deploy, libraryWritesEnabled() is
+// false and the sync is worked out and logged instead of written. Reads
+// still run. LIBRARY_TRACKING_WRITES=1 forces writes (a Neon branch), =0
+// stops them. WHICH DATABASE IS LIVE: the production DATABASE_URL in Vercel
+// (the one the portal's production also uses), NOT .env.local's, which
+// points at an older database (checked 2026-12-01). Schema changes go to the
+// Vercel production URL: `vercel env pull --environment=production`.
 // ---------------------------------------------------------------------------
 import { and, eq, isNull } from 'drizzle-orm';
 import { libraryLayout } from '@/components/library/order';

@@ -8,14 +8,16 @@
 // shows. Outlook on Windows shows only a GIF's first frame, so that frame
 // has to work alone.
 //
-// The price is a carousel, not a video. Its preview is its five slides,
-// screenshotted from the library on the dev server, one after another.
+// A carousel or a card (the price, what's included, what you own…) is not a
+// video. Its preview is its slides, screenshotted from the library on the
+// dev server one after another, with its `pill` (series.ts) and the slide
+// count drawn on; a card is one still frame.
 //
 //   npx tsx scripts/booked-objections/previews.ts [post ids…]
 //
 // Writes public/email/objections/<post id>.gif. They load in the emails from
-// nexli.net, so deploy before pasting the emails into GHL. The price needs
-// the dev server running (localhost:3000).
+// nexli.net, so deploy before pasting the emails into GHL. Carousels and
+// cards need the dev server running (localhost:3000).
 // ---------------------------------------------------------------------------
 import fs from 'node:fs';
 import path from 'node:path';
@@ -64,7 +66,7 @@ html,body{margin:0;background:transparent}
 .play:after{content:"";position:absolute;left:50%;top:50%;margin:-19px 0 0 -10px;border-style:solid;border-width:19px 0 19px 33px;border-color:transparent transparent transparent #2563eb}
 .pill{position:absolute;bottom:20px;font:800 16px -apple-system,'Segoe UI',Roboto,Arial,sans-serif;letter-spacing:.04em;color:#fff;background:rgba(2,6,23,.72);border:1.5px solid rgba(255,255,255,.18);border-radius:999px;padding:7px 14px}
 .l{left:18px;color:#67e8f9}.r{right:18px}
-</style></head><body><div class="wrap">${play ? '<div class="shade"></div><div class="play"></div>' : ''}<div class="pill l">${left}</div><div class="pill r">${right}</div><div class="frame"></div></div></body></html>`;
+</style></head><body><div class="wrap">${play ? '<div class="shade"></div><div class="play"></div>' : ''}<div class="pill l">${left}</div>${right ? `<div class="pill r">${right}</div>` : ''}<div class="frame"></div></div></body></html>`;
 }
 
 async function overlay(b: Browser, left: string, right: string, play: boolean, h = H): Promise<Buffer> {
@@ -114,10 +116,9 @@ async function videoPreview(b: Browser, post: LibraryPost) {
   }
 }
 
-/** The price carousel's five slides, from the library as a phone shows it. */
-async function carouselPreview(b: Browser, post: LibraryPost) {
-  if (post.media.kind !== 'carousel') throw new Error(`${post.id} is not a carousel`);
-  const count = post.media.slides.length;
+/** A carousel's slides, or a card, from the library as a phone shows it. */
+async function slidesPreview(b: Browser, post: LibraryPost, pill: string) {
+  const count = post.media.kind === 'carousel' ? post.media.slides.length : 1;
   const p = await b.newPage();
   // Keep the run out of the site's analytics, Meta and the library tracking.
   await p.setRequestInterception(true);
@@ -125,9 +126,9 @@ async function carouselPreview(b: Browser, post: LibraryPost) {
   await p.setViewport({ width: W, height: 900, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   await p.goto(`${DEV}/educational-library#p-${post.id}`, { waitUntil: 'networkidle2', timeout: 120_000 });
   await new Promise((r) => setTimeout(r, 1500));
-  const box = await p.$(`#p-${post.id} [aria-roledescription="slide"]`);
-  if (!box) throw new Error('carousel not found');
-  const media = await box.evaluateHandle((el) => el.parentElement!.parentElement!);
+  // PostCard's media box (ref={box}): the slides, their counter and link bar.
+  const media = await p.$(`#p-${post.id} div.relative.mx-auto.overflow-hidden.bg-black`);
+  if (!media) throw new Error(`${post.id}: media not found`);
   const rect = await media.evaluate((el) => {
     // Anything pinned to the screen would sit over the slides: the page's
     // sticky header, and the dev server's Next.js badge (in a shadow root).
@@ -141,20 +142,28 @@ async function carouselPreview(b: Browser, post: LibraryPost) {
     return { w: Math.round(r.width), h: Math.round(r.height) };
   });
   const h = Math.round((rect.h * W) / rect.w);
-  const over = await overlay(b, 'THE PRICE', `${count} SLIDES`, false, h);
+  const over = await overlay(b, pill, count > 1 ? `${count} SLIDES` : '', false, h);
   const frames: Buffer[] = [];
   for (let i = 0; i < count; i++) {
-    await media.evaluate((el, n) => {
-      const track = el.querySelector('.snap-x') as HTMLElement;
-      track.scrollTo({ left: n * track.clientWidth, behavior: 'instant' as ScrollBehavior });
-    }, i);
-    await new Promise((r) => setTimeout(r, 900));
-    const shot = Buffer.from(await (media as any).screenshot({ type: 'png' }));
+    if (count > 1) {
+      await media.evaluate((el, n) => {
+        const track = el.querySelector('.snap-x') as HTMLElement;
+        track.scrollTo({ left: n * track.clientWidth, behavior: 'instant' as ScrollBehavior });
+      }, i);
+    }
+    await new Promise((r) => setTimeout(r, 1200));
+    const shot = Buffer.from(await media.screenshot({ type: 'png' }));
     frames.push(await sharp(shot).resize(W, h, { fit: 'cover' }).composite([{ input: over }]).png().toBuffer());
   }
   await p.close();
+  const out = path.join(OUT, `${post.id}.gif`);
+  if (frames.length === 1) {
+    await sharp(frames[0]).gif({ colours: 160, effort: 10, dither: 0.8 }).toFile(out);
+    console.log(path.basename(out), '1 frame', Math.round(fs.statSync(out).size / 1024), 'KB');
+    return;
+  }
   // Two seconds a slide, the first a little longer.
-  await writeGif(frames, frames.map((_, i) => (i === 0 ? 2600 : 2000)), path.join(OUT, `${post.id}.gif`));
+  await writeGif(frames, frames.map((_, i) => (i === 0 ? 2600 : 2000)), out);
 }
 
 async function main() {
@@ -166,8 +175,10 @@ async function main() {
     for (const id of ids) {
       const post = POSTS.find((x) => x.id === id);
       if (!post) throw new Error(`no post ${id}`);
+      const e = SERIES.find((x) => x.post === id)!;
       if (videoOf(post)) await videoPreview(b, post);
-      else await carouselPreview(b, post);
+      else if (e.pill) await slidesPreview(b, post, e.pill);
+      else throw new Error(`${id} has no video: give it a pill and a watch line in series.ts`);
     }
   } finally {
     await b.close();
