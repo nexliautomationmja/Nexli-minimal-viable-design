@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// The booked objection emails: 27 between booking and the call, three a
+// The booked objection emails: 28 between booking and the call, three a
 // day, starting 24 hours after booking (Marcel, 2026-12-01: four a day at
 // first, then three "to be safe" for deliverability). They replace the
 // Booked Nurture series (email-templates/booked-nurture). The goal is to keep
@@ -19,10 +19,11 @@
 // the call day, and most calls come before all of them have gone, so the
 // ones a prospect is likeliest to need come first. 17-26 were added later
 // (Marcel, 2026-12-01: "10 more ... the videos or even some of the
-// carousels"), after the first 16, so those keep their numbers. So was 6b,
+// carousels"), after the first 16, so those keep their numbers. So were 6b,
 // a second answer to email 6's question (Marcel: "add another for email
-// 6"): an `insert` sends in its place in this list but is numbered after the
-// email before it, so no other file is renumbered.
+// 6"), and 2b, how the system works (2026-12-02): an `insert` sends in its
+// place in this list but is numbered after the email before it, so no
+// other file is renumbered.
 //
 // NOT EVERY ANSWER IS A VIDEO. A carousel or a card works too: its preview
 // is its slides, screenshotted from the library (previews.ts), and its link
@@ -124,6 +125,29 @@ export const SERIES: ObjectionEmail[] = [
     button: 'See the price',
     pill: 'THE PRICE',
     watch: 'Swipe through the price',
+  },
+  {
+    // 2b (Marcel, 2026-12-02: "the how it works as an email"): the system
+    // carousel (website, portal, AI avatar, ads), sent right after the
+    // price, as it sits right after the price in the library. Email 18
+    // answers "What exactly am I paying for?" with the list; this one walks
+    // through how the pieces work for a new client, in the order they meet
+    // them.
+    post: 'the-system',
+    theme: 'ads',
+    insert: true,
+    subject: 'How does this actually work?',
+    preheader: 'The whole system, in the order a new client meets it.',
+    body: [
+      'Most owners can picture an ad. Fewer can picture everything between someone seeing it and signing with your firm. So here’s the whole system, in the order a new client meets it.',
+      'Your ads come first: several angles at once, fronted by your firm’s own AI avatar, so nobody at your firm films a thing. The spend goes to whichever angle is bringing in calls, and the creative is refreshed typically every 7 to 14 days.',
+      'The owners they reach land on your website, on your own domain, where a qualifier screens them before they reach your calendar. Once they book, they get a library like the one you’re in. And once they’re a client, your branded client portal is where they sign, upload their documents and pay.',
+      'Each slide in your library links to its part, so you can click through the website and try the portal yourself before your call.',
+    ],
+    lead: 'The whole system, in four slides.',
+    button: 'See how it works',
+    pill: 'HOW IT WORKS',
+    watch: 'Swipe through it',
   },
   {
     post: 'agencies-dont-want-this',
