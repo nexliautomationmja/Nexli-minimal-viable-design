@@ -15,8 +15,10 @@
 //
 // THE TOP IS THE SAME FOR EVERYONE (FEED_LEAD, 2026-12-01): the welcome
 // (first on the page, above the circles), the price carousel with its link
-// to the full pricing on /booking-confirmed-b, "Cold ads don't work unless
-// you do this", then an example ad. The price came off the VSLs that day.
+// to the full pricing on /booking-confirmed-b, the system carousel (What
+// you get, third since 2026-12-02), "Cold ads don't work unless you do
+// this", then the avatars and an example ad. The price came off the VSLs
+// on 2026-12-01.
 //
 // AFTER THE TOP, THE ORDER IS SET BY THE PROSPECT'S QUESTIONS (Marcel, 2026-11-30). Each
 // VSL leaves a firm owner with different questions, so the feed opens on
@@ -680,8 +682,8 @@ export const POSTS: LibraryPost[] = [
     // portal, the avatar system and the ads... so they see the system
     // that's built for them"). Each slide's link opens its numbered part of
     // /booking-confirmed-b (01 to 04), where they can click through it, and
-    // where the visit is tracked. Right after Jasmine's ad at the top of
-    // the feed (FEED_LEAD).
+    // where the visit is tracked. Third in the feed for everyone, right
+    // after the price (FEED_LEAD, 2026-12-02).
     id: 'the-system',
     topic: 'build',
     author: { kind: 'nexli' },
@@ -1187,15 +1189,16 @@ Your website, on your own domain. Your branded client portal. Your AI avatar, th
 // don't work unless you do this' 6. the AI avatars, Daniela explaining it
 // 7. the following videos after that." So: the welcome (above the circles
 // and the call prep, so it is what they watch); the price carousel (it links
-// to the full pricing on /booking-confirmed-b); Daniela's "Cold ads don't
+// to the full pricing on /booking-confirmed-b); the system built for them
+// (website, portal, avatar, ads), one slide each, each linking to its part
+// of /booking-confirmed-b, third since Marcel moved it up (2026-12-02: "the
+// 3rd post should show the 'what you get' post"); Daniela's "Cold ads don't
 // work unless you do this" (the show-up reel); Daniela on the AI avatars,
-// the 30-avatar carousel, then Jasmine's polarizing ad; then the system
-// built for them (website, portal, avatar, ads), one slide each, each
-// linking to its part of /booking-confirmed-b. Each run carries
+// the 30-avatar carousel, then Jasmine's polarizing ad. Each run carries
 // the question it answers, once (components/library/order.ts); everything
 // after follows the prospect's questions.
 
-export const FEED_LEAD = ['welcome', 'the-price', 'show-up', 'agencies-dont-want-this', 'meet-the-avatars', 'ad-filers-not-planners', 'the-system'];
+export const FEED_LEAD = ['welcome', 'the-price', 'the-system', 'show-up', 'agencies-dont-want-this', 'meet-the-avatars', 'ad-filers-not-planners'];
 
 // ── The story circles ──────────────────────────────────────────────────────
 //
