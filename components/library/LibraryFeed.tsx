@@ -32,8 +32,9 @@
 // then accept the invite or reply CONFIRM), the welcome video, the four
 // story circles, the call-prep card with a green shimmer so nobody misses
 // it, then the rest of FEED_LEAD: the price carousel (linking to the full
-// pricing on /booking-confirmed-b), "Cold ads don't work unless you do
-// this", Daniela on the AI avatars, the avatar carousel and Jasmine's ad.
+// pricing on /booking-confirmed-b), the system carousel (What you get),
+// "Cold ads don't work unless you do this", Daniela on the AI avatars, the
+// avatar carousel and Jasmine's ad.
 // The video comes first so it is what they watch.
 //
 // THE STORY CIRCLES (STORIES: Start here, The price, The AI avatars, What
