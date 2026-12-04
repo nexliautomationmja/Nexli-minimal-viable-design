@@ -4,9 +4,10 @@
 // functions over the page's props; LibraryFeed draws the result.
 //
 // EVERYONE starts on FEED_LEAD (Marcel, 2026-12-01): the welcome, the price,
-// the system carousel (What you get, third since 2026-12-02), "Cold ads
-// don't work unless you do this", Daniela on the AI avatars, the avatar
-// carousel, Jasmine's ad. A question whose essential answer is in
+// the system carousel (What you get, third since 2026-12-02), the ads
+// carousel (four AI avatars' ads, then Jasmine's; fourth since 2026-12-04),
+// "Cold ads don't work unless you do this", Daniela on the AI avatars, the
+// avatar carousel. A question whose essential answer is in
 // the lead heads the run of lead posts that answer it, so the prospect sees
 // which question they're on; it isn't asked again further down.
 // THEN, FOR A PROSPECT OF ONE VSL (agency, acquisition or better-clients):

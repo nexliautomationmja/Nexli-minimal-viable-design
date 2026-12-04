@@ -40,7 +40,9 @@ const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60))
 
 function videoOf(p: LibraryPost) {
   const slides = p.media.kind === 'carousel' ? p.media.slides : [p.media];
-  return slides.find((s) => s.kind === 'video') as { seconds?: number; start?: number; end?: number } | undefined;
+  // The slide the ?play= link opens on (playSlide), else the first video.
+  const at = p.playSlide !== undefined ? slides[p.playSlide] : undefined;
+  return (at?.kind === 'video' ? at : slides.find((s) => s.kind === 'video')) as { seconds?: number; start?: number; end?: number } | undefined;
 }
 
 /** What the preview plays, in words: the line under it and the image's alt text. */
