@@ -33,8 +33,9 @@
 // story circles, the call-prep card with a green shimmer so nobody misses
 // it, then the rest of FEED_LEAD: the price carousel (linking to the full
 // pricing on /booking-confirmed-b), the system carousel (What you get),
-// "Cold ads don't work unless you do this", Daniela on the AI avatars, the
-// avatar carousel and Jasmine's ad.
+// the ads carousel (four AI avatars' ads, then Jasmine's), "Cold ads don't
+// work unless you do this", Daniela on the AI avatars and the avatar
+// carousel.
 // The video comes first so it is what they watch.
 //
 // THE STORY CIRCLES (STORIES: Start here, The price, The AI avatars, What
@@ -233,7 +234,9 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
       const post = posts.find((p) => p.id === play);
       if (post) {
         setFilter('all');
-        const first = videosOf(post)[0];
+        // A carousel's playSlide when it has one (email 11 opens on
+        // Jasmine's ad, the last of the ads carousel), else its first video.
+        const first = videosOf(post).find((v) => v.slide === post.playSlide) ?? videosOf(post)[0];
         if (first) watch(post.id, first.slide);
         else setTimeout(() => document.getElementById(`p-${post.id}`)?.scrollIntoView({ block: 'start' }), 250);
       }

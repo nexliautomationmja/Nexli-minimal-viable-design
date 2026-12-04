@@ -39,7 +39,11 @@ type Video = { playbackId: string; posterTime?: number; start?: number; end?: nu
 
 const videoOf = (p: LibraryPost): Video | null => {
   const slides = p.media.kind === 'carousel' ? p.media.slides : [p.media];
-  return (slides.find((s) => s.kind === 'video') as Video | undefined) ?? null;
+  // The slide the email's ?play= link opens on (education-library
+  // playSlide), else the first video: email 11 is Jasmine's ad, the last
+  // of its carousel.
+  const at = p.playSlide !== undefined ? slides[p.playSlide] : undefined;
+  return ((at?.kind === 'video' ? at : slides.find((s) => s.kind === 'video')) as Video | undefined) ?? null;
 };
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;

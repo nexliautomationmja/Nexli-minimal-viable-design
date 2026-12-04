@@ -16,9 +16,10 @@
 // THE TOP IS THE SAME FOR EVERYONE (FEED_LEAD, 2026-12-01): the welcome
 // (first on the page, above the circles), the price carousel with its link
 // to the full pricing on /booking-confirmed-b, the system carousel (What
-// you get, third since 2026-12-02), "Cold ads don't work unless you do
-// this", then the avatars and an example ad. The price came off the VSLs
-// on 2026-12-01.
+// you get, third since 2026-12-02), the ads carousel (four AI avatars'
+// ads, then Jasmine's; fourth since 2026-12-04), "Cold ads don't work
+// unless you do this", then the avatars. The price came off the VSLs on
+// 2026-12-01.
 //
 // AFTER THE TOP, THE ORDER IS SET BY THE PROSPECT'S QUESTIONS (Marcel, 2026-11-30). Each
 // VSL leaves a firm owner with different questions, so the feed opens on
@@ -227,6 +228,12 @@ export interface LibraryPost {
   answers?: string;
   /** The link bar under the media, the way a sponsored post carries one. */
   cta?: { label: string; href: string };
+  /**
+   * A carousel only: the slide a ?play= link opens on, when it isn't the
+   * first video. The booked objection emails link with ?play=, and an email
+   * written about one video of a carousel should open on that video.
+   */
+  playSlide?: number;
 }
 
 /**
@@ -481,22 +488,50 @@ export const POSTS: LibraryPost[] = [
     answers: 'How do the ads find the right people?',
   },
   {
-    // Marcel, 2026-12-01: an example creative, to show a firm the kind of
-    // content we'd make to bring it planning clients. The essential answer
-    // to the 'ad-content' question. Its banner reads "The polarizing content
-    // we use to get you planning clients!"; the ad underneath is "filers,
-    // not planners". 84.0 s, 1080x1920. The caption quotes the ad's own
-    // words (read from its burned-in captions). The presenter is Jasmine,
-    // one of the library's AI avatars (Marcel, 2026-12-01: "the Jasmine
-    // video"); she's in the avatar carousel right before it at the top.
+    // The ads we'd make for a firm, as a video carousel (Marcel, 2026-12-04:
+    // "use this as a video carousel ... add these four videos first and
+    // have her video last"). The essential answer to the 'ad-content'
+    // question.
+    //
+    // First, four of the library's AI avatars, Abbey, Grace, Rene and
+    // Aniyah, each in a 20-second ad of the kind a firm's prospects see.
+    // Read from their burned-in captions: "These are the ads your prospects
+    // see. Every one is fully scripted and done for you. No recording, no
+    // becoming a YouTube or Instagram influencer, no hopping on camera like
+    // many agencies ask." Banner "ADS YOU NEVER HAVE TO FILM" (Rene's: "YOUR
+    // ADS, WITHOUT THE CAMERA").
+    //
+    // Last, Jasmine's full example ad, this post on its own until then
+    // (2026-12-01: "the Jasmine video"). Its banner reads "The polarizing
+    // content we use to get you planning clients!"; the ad underneath is
+    // "filers, not planners", 84.0 s. The caption quotes its own words.
+    // All five are 1080x1920.
+    //
+    // The id stays Jasmine's post's, so the checklist, the AI avatars
+    // circle, saved progress and the portal's activity carry over. Email 11
+    // is about Jasmine's ad, so its ?play= link opens on her slide
+    // (playSlide). Moved up from last of FEED_LEAD to fourth, right after
+    // the system carousel, with "Cold ads don't work unless you do this"
+    // fifth (Marcel, 2026-12-04: "Move it to 4 and move cold ads to 5").
     id: 'ad-filers-not-planners',
     topic: 'system',
     author: { kind: 'nexli' },
-    // Poster 1 s: the banner is up and she's holding the tax code open.
-    // Frame 0 has no banner.
-    media: reel('27p2aJt7XHXrLbHKXShmCKzjsMo1EgRl18fG28XW9z4', 'Ad creative — filers, not planners', 84.0, 1),
+    media: {
+      kind: 'carousel',
+      // Poster 1 s on each: the banner is up and they're saying their name
+      // (Jasmine: holding the tax code open). Frame 0 is a blur on the
+      // avatars' and has no banner on Jasmine's.
+      slides: [
+        reel('4eaUKIphMd2vzo2qbdoeAqLADHJK9Bm01GaZS5y7ucfI', 'Ad creative — ads you never have to film (Abbey)', 20.1, 1),
+        reel('Qv7dWEUVmCFZaQGdgfB8SYo6BFd00uNFjPZSZwiS9OfU', 'Ad creative — ads you never have to film (Grace)', 18.6, 1),
+        reel('00wYfQ5701znV1PEMNvOtrm6GhA1chHKy501F8edDhtWR4', 'Ad creative — your ads, without the camera (Rene)', 20.3, 1),
+        reel('YoYaZQdGUnA3gNpo44jpXbTj02rvdDC4pscd01ng01U3DE', 'Ad creative — ads you never have to film (Aniyah)', 19.1, 1),
+        reel('27p2aJt7XHXrLbHKXShmCKzjsMo1EgRl18fG28XW9z4', 'Ad creative — filers, not planners', 84.0, 1),
+      ],
+    },
+    playSlide: 4,
     caption:
-      'An example of the content we’d make for your ads. It opens: “Here’s the tax code. Look how big this thing is. Do you think your CPA is using all of it to keep more of your money legally?”\n\nIt’s polarizing on purpose. It names strategies most high earners have never heard from their CPA (drilling costs under Section 263(c), the short-term rental rules, cost segregation), then says the uncomfortable part out loud: a lot of firms are filers, not planners. “That’s not strategy, that’s paperwork.” It’s written for the owner paying six or seven figures in taxes, not the one shopping for the cheapest return.\n\nIt ends on a short video about how a real tax plan gets built, so the tap leads into your funnel, not a cold sales pitch. The presenter is Jasmine, one of our AI avatars, so nobody at your firm films a thing, and every ad is written for your firm and refreshed typically every 7 to 14 days.',
+      'The ads we’d make for your firm. Swipe through five.\n\nAbbey, Grace, Rene and Aniyah are four of our AI avatars, each in the kind of ad your prospects would see. Every one is scripted and made for you: nobody at your firm records anything, plays influencer on YouTube or Instagram, or hops on camera the way many agencies ask.\n\nThe last is Jasmine’s, a full example. It opens: “Here’s the tax code. Look how big this thing is. Do you think your CPA is using all of it to keep more of your money legally?” It’s polarizing on purpose: it names strategies most high earners have never heard from their CPA, then says the uncomfortable part out loud. A lot of firms are filers, not planners.\n\nEvery avatar is AI-generated, every ad is written for your firm, and the creative is refreshed typically every 7 to 14 days.',
     answers: 'What type of content would you be creating for the ads?',
   },
   {
@@ -1193,12 +1228,15 @@ Your website, on your own domain. Your branded client portal. Your AI avatar, th
 // (website, portal, avatar, ads), one slide each, each linking to its part
 // of /booking-confirmed-b, third since Marcel moved it up (2026-12-02: "the
 // 3rd post should show the 'what you get' post"); Daniela's "Cold ads don't
-// work unless you do this" (the show-up reel); Daniela on the AI avatars,
-// the 30-avatar carousel, then Jasmine's polarizing ad. Each run carries
-// the question it answers, once (components/library/order.ts); everything
-// after follows the prospect's questions.
+// work unless you do this" (the show-up reel), fifth since the ads
+// carousel (four AI avatars' ads, then Jasmine's polarizing one) moved up
+// from last to fourth (2026-12-04: "Move it to 4 and move cold ads to 5");
+// then Daniela on the AI avatars and the 30-avatar carousel.
+// Each run carries the question it answers, once
+// (components/library/order.ts); everything after follows the prospect's
+// questions.
 
-export const FEED_LEAD = ['welcome', 'the-price', 'the-system', 'show-up', 'agencies-dont-want-this', 'meet-the-avatars', 'ad-filers-not-planners'];
+export const FEED_LEAD = ['welcome', 'the-price', 'the-system', 'ad-filers-not-planners', 'show-up', 'agencies-dont-want-this', 'meet-the-avatars'];
 
 // ── The story circles ──────────────────────────────────────────────────────
 //
@@ -1326,9 +1364,12 @@ export const QUESTIONS: LibraryQuestion[] = [
     group: 'shared',
     // Marcel, 2026-12-01, with an example creative made to answer it. Every
     // buyer wonders what their ads will look like, so it's on everyone's
-    // checklist. Jasmine's ad ticks it (it's first); at the top of the feed
-    // it comes after Daniela on the AI avatars and the avatar carousel,
-    // which answer it with it (FEED_LEAD order).
+    // checklist. The ads carousel ticks it (it's first; Jasmine's ad is its
+    // last slide since 2026-12-04). At the top of the feed its header sits
+    // over the ads carousel, fourth; Daniela on the AI avatars and the
+    // avatar carousel, which also answer it, come after "Cold ads don't
+    // work unless you do this", without a header of their own (a question's
+    // header shows once, components/library/order.ts).
     text: 'What type of content would you be creating for the ads?',
     answers: ['ad-filers-not-planners', 'agencies-dont-want-this', 'meet-the-avatars'],
   },
@@ -1389,6 +1430,12 @@ for (const t of TOPICS) {
   const byId = new Map(POSTS.map((p) => [p.id, p]));
   const hasVideo = (p: LibraryPost) => (p.media.kind === 'carousel' ? p.media.slides : [p.media]).some((s) => s.kind === 'video');
   for (const id of FEED_LEAD) if (!byId.has(id)) throw new Error(`education-library: FEED_LEAD names unknown post "${id}"`);
+  // A ?play= link opens on playSlide, so it must be one of the carousel's videos.
+  for (const p of POSTS) {
+    if (p.playSlide === undefined) continue;
+    const s = p.media.kind === 'carousel' ? p.media.slides[p.playSlide] : undefined;
+    if (s?.kind !== 'video') throw new Error(`education-library: post "${p.id}" playSlide ${p.playSlide} is not one of its videos`);
+  }
   // A circle plays its preview, so the preview must be one of its videos.
   for (const s of STORIES) {
     for (const id of s.lead ?? []) {
