@@ -182,12 +182,33 @@ html {
   animation: story-glow 2.4s ease-in-out infinite;
 }
 
+/* The library's carousels (components/library/PostCard), until the viewer
+   has swiped one: its next-slide arrow nudges toward the next slide, the
+   way the Save nudge's arrow bobs at Save, so a phone shows there is more
+   to swipe (Marcel, 2026-12-04). A named class, for the same reason as the
+   ones above. */
+@keyframes swipe-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+
+.swipe-nudge {
+  animation: swipe-nudge 1.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .rim-spin,
   .icon-float,
   /* Held still, still lime: the colour alone says there is a story. */
   .story-ring-spin,
   .story-glow,
+  /* Held still, still there: the arrow alone says there is more. */
+  .swipe-nudge,
   /* Held solid rather than hidden: it still marks where the text is going. */
   .candor-caret {
     animation: none;
