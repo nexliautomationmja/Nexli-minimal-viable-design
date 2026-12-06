@@ -18,6 +18,7 @@ import { Bookmark, CheckCircle2, ChevronLeft, ChevronRight, ExternalLink, Heart,
 import type { LibraryPost, LibraryTopic, Slide } from '@/lib/education-library';
 import FeedVideo from './FeedVideo';
 import { ImageView, ShowcaseView, TextCardView } from './Cards';
+import { ScenarioCardView } from './ScenarioCards';
 import { AUTHORS, AuthorAvatar } from './authors';
 import { postLength } from './util';
 
@@ -43,6 +44,8 @@ function SlideView({
       return <ShowcaseView card={slide} />;
     case 'image':
       return <ImageView image={slide} />;
+    case 'scenarios':
+      return <ScenarioCardView card={slide} />;
   }
 }
 

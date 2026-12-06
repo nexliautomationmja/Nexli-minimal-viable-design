@@ -14,10 +14,11 @@
 // videos as Instagram-style Stories (components/library/StoryViewer).
 //
 // THE TOP IS THE SAME FOR EVERYONE (FEED_LEAD, 2026-12-01): the welcome
-// (first on the page, above the circles), the price carousel with its link
-// to the full pricing on /booking-confirmed-b, the system carousel (What
-// you get, third since 2026-12-02), the ads carousel (four AI avatars'
-// ads, then Jasmine's; fourth since 2026-12-04), "Cold ads don't work
+// (first on the page, above the circles), the ad-spend scenarios (best
+// case, average and below average at the budget they pick; second since
+// 2026-12-06), the price carousel with its link to the full pricing on
+// /booking-confirmed-b, the system carousel (What you get), the ads
+// carousel (four AI avatars' ads, then Jasmine's), "Cold ads don't work
 // unless you do this", then the avatars. The price came off the VSLs on
 // 2026-12-01.
 //
@@ -108,7 +109,7 @@ import { INTRO_CHAPTERS, INTRO_PLAYBACK_ID } from '@/lib/candor-intro';
 import { AD_CREATIVES } from '@/lib/ad-creatives';
 import { BOOKING_B_FAQ } from '@/lib/booking-faq';
 import { AD_SPEND, MONTHLY_TOTAL, PLAN_FEE, SCENARIOS, chain, times } from '@/lib/see-the-math';
-import { BENCHMARKS, DEFAULTS, breakEvenSales, run } from '@/lib/roas-calc';
+import { BENCHMARKS, DEFAULTS, breakEvenSales, run, runScenario, type ScenarioKey } from '@/lib/roas-calc';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -207,7 +208,42 @@ export interface ShowcaseCard {
   cta?: { label: string; href: string };
 }
 
-export type Slide = VideoMedia | TextCard | ShowcaseCard | ImageMedia;
+/** One of the ROAS calculator's three columns: best, average, worst (shown as "Below average"). */
+export type ScenarioCase = ScenarioKey;
+
+/** One case at one budget, from lib/roas-calc runScenario, rounded the way the calculator shows it. */
+export interface ScenarioOutcome {
+  calls: number;
+  /** Booked calls that happen. */
+  held: number;
+  /** ROUND(sales): what revenue is built on. */
+  clients: number;
+  revenue: number;
+  roas: number;
+}
+
+/**
+ * A card of the ad-spend scenarios carousel (Marcel, 2026-12-06), drawn by
+ * components/library/ScenarioCards. Every card carries the whole table, so
+ * the budget picked on one card moves all of them: `view` only says which
+ * card this is.
+ */
+export interface ScenarioCard {
+  kind: 'scenarios';
+  view: 'cover' | ScenarioCase | 'ramp' | 'compare' | 'assumptions';
+  /** One new client's fee. */
+  price: number;
+  /** How long dialing in the messaging typically takes, for the ramp card. */
+  testingDays: number;
+  /** The budget the cards open on; one of `runs`. */
+  start: number;
+  /** One per monthly budget the picker offers, lowest first. */
+  runs: { spend: number; cases: Record<ScenarioCase, ScenarioOutcome> }[];
+  /** The calculator's inputs per case, for the assumptions card. Rates as the sheet stores them: 70 is 70%. */
+  inputs: Record<ScenarioCase, { cpbc: number; show: number; close: number }>;
+}
+
+export type Slide = VideoMedia | TextCard | ShowcaseCard | ImageMedia | ScenarioCard;
 
 export interface CarouselMedia {
   kind: 'carousel';
@@ -351,6 +387,57 @@ const MATH = SCENARIOS.map((s) => ({ s, c: chain(s) }));
 
 /** The VSL call-funnel ranges for high-income earners, best to worst. */
 const VSL_B2C = BENCHMARKS.b2c.find((b) => b.id === 'vsl')!.grid;
+
+/**
+ * THE AD-SPEND SCENARIOS (Marcel, 2026-12-06: "the best case, average,
+ * and below-average results according to the numbers. Show the ad spend
+ * ... the average offer price for tax planning. Let's put it at $30,000").
+ * The ROAS calculator's own math (runScenario) on its VSL call-funnel
+ * benchmarks for high-income earners (VSL_B2C, the calculator's defaults),
+ * with each new client a $30,000 planning engagement, at three monthly
+ * budgets from the $5,000 minimum. The prospect picks the budget on the
+ * cards ("so they see exactly how it would look ... it also influences
+ * them to potentially spend more on ads"). The calculator's worst case is
+ * shown as "Below average", Marcel's word.
+ *
+ * $30,000 sits inside $15,000–$55,000 and the copy calls it the example
+ * engagement, never a promise. Ad spend only, like the calculator: the fee
+ * is the price carousel, right after it.
+ */
+const SCENARIO_PRICE = 30_000;
+const SCENARIO_SPENDS = [AGENCY_MIN_AD_BUDGET, 10_000, 15_000];
+/** It opens on $10,000, the middle of the three (Marcel can move it). */
+const SCENARIO_START = 10_000;
+const SCENARIO_CASES: ScenarioCase[] = ['best', 'average', 'worst'];
+/**
+ * THE FIRST 90 DAYS (Marcel, 2026-12-06): "typically ... three months of
+ * testing to dial in messaging angles, and it's different per business,
+ * per ad account. It's like doing your first real estate deal ... you
+ * have to be okay with the first 90 days ... once it's dialed in that's
+ * when you could see the better scenario numbers." Its own card (the
+ * ramp), a tag on each case card (below average "While testing", the
+ * others "Once dialed in") and a paragraph in the caption. "Typically",
+ * never a promise.
+ */
+const SCENARIO_TESTING_DAYS = 90;
+const SCENARIO_DATA: Omit<ScenarioCard, 'view'> = {
+  kind: 'scenarios',
+  price: SCENARIO_PRICE,
+  testingDays: SCENARIO_TESTING_DAYS,
+  start: SCENARIO_START,
+  runs: SCENARIO_SPENDS.map((spend) => ({
+    spend,
+    cases: Object.fromEntries(
+      SCENARIO_CASES.map((k) => {
+        const r = runScenario(spend, SCENARIO_PRICE, VSL_B2C[k]);
+        return [k, { calls: Math.round(r.calls), held: Math.round(r.showed), clients: r.salesRounded, revenue: r.revenue, roas: r.roas }];
+      }),
+    ) as Record<ScenarioCase, ScenarioOutcome>,
+  })),
+  inputs: Object.fromEntries(SCENARIO_CASES.map((k) => [k, { cpbc: VSL_B2C[k].cpbc, show: VSL_B2C[k].show, close: VSL_B2C[k].close }])) as ScenarioCard['inputs'],
+};
+if (!SCENARIO_SPENDS.includes(SCENARIO_START)) throw new Error('education-library: the scenarios open on a budget the picker does not offer');
+const usdShort = (n: number) => `$${Math.round(n / 1000)}K`;
 
 const DANIELA_CHAPTERS = {
   system: chapter('intro-system'),
@@ -868,6 +955,23 @@ Your website, on your own domain. Your branded client portal. Your AI avatar, th
 
   // ── The math ────────────────────────────────────────────────────────────
   {
+    // Best case, average and below average at the budget they pick
+    // (SCENARIO_DATA). Second in the feed for everyone, right after the
+    // welcome (Marcel, 2026-12-06), with the price right after it.
+    id: 'ad-spend-scenarios',
+    topic: 'numbers',
+    author: { kind: 'nexli' },
+    media: {
+      kind: 'carousel',
+      // The ramp comes straight after the three cases: it says which of
+      // them to expect while the messaging is being dialed in.
+      slides: (['cover', 'best', 'average', 'worst', 'ramp', 'compare', 'assumptions'] as const).map((view) => ({ ...SCENARIO_DATA, view })),
+    },
+    caption: `What your ad budget could turn into: best case, average and below average.\n\nTap ${SCENARIO_SPENDS.map(usdShort).join(', ').replace(/, ([^,]*)$/, ' or $1')} a month on any slide and every slide moves with it. The math is the ROAS calculator’s: its benchmarks for cost per booked call, show-up rate and close rate, with each new client a ${usd(SCENARIO_PRICE)} tax planning engagement. Planning engagements usually run ${usd(AGENCY_ENGAGEMENT_LOW)} to ${usd(AGENCY_ENGAGEMENT_HIGH)}.\n\nTypically, the first ${SCENARIO_TESTING_DAYS} days are testing: dialing in the angles and messaging that work for your firm, and it’s different for every business and every ad account. Think of your first property deal: you invest in it, build it up, then sell. Once the messaging is dialed in, that’s when the better scenarios come into reach.\n\nIt counts your ad spend, not our fee: that’s the price carousel. Benchmark inputs, not a forecast for your firm. Run it with your own fee and budget in the calculator.`,
+    answers: 'What could my ad budget turn into?',
+    cta: { label: 'Run your own numbers', href: ROAS_CALCULATOR_PATH },
+  },
+  {
     id: 'leads-not-engagements',
     topic: 'numbers',
     author: { kind: 'daniela' },
@@ -1232,11 +1336,26 @@ Your website, on your own domain. Your branded client portal. Your AI avatar, th
 // carousel (four AI avatars' ads, then Jasmine's polarizing one) moved up
 // from last to fourth (2026-12-04: "Move it to 4 and move cold ads to 5");
 // then Daniela on the AI avatars and the 30-avatar carousel.
+// The ad-spend scenarios (best case, average, below average at the budget
+// they pick) went in second, right after the welcome (2026-12-06: "I would
+// preferably like the placement to be right after the intro video"), so
+// the price is third, the system fourth, the ads carousel fifth and cold
+// ads sixth. The scenarios and the price share one header, the investment
+// question ("what would have to be true for it to make financial sense").
 // Each run carries the question it answers, once
 // (components/library/order.ts); everything after follows the prospect's
 // questions.
 
-export const FEED_LEAD = ['welcome', 'the-price', 'the-system', 'ad-filers-not-planners', 'show-up', 'agencies-dont-want-this', 'meet-the-avatars'];
+export const FEED_LEAD = [
+  'welcome',
+  'ad-spend-scenarios',
+  'the-price',
+  'the-system',
+  'ad-filers-not-planners',
+  'show-up',
+  'agencies-dont-want-this',
+  'meet-the-avatars',
+];
 
 // ── The story circles ──────────────────────────────────────────────────────
 //
@@ -1383,9 +1502,11 @@ export const QUESTIONS: LibraryQuestion[] = [
     id: 'investment',
     group: 'shared',
     text: 'What is the full investment, and what would have to be true for it to make financial sense for our firm?',
-    // The price carousel leads and ticks it; it sits second in the feed
-    // (FEED_LEAD), so the rest show under this question further down.
-    answers: ['the-price', 'the-math', 'see-the-math', 'price-built'],
+    // The price carousel leads and ticks it. The ad-spend scenarios, just
+    // above it at the top of the feed (FEED_LEAD), answer the second half,
+    // so the question's header sits over both. The rest show under this
+    // question further down.
+    answers: ['the-price', 'ad-spend-scenarios', 'the-math', 'see-the-math', 'price-built'],
   },
   {
     id: 'downside',

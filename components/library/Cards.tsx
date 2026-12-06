@@ -52,7 +52,7 @@ export function Stars({ text }: { text: string }) {
   );
 }
 
-function Frame({ tone = 'blue', children }: { tone?: TextCard['tone']; children: React.ReactNode }) {
+export function Frame({ tone = 'blue', children }: { tone?: TextCard['tone']; children: React.ReactNode }) {
   return (
     <div className="@container absolute inset-0 overflow-hidden" style={{ background: `${GLOWS[tone]}, #050a18` }}>
       {/* A faint grid, the texture the rest of the site's dark sections use. */}
@@ -69,7 +69,7 @@ function Frame({ tone = 'blue', children }: { tone?: TextCard['tone']; children:
   );
 }
 
-function Brand() {
+export function Brand() {
   return (
     <div className="flex items-center gap-[1.6cqw]">
       <NexliMark className="h-[5cqw] w-[5cqw]" />
