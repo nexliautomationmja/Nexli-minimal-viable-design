@@ -31,8 +31,10 @@
 // THE TOP (Marcel, 2026-12-01): a short greeting ("start with this video",
 // then accept the invite or reply CONFIRM), the welcome video, the four
 // story circles, the call-prep card with a green shimmer so nobody misses
-// it, then the rest of FEED_LEAD: the price carousel (linking to the full
-// pricing on /booking-confirmed-b), the system carousel (What you get),
+// it, then the rest of FEED_LEAD: the ad-spend scenarios (best case,
+// average and below average at the budget they pick), the price carousel
+// (linking to the full pricing on /booking-confirmed-b), the system
+// carousel (What you get),
 // the ads carousel (four AI avatars' ads, then Jasmine's), "Cold ads don't
 // work unless you do this", Daniela on the AI avatars and the avatar
 // carousel.

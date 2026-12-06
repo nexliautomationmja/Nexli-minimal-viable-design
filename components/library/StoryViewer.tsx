@@ -39,6 +39,7 @@ import { AUTHORS, AuthorAvatar } from './authors';
 import { NexliMark } from './Cards';
 import { CIRCLE_CROP, stillOf, videoOf, type StoryPos, type CircleStory } from './stories';
 import { ImageView, ShowcaseView, TextCardView } from './Cards';
+import { ScenarioCardView } from './ScenarioCards';
 import { clock, posterOf, watchToSee } from './util';
 
 const FeedPlayer = dynamic(() => import('./FeedPlayer'), { ssr: false });
@@ -422,6 +423,8 @@ export default function StoryViewer({
                     <ShowcaseView card={card} />
                   ) : card?.kind === 'image' ? (
                     <ImageView image={card} />
+                  ) : card?.kind === 'scenarios' ? (
+                    <ScenarioCardView card={card} />
                   ) : null}
                 </div>
               </div>

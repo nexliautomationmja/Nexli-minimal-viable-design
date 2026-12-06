@@ -3,9 +3,10 @@
 // posts sit under each, and what goes on their call-prep checklist. Pure
 // functions over the page's props; LibraryFeed draws the result.
 //
-// EVERYONE starts on FEED_LEAD (Marcel, 2026-12-01): the welcome, the price,
-// the system carousel (What you get, third since 2026-12-02), the ads
-// carousel (four AI avatars' ads, then Jasmine's; fourth since 2026-12-04),
+// EVERYONE starts on FEED_LEAD (Marcel, 2026-12-01): the welcome, the
+// ad-spend scenarios (second since 2026-12-06), the price, the system
+// carousel (What you get), the ads carousel (four AI avatars' ads, then
+// Jasmine's),
 // "Cold ads don't work unless you do this", Daniela on the AI avatars, the
 // avatar carousel. A question whose essential answer is in
 // the lead heads the run of lead posts that answer it, so the prospect sees
