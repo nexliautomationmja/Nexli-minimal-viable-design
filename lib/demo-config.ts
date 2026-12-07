@@ -225,8 +225,12 @@ export const VSL_CALL_NAME = 'Digital Rainmaker Audit';
  * one 404s: every VSL calendar showed Cal's "page not found" until this was
  * changed. Same event type (id 7982824), so the webhook and the questions
  * came with it. Check https://cal.com/<this> loads after any rename.
+ *
+ * It happened again on 2026-12-07: the event became "Bottleneck Analysis"
+ * in Cal and its link moved from /drs-audit to /bottleneck-analysis (same
+ * event type, 7982824), and /drs-audit 404s.
  */
-export const VSL_CAL_LINK = 'nexli-automation-6fgn8j/drs-audit';
+export const VSL_CAL_LINK = 'nexli-automation-6fgn8j/bottleneck-analysis';
 
 /** The VSL call's length. Must match the event type in Cal. */
 export const VSL_CALL_MINUTES = 45;
