@@ -4,9 +4,11 @@
 //
 //   1. watched at least 75% of the training (the VSL, /better-clients);
 //   2. booked the Bottleneck Analysis on its Cal calendar;
-//   3. scrolled the educational library to its 7th post (the welcome video
-//      is the 1st). Not every question on the call prep: "if they can make
-//      it to at least the seventh post by scrolling, that works."
+//   3. scrolled the educational library to its 3rd post, the price (the
+//      welcome video is the 1st). Not every question on the call prep. It
+//      was the 7th until 2026-12-10, when Marcel moved it to the price:
+//      seeing $10K a month and keeping the call is the signal, and posts
+//      4-7 added little but lost people who looked at the first few.
 //
 // And never a firm that said it makes under $750K (lib/revenue-floor), on
 // the Cal form's revenue question or an old qualifier.
@@ -18,7 +20,7 @@
 // HighIntentLead, no rules.
 //
 // WHERE IT IS DECIDED: the library is the last step, so the library page
-// asks (components/library/use-high-intent) once the 7th post has been on
+// asks (components/library/use-high-intent) once the 3rd post has been on
 // screen, and app/api/meta/high-intent checks the other two and sends it.
 // The training's watch rows (vsl_tracking) are tied to the person by the
 // browser's VSL session id, which the booking carries to Cal and the Cal
@@ -38,8 +40,8 @@ export const HIGH_INTENT_EVENT = 'HighIntentLead';
 /** Share of the training watched. VslFunnel records 25/50/75/100 milestones, so keep it one of those. */
 export const HIGH_INTENT_TRAINING_PCT = 75;
 
-/** The library post they must reach, counted from the top of the whole feed (the welcome video is 1). */
-export const HIGH_INTENT_LIBRARY_POST = 7;
+/** The library post they must reach, counted from the top of the whole feed (the welcome video is 1). 3 = the price. */
+export const HIGH_INTENT_LIBRARY_POST = 3;
 
 export const HIGH_INTENT_ENDPOINT = '/api/meta/high-intent';
 

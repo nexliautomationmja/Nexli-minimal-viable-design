@@ -25,10 +25,10 @@ const NO_STORE = { 'Cache-Control': 'no-store' };
 /**
  * POST /api/meta/high-intent: sends Meta's HighIntentLead once the
  * person has watched 75% of the training, booked, and reached the
- * library's 7th post. Why one event, and how the three are tied to one
+ * library's 3rd post (HIGH_INTENT_LIBRARY_POST, the price). Why one event, and how the three are tied to one
  * person: lib/meta-high-intent.ts.
  *
- * The library page posts here once the 7th post has been on screen:
+ * The library page posts here once the 3rd post has been on screen:
  *   { vsl_session_id, depth, test_event_code? }
  * Who they are: the lead cookie when there is one (a booking email's
  * link), else the VSL session id, whose watch rows the Cal webhook tagged
@@ -41,7 +41,7 @@ const NO_STORE = { 'Cache-Control': 'no-store' };
  * page asks again on a later visit.
  *
  * TESTING: open the library with ?test_event_code=<code from Events
- * Manager's Test events tab> and scroll to the 7th post. The event is sent
+ * Manager's Test events tab> and scroll to the 3rd post. The event is sent
  * whatever the other conditions (custom_data says which were met) and isn't
  * marked as sent. It shows in the Test events tab, but Meta does NOT drop
  * test events: they also land in Events Manager as real HighIntentLeads.
