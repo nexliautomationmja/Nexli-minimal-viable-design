@@ -2,7 +2,9 @@ import {
   AGENCY_ENGAGEMENT_HIGH,
   AGENCY_ENGAGEMENT_LOW,
   AGENCY_MIN_AD_BUDGET,
+  AGENCY_MAINTENANCE_MONTHLY,
   AGENCY_PERFORMANCE_PERCENT,
+  AGENCY_RENEWAL_NOTICE_DAYS,
   AGENCY_RETAINER_MONTHLY,
   usd,
 } from '../lib/agency-offer';
@@ -71,7 +73,8 @@ export const aboutSections: AboutSection[] = [
     heading: 'How we work',
     body: [
       'Engagements start with an application and a strategy call. If the firm fits, we build the system first and turn on campaigns once it is live. The build takes about 21 days.',
-      'The initial term is six months from signing — long enough for the campaigns to have actually run — and it then renews for six months at a time unless the firm cancels before the term ends. There is no setup fee. The firm owns what we build, the website, the portal and the automations, and pays its own hosting; the monthly fee pays for us to maintain and run it.',
+      // Marcel, 2026-12-09: the new letter's terms (lib/agency-offer).
+      `The initial term is six months from signing — long enough for the campaigns to have actually run — with no early cancellation, and it then renews for six months at a time unless the firm gives written notice at least ${AGENCY_RENEWAL_NOTICE_DAYS} days before a term ends. There is no setup fee. The firm always owns its domain, content, ad account and data, and what we build, the website, the portal and the automations, becomes the firm's once the six months are paid. The firm pays its own hosting; the monthly fee pays for us to maintain and run it. After the engagement, the firm can keep the system running on our ${usd(AGENCY_MAINTENANCE_MONTHLY)}-a-month Maintenance Plan, or take its data and website with it.`,
       `We do not offer performance guarantees or promise a number of clients. What we tell a firm is what each client is worth: the system brings in tax-planning clients, each an engagement worth ${CLIENT_VALUE}. Every week the firm gets a written update showing what the campaigns produced.`,
     ],
     bullets: [
@@ -109,7 +112,7 @@ export const aboutSections: AboutSection[] = [
     id: 'contact',
     heading: 'Contact',
     body: [
-      'Email mail@nexli.net for anything that is not an application. Firms that want to work with Nexli should [apply for a strategy call](/agency).',
+      'Email mail@nexli.net for anything that is not an application. Firms that want to work with Nexli should [apply for a strategy call](/better-clients).',
       `Nexli Automation is on ${SOCIAL_PROFILES.map((p) => p.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`,
     ],
     // Socials come from lib/site.ts SOCIAL, so a profile added there (the

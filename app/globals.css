@@ -113,6 +113,33 @@ html {
   animation: shimmer 6s linear infinite;
 }
 
+/* The VSL's play/pause, once it is playing, lives in the bottom bar (Marcel,
+   2026-12-07: on a phone it "shouldn't hover" over the video). Mux's theme
+   does the opposite below 470px: it keeps the big button mid-video and takes
+   the bottom one away. ::part from out here beats the theme's own display
+   rules. Before the first play the centre button stays, because it is the
+   thing to tap; VslFunnel adds .vsl-started on the first play. Wider players
+   already hide the centre one once playing, so this changes only phones. */
+mux-player.vsl-started::part(center play button) {
+  display: none;
+}
+mux-player.vsl-started::part(bottom play button) {
+  display: inline-flex;
+}
+
+/* Over a designed thumbnail (/better-clients, Marcel, 2026-12-08) the play
+   button sits on Daniela's mouth, so it is see-through until it is wanted:
+   full strength on hover (laptops) and on keyboard focus. VslFunnel adds
+   .vsl-designed-poster when a page passes `poster`. */
+mux-player.vsl-designed-poster::part(center play button) {
+  opacity: 0.5;
+  transition: opacity 0.2s ease;
+}
+mux-player.vsl-designed-poster:hover::part(center play button),
+mux-player.vsl-designed-poster::part(center play button):focus-visible {
+  opacity: 0.95;
+}
+
 /* WCAG 2.2.2: a conic gradient rotating forever is exactly the motion this
    is for. Holding it still costs the design nothing — the opaque interior
    and the blurred orbs carry the card. */

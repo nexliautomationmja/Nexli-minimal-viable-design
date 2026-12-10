@@ -35,6 +35,8 @@ export interface CheckoutAttributionFields {
   utm_content?: string | null;
   landing_page?: string | null;
   referrer?: string | null;
+  /** A partner's code (lib/partner-ref), for the webhook's fallback lead row. */
+  partner_ref?: string | null;
 }
 
 export type CheckoutAttribution = CheckoutAttributionFields;
@@ -75,6 +77,7 @@ function attributionMetadata(a: CheckoutAttributionFields): Record<string, strin
     utm_content: meta(a.utm_content),
     landing_page: meta(a.landing_page),
     referrer: meta(a.referrer),
+    partner_ref: meta(a.partner_ref),
   };
 }
 

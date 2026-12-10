@@ -12,7 +12,9 @@
 // The Rainmaker build list is Marcel's (2026-11-09): about 21 days from
 // kickoff for the website, the portal, the automations, A2P, the ad account
 // and invoicing. It restates the Terms (section 3 and 6) and must not
-// promise more than they do.
+// promise more than they do. Ownership and the end of an engagement follow
+// the 2026-12-09 letter (lib/agency-offer: OWNERSHIP_TERMS_LEGAL,
+// MAINTENANCE_PLAN_TERMS).
 // ---------------------------------------------------------------------------
 
 import type { Metadata } from 'next';
@@ -24,6 +26,8 @@ import {
   AGENCY_LAUNCH_DAYS,
   AGENCY_RETAINER_MONTHLY,
   AGENCY_RETAINER_PREPAY,
+  MAINTENANCE_PLAN_TERMS,
+  OWNERSHIP_TERMS_LEGAL,
   usd,
 } from '@/lib/agency-offer';
 import { EMAIL, PHONE_DISPLAY, PHONE_E164 } from '@/lib/site';
@@ -55,7 +59,7 @@ export default function DeliveryPolicyPage() {
       eyebrow="Delivery"
       icon={Truck}
       title="Delivery Policy"
-      dateLine="Effective Date: November 19, 2026"
+      dateLine="Effective Date: December 9, 2026"
       intro="Nexli sells a digital product and a done-for-you service. Nothing is shipped: there are no physical goods, shipping charges or delivery addresses involved in any purchase."
     >
       <LegalSection title={`1. ${ADVISORY_PRODUCT_NAME} (digital product)`} variant="feature">
@@ -123,13 +127,11 @@ export default function DeliveryPolicyPage() {
             <Strong>Hosting:</Strong> not part of our fees. You pay your hosting provider directly.
           </li>
           <li>
-            <Strong>What you own:</Strong> the website, the client portal, the funnel and the automations we
-            build are yours, along with your content, domain, advertising account and client data. The ad
-            creative we make for your campaigns (the videos and images) stays ours.
+            <Strong>What you own:</Strong> {OWNERSHIP_TERMS_LEGAL}
           </li>
           <li>
-            <Strong>When it ends:</Strong> our upkeep and management stop. You keep everything we built except the ad creative; we
-            hand over any account access we hold for you and remove our own, as set out in our{' '}
+            <Strong>When it ends:</Strong> our upkeep and management stop. {MAINTENANCE_PLAN_TERMS} We hand
+            over any account access we hold for you and remove our own, as set out in our{' '}
             <Link href="/terms" className={legalLinkClass}>Terms and Conditions</Link>.
           </li>
         </ul>

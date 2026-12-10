@@ -59,6 +59,9 @@ import {
   AGENCY_RETAINER_TERM_MONTHS,
   PERFORMANCE_SIMPLE_RULE,
   usd,
+  AGENCY_FINAL_PAYMENT_ORDINAL,
+  AGENCY_MAINTENANCE_MONTHLY,
+  AGENCY_RENEWAL_NOTICE_DAYS,
 } from '@/lib/agency-offer';
 import { AD_SPEND, MONTHLY_TOTAL, PLAN_FEE, SCENARIOS, chain, times } from '@/lib/see-the-math';
 
@@ -242,7 +245,7 @@ export const SERIES: ObjectionEmail[] = [
     preheader: 'What you’d actually be committed to, in plain terms.',
     body: [
       'Nobody can promise you results, and be careful of anyone who does. So here’s what you’d actually be committed to.',
-      `A signed ${AGENCY_RETAINER_TERM_MONTHS}-month agreement. After the first ${AGENCY_RETAINER_TERM_MONTHS} months it renews for another ${AGENCY_RETAINER_TERM_MONTHS} unless you cancel before the term ends. Why ${AGENCY_RETAINER_TERM_MONTHS} months: ads take time to build momentum, and an owner rarely hires for a high-ticket engagement after seeing one ad.`,
+      `A signed ${AGENCY_RETAINER_TERM_MONTHS}-month agreement, with no early cancellation. After the first ${AGENCY_RETAINER_TERM_MONTHS} months it renews for another ${AGENCY_RETAINER_TERM_MONTHS} unless you give notice at least ${AGENCY_RENEWAL_NOTICE_DAYS} days before the term ends. Why ${AGENCY_RETAINER_TERM_MONTHS} months: ads take time to build momentum, and an owner rarely hires for a high-ticket engagement after seeing one ad.`,
       `I work through a hypothetical month at ${usd(AGENCY_MIN_AD_BUDGET)} in ads, start to finish.`,
     ],
     lead: 'A hypothetical month, worked through.',
@@ -403,10 +406,13 @@ export const SERIES: ObjectionEmail[] = [
     post: 'what-you-own',
     theme: 'trust',
     subject: 'What do I keep if we part ways?',
-    preheader: 'Everything but the ad creative.',
+    // Marcel, 2026-12-09 (the new letter): what we build is theirs once the
+    // six months are paid, and the Maintenance Plan after. No prepay here.
+    preheader: 'All but the ad creative, once the six months are paid.',
     body: [
-      'Everything but the ad creative. The website, the client portal, the funnel and the automations we build are yours, along with your domain, your content, your ad account and your client data. You pay your hosting provider directly, so none of it sits on our bill.',
-      'The ad creative we make for your campaigns, the videos and images, stays ours. What the monthly pays for is the work: keeping the system maintained, changing it as it needs it, and running the campaigns. If you leave, that work stops. The system stays yours.',
+      `Your domain, your content, your ad account and your client data are always yours. The website, the client portal, the funnel and the automations we build become yours once your ${AGENCY_RETAINER_TERM_MONTHS}-month term is paid, with your ${AGENCY_FINAL_PAYMENT_ORDINAL} monthly payment. Until then they’re ours, and yours to use while we work together. You pay your hosting provider directly, so none of it sits on our bill.`,
+      'The ad creative we make for your campaigns, the videos and images, stays ours. What the monthly pays for is the work: keeping the system maintained, changing it as it needs it, and running the campaigns. If you leave, that work stops.',
+      `Then you choose. Keep the system running on our platform, with your website maintained, on the Maintenance Plan: ${usd(AGENCY_MAINTENANCE_MONTHLY)} a month plus usage, month to month. Or let it stop, and take your data and a full copy of your website with you.`,
     ],
     lead: 'What’s yours, in one card.',
     button: 'See what you own',

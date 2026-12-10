@@ -47,6 +47,15 @@ import { currentTaxYear, daysUntilYearEnd, isPlanningSeason } from '@/lib/tax-ye
 const RED_BG = 'rgba(239,68,68,0.12)';
 const RED_BORDER = 'rgba(239,68,68,0.3)';
 
+// Blue, for a bar that gives a reason rather than a warning: /better-clients
+// (Marcel, 2026-12-08), where red belongs to the headline's $800 and green
+// to the $15,000+ and the Book button. The light blue of that page's kicker,
+// tinted enough to read as a bar and not as the page.
+const TONES = {
+  red: { bg: RED_BG, border: RED_BORDER, icon: 'text-red-400' },
+  blue: { bg: 'rgba(96,165,250,0.17)', border: 'rgba(96,165,250,0.35)', icon: 'text-blue-300' },
+} as const;
+
 /** Null until mounted, so the first client render matches the server HTML. */
 function useDeadline() {
   const [state, setState] = useState<{
@@ -177,13 +186,33 @@ export default function DeadlineUrgency({ className = '' }: { className?: string
  * and still worth reading. It never renders nothing — a bar that vanishes for
  * eight months of the year is a layout nobody has ever looked at.
  */
-export function DeadlineBanner({ className = '' }: { className?: string }) {
+export function DeadlineBanner({
+  className = '',
+  children,
+  chipFromSm = false,
+  tone = 'red',
+  countdown = true,
+}: {
+  className?: string;
+  /** The sentence, when a page argues something other than the runway. */
+  children?: React.ReactNode;
+  /**
+   * Leave the day chip off phones. For a sentence that has to own the bar
+   * there: with the chip beside it, /better-clients' line ran to four.
+   */
+  chipFromSm?: boolean;
+  /** Red (the default) for a deadline; blue for a reason to act now (see TONES). */
+  tone?: keyof typeof TONES;
+  /** The "N days to get built" chip. Off for a sentence that stands on its own. */
+  countdown?: boolean;
+}) {
   const d = useDeadline();
+  const t = TONES[tone];
 
   return (
     <div
       className={`relative z-[120] w-full border-b px-4 py-1.5 sm:py-2.5 ${className}`}
-      style={{ background: RED_BG, borderColor: RED_BORDER }}
+      style={{ background: t.bg, borderColor: t.border }}
     >
       {/*
         Deliberately NOT flex-wrap. Wrapping put the chip on its own line and
@@ -192,17 +221,25 @@ export function DeadlineBanner({ className = '' }: { className?: string }) {
         wraps inside the space that is left, and the bar stays at ~42px.
       */}
       <div className="mx-auto flex max-w-4xl items-center justify-center gap-2.5">
-        <CalendarClock size={15} className="hidden shrink-0 text-red-400 sm:block" aria-hidden="true" />
-        {d?.inSeason && <DaysChip days={d.days} />}
+        <CalendarClock size={15} className={`hidden shrink-0 sm:block ${t.icon}`} aria-hidden="true" />
+        {countdown && d?.inSeason && (
+          <span className={chipFromSm ? 'hidden sm:contents' : 'contents'}>
+            <DaysChip days={d.days} />
+          </span>
+        )}
         <span
-          className="text-left text-[11px] font-semibold leading-snug sm:text-center sm:text-sm"
+          className={`${countdown ? 'text-left' : 'text-center'} text-[11px] font-semibold leading-snug sm:text-center sm:text-sm`}
           style={{ color: 'rgba(255,255,255,0.82)' }}
         >
-          Start now and spend{' '}
-          <strong className="font-black text-white">
-            {d ? d.nextYear : 'next year'}
-          </strong>{' '}
-          selling planning, not building.
+          {children ?? (
+            <>
+              Start now and spend{' '}
+              <strong className="font-black text-white">
+                {d ? d.nextYear : 'next year'}
+              </strong>{' '}
+              selling planning, not building.
+            </>
+          )}
         </span>
       </div>
     </div>

@@ -17,6 +17,7 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { leads } from "@/lib/leads-schema";
+import { cleanPartnerCode } from "@/lib/partner-ref";
 import { sendCAPIEvent } from "@/lib/meta-capi";
 import { syncContactToGhl } from "@/lib/ghl-sync";
 import { isPaidAdvisorySession, type Stripe } from "@/lib/stripe";
@@ -100,6 +101,8 @@ export async function recordAdvisoryPurchase(session: Stripe.Checkout.Session): 
             utmContent: m.utm_content || null,
             landingPage: m.landing_page || null,
             referrer: m.referrer || null,
+            // From the checkout's lead row, through Stripe's metadata.
+            partnerRef: cleanPartnerCode(m.partner_ref),
           })
           .returning();
       }

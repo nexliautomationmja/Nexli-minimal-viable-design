@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { leads } from "@/lib/leads-schema";
+import { vslTracking } from "@/lib/vsl-schema";
+import { VSL_SESSION_RE } from "@/lib/meta-high-intent";
 import { upsertLeadByEmail } from "@/lib/lead-upsert";
 import { recordAdvisoryBooking, recordBookingCancellation } from "@/lib/advisory-booking";
 import { parseCalBooking, verifyCalSignature } from "@/lib/cal-webhook";
@@ -14,7 +16,7 @@ export const runtime = "nodejs";
 /**
  * Cal.com's webhook for the VSLs' calendar (Marcel, 2026-11-19).
  *
- * The four VSLs embed the "Digital Rainmaker Audit" event type under their
+ * The four VSLs embed the VSL call's event type (VSL_CAL_LINK) under their
  * pricing (components/funnel/VslBooking). Nobody on those pages has a lead
  * row or a session cookie, so the browser cannot authenticate a booking
  * the way the /call pages do, and an open endpoint would let anyone write
@@ -119,6 +121,8 @@ export async function POST(req: NextRequest) {
       fbp: meta.fbp,
       fbc: meta.fbc,
       landing_page: meta.landing_page,
+      // A partner's code, from the page through the booking's metadata.
+      partner_ref: meta.partner_ref,
     },
     ip,
     userAgent,
@@ -140,6 +144,9 @@ export async function POST(req: NextRequest) {
       .update(leads)
       .set({
         ...(booking.website ? { websiteUrl: booking.website } : {}),
+        // As they answered it. Under $750K is never a HighIntentLead
+        // (lib/revenue-floor reads it).
+        ...(booking.revenue ? { annualRevenue: booking.revenue } : {}),
         // upsert only writes it on a new row; an existing one gets it here.
         ...(userAgent ? { userAgent } : {}),
         funnelPath: "agency",
@@ -150,6 +157,21 @@ export async function POST(req: NextRequest) {
     [lead] = await db.select().from(leads).where(eq(leads.id, leadId)).limit(1);
   } catch (err) {
     console.error("[Cal Booking] lead update failed:", err);
+  }
+
+  // This browser's training watch rows, tied to the booker, so the library
+  // can later tell whether they watched 75% of it (HighIntentLead,
+  // lib/meta-high-intent). VslBooking sends the VSL session id.
+  const vslSession = meta.vsl_session_id || "";
+  if (VSL_SESSION_RE.test(vslSession)) {
+    try {
+      await db
+        .update(vslTracking)
+        .set({ email: booking.email })
+        .where(and(eq(vslTracking.sessionId, vslSession), isNull(vslTracking.email)));
+    } catch (err) {
+      console.error("[Cal Booking] tying the training's watch rows failed:", err);
+    }
   }
 
   await recordAdvisoryBooking({

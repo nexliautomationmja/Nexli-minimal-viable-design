@@ -97,70 +97,19 @@ export const ADVISORY_THANKYOU_VIDEO_PLAYBACK_ID =
 
 export const ADVISORY_THANKYOU_VIDEO_TITLE = 'Book of Business Accelerator — Welcome';
 
-/**
- * The VSL on /advisory-pricing — the funnel's landing page.
- *
- * The AGENCY cut, swapped in 2 November 2026 alongside the headline that
- * argues the same thing. Its captions run price-shoppers, what a firm
- * legally keeps, and the partner who shows up — the lead-QUALITY argument,
- * not the lead-volume one that /better-clients owns.
- *
- * PLAYBACK id, not the asset id. https://stream.mux.com/<id>.m3u8 returns
- * 200 for a playback id and 400 for an asset id, which is the quickest way
- * to tell them apart; this one was checked that way, along with its
- * thumbnail, before the swap.
- *
- * THE AUDIO FIGURE IS UNCONFIRMED FOR THIS CUT. The previous video was a
- * re-record whose audio said $15,000 rather than $8,000, which is why the
- * page states $15,000 — the subheadline reads AGENCY_ENGAGEMENT_LOW and the
- * rest of the funnel is built on the same number. Four frames of this cut
- * were sampled and none named a figure, so nothing is known to disagree,
- * but nobody has listened to it end to end. If it says a different number,
- * the video or the funnel's arithmetic has to move — not the page copy
- * alone, because the opt-in headline and the nurture emails read the same
- * constant.
- *
- * THE 2026-11-30 CUT (Marcel): Daniela, 5:41, 1080p, opens on her already
- * framed, so poster time 0 holds. Checked against stream.mux.com and
- * image.mux.com before wiring. Its storyboard captions cover the targeting,
- * the creative you never film, the avatars, the website and funnel, the ad
- * budget paid on your own card, performance pay and the six-month term; no
- * frame sampled showed a dollar figure, but nobody has listened to it end
- * to end against AGENCY_ENGAGEMENT_LOW either. It also mentions the
- * education library (/educational-library).
- *
- * Previous cuts, all still live in Mux and restorable by swapping the id
- * below and nothing else:
- *   DAz01n02SQs7nrMKmVTDAQ02vE1gXoPdenIIiBKL01G2MdM  (the Agency cut, 2 Nov)
- *   6GrhZJ89yT9to6NOSN02d01ZKNPvkx7pnMVkvGS00ZeMx8  ($15,000 re-record)
- *   4MS5DZOqaCLjkxU4zrYaVbPZi9fyoJ8ZNisqkuz16Z8     ($8,000 original)
- */
-export const ADVISORY_VSL_VIDEO_PLAYBACK_ID =
-  'HAZZBs300PeSh8XQOYHnLfTJhBiUVXLa7JzsP9b02H9wk';
-
-/**
- * Daniela presents this cut, not Jasmine — the public /vslfunnel-betterclients
- * video is Jasmine's and keeps her name. Distinct titles also keep each
- * cut's watch-time and drop-off separate in Mux rather than merged, so a new
- * cut gets a new title: the 2 Nov cut reported as 'Daniela VSL - CPA Ads ($15K)'.
- */
-export const ADVISORY_VSL_VIDEO_TITLE = 'Daniela VSL - Agency (Nov 30)';
-
-// ── The belief-angle VSLs ─────────────────────────────────────────────────
+// ── The VSL ───────────────────────────────────────────────────────────────
 //
-// Three siblings of /advisory-pricing, each arguing against a different
-// belief a firm owner already holds. Same page, same chrome, same qualifier:
-// only the headline, the subheading and eventually the video differ.
-//
-//   /advisory-pricing                  "I hired an agency and got trash leads"
-//   /advisory-pricing/better-clients   "I need more leads"
-//   /advisory-pricing/systems          "I need to grind harder"
-//   /advisory-pricing/acquisition      "referrals work better"
-//
-// Each angle has its own cut as of 2 November 2026. They were placeholders
-// pointing at the advisory video for a while, which meant the Systems page
-// promised systems and played a video about agencies; that is fixed. Each id
-// below was checked against stream.mux.com and image.mux.com before wiring.
+// ONE VSL SINCE 2026-12-07 (Marcel): /better-clients, playing a 21-minute
+// training framed as the last one to watch before offering advisory. The
+// other three angles (/agency "I hired an agency and got trash leads",
+// /systems "I need to grind harder", /acquisition "referrals work better")
+// were retired the same day. Their paths, inner steps included, redirect to
+// /better-clients in next.config.ts with the query string kept, so live ads
+// and links in sent email still land. Their pages are in git history and
+// their cuts are still in Mux:
+//   HAZZBs300PeSh8XQOYHnLfTJhBiUVXLa7JzsP9b02H9wk  Agency, Daniela, 5:41 (30 Nov)
+//   MOzPjnV4QY3Y85OYCcUcyNLtdHatO1r7YY9qtNLDoic   Systems
+//   zome02rUGBQhgmO345aBmJDsSiOq4TEk01lnZZseWiuls  Acquisition, 3:40 (19 Nov)
 //
 // VERIFY A PLAYBACK ID BEFORE WIRING IT. https://stream.mux.com/<id>.m3u8 and
 // https://image.mux.com/<id>/thumbnail.jpg both return 200 for a playback id
@@ -168,41 +117,51 @@ export const ADVISORY_VSL_VIDEO_TITLE = 'Daniela VSL - Agency (Nov 30)';
 // mux-player sets it as a DOM property on hydration — so curl cannot confirm
 // the page is using it. Check in a browser.
 
-// The new Better Clients cut (Marcel, 2026-11-19): 1080p, opens on the
-// presenter framed with no caption yet, so poster time 0 still holds.
-// Replaced mMdc7SPqpRspzwM5ozRfApnNr4fEkiP02vRZOcKvSWBg.
+// The training (Marcel, 2026-12-07): Daniela at her desk, 21:08, 1080p,
+// captions burned in. Replaced rlcMse01a9sucuSWlNYOEFesJ1sVrfqcSuvi3mp6cw7Y,
+// the 3:43 Better Clients cut of 19 Nov, which replaced
+// mMdc7SPqpRspzwM5ozRfApnNr4fEkiP02vRZOcKvSWBg.
 export const BETTER_CLIENTS_VSL_PLAYBACK_ID =
-  'rlcMse01a9sucuSWlNYOEFesJ1sVrfqcSuvi3mp6cw7Y';
-export const BETTER_CLIENTS_VSL_TITLE = 'Better Clients VSL';
-
-export const SYSTEMS_VSL_PLAYBACK_ID =
-  'MOzPjnV4QY3Y85OYCcUcyNLtdHatO1r7YY9qtNLDoic';
-export const SYSTEMS_VSL_TITLE = 'Systems VSL';
-
-// The new Acquisition cut (Marcel, 2026-11-19): opens on the presenter with
-// no caption yet, so poster time 0 still holds. Replaced
-// ofWX01agb2iNVd3qiqFG7ybD4202DW2qRAEFEySOkd4lY.
-export const ACQUISITION_VSL_PLAYBACK_ID =
-  'zome02rUGBQhgmO345aBmJDsSiOq4TEk01lnZZseWiuls';
-export const ACQUISITION_VSL_TITLE = 'Acquisition VSL';
+  '22nOvkZM74Sj8n02PXYKX2qyvMEXHg8drKfhe6E4jBH4';
+// A new title for a new cut, so Mux reports its watch time and drop-off apart
+// from the 3-minute VSL's ('Better Clients VSL').
+export const BETTER_CLIENTS_VSL_TITLE = 'Daniela Training - Better Clients (Dec 7)';
 
 /**
- * Which second each poster frame comes from.
- *
- * Separate from the ids because the frame is a property of the CUT, not of
- * the page: when a real video arrives its best frame will not be the
- * placeholder's. Mux serves a mid-asset frame when given no time at all, so
- * a value is always required.
- *
- * 0 on all three: each cut opens on the speaker already framed, so the first
- * frame is a usable one. Preview any other frame at
- * https://image.mux.com/<playback id>/thumbnail.jpg?time=2.5 before changing
- * one — these cuts are captioned throughout, so every frame has text on it
- * and the choice is between captions, not away from them.
+ * How long the training is: 1268.4 s, summed from its HLS segments. The
+ * sections list uses the seconds until the player reports its own duration;
+ * the copy around it uses the minutes ("this 21-minute training"). The
+ * player shows 21:08, so the page says 21, even though the video's own card
+ * at 0:20 says "This training 25 minutes" (it was written before the edit).
+ * Change it with the cut.
  */
-export const BETTER_CLIENTS_VSL_POSTER_TIME = 0;
-export const SYSTEMS_VSL_POSTER_TIME = 0;
-export const ACQUISITION_VSL_POSTER_TIME = 0;
+export const BETTER_CLIENTS_VSL_SECONDS = 1268;
+export const BETTER_CLIENTS_VSL_MINUTES = Math.floor(BETTER_CLIENTS_VSL_SECONDS / 60);
+
+/**
+ * Which second the poster frame comes from. Mux serves a mid-asset frame when
+ * given no time, so a value is always required.
+ *
+ * 45, not 0: the training opens on a motion-blur transition, and 0:45 is
+ * Daniela framed and smiling between captions, with no words on screen.
+ * Preview any other frame at
+ * https://image.mux.com/<playback id>/thumbnail.jpg?time=45 before changing it.
+ */
+export const BETTER_CLIENTS_VSL_POSTER_TIME = 45;
+
+/**
+ * The designed thumbnail shown before play (Marcel, 2026-12-08): "THE LAST
+ * TRAINING YOU NEED", Daniela between FILING and TAX PLANNING, the Meta
+ * mark carrying one to the other. A thumbnail made to be clicked gets more
+ * plays than a frame from the video. It overrides the frame at
+ * BETTER_CLIENTS_VSL_POSTER_TIME, which stays as the fallback.
+ *
+ * 1600px WebP at quality 78 (140KB, from his 2560x1440 JPEG at 1.3MB):
+ * sharp enough for a 2x laptop and a 3x phone, and it is the biggest thing
+ * on the first screen. The page preloads it. A new thumbnail: same size and
+ * format, and a new file name, so nobody's cache keeps the old one.
+ */
+export const BETTER_CLIENTS_VSL_POSTER = '/vsl/better-clients-poster.webp';
 
 // ── VSL chapters ──────────────────────────────────────────────────────────
 //
@@ -211,17 +170,20 @@ export const ACQUISITION_VSL_POSTER_TIME = 0;
 // "Chapters" bar under the video lists them (components/funnel/VslChapters),
 // so a firm owner can jump to the part they care about.
 //
-// KEYED BY PLAYBACK ID, not by page, because the times belong to one cut.
-// Swap a page's id and its chapters disappear instead of pointing at the
-// wrong moments. A new cut needs its own list here.
+// ON A LOCKED VIDEO THEY ARE READ-ONLY (Marcel, 2026-12-07: "I still want
+// the VSL to show the sections... just not having the ability to skip").
+// VslFunnel shows them as a list with the one playing marked
+// (components/funnel/VslSections): beside the video on a laptop, a bar under
+// it on a phone. Nothing in it jumps, and they are not put on Mux's timeline,
+// which a locked video hides.
+//
+// KEYED BY PLAYBACK ID, not by page, because the times belong to one cut:
+// key a list by the id string itself, not by a page's constant, or swapping
+// the constant moves the old times onto the new video.
 //
 // `at` is m:ss, the second the section starts. The first chapter must be
-// 0:00, the rest in order; the check below throws on anything else.
-//
-// The times were read off each cut's burned-in captions, sampled every half
-// second, so they land within a second of the sentence that opens the
-// section. The titles describe the section; they don't promise results.
-// Systems has no chapters yet.
+// 0:00, the rest in order; the check below throws on anything else. The
+// titles describe the section; they don't promise results.
 
 export interface VslChapter {
   /** m:ss, when the chapter starts. */
@@ -230,39 +192,23 @@ export interface VslChapter {
 }
 
 export const VSL_CHAPTERS: Record<string, VslChapter[]> = {
-  // Agency, the Nov 30 cut (5:41).
-  [ADVISORY_VSL_VIDEO_PLAYBACK_ID]: [
-    { at: '0:00', title: 'Your ads bring leads, not planning clients' },
-    { at: '0:24', title: 'Why your ads attract the wrong owners' },
-    { at: '1:13', title: 'Fresh ads without ever filming' },
-    { at: '2:00', title: 'What happens after someone books' },
-    { at: '2:56', title: 'Everything you get' },
-    { at: '3:40', title: 'The investment' },
-    { at: '3:54', title: 'Avatars, the contract and your agency' },
-    { at: '4:32', title: 'Why it makes sense, and who it’s for' },
-    { at: '4:59', title: 'The offer, once more' },
-  ],
-  // Acquisition, the 19 Nov cut (3:40).
-  [ACQUISITION_VSL_PLAYBACK_ID]: [
-    { at: '0:00', title: 'Referrals can only take you so far' },
-    { at: '0:22', title: 'Why referral growth stalls' },
-    { at: '0:48', title: 'The hidden cost of word of mouth' },
-    { at: '1:08', title: 'The new rule: own your acquisition' },
-    { at: '1:25', title: 'The acquisition engine we build' },
-    { at: '2:10', title: 'The qualifier, the portal, the weekly report' },
-    { at: '2:43', title: 'Who this is for, and who it isn’t' },
-    { at: '3:06', title: 'The investment' },
-  ],
-  // Better Clients, the 19 Nov cut (3:43).
-  [BETTER_CLIENTS_VSL_PLAYBACK_ID]: [
-    { at: '0:00', title: 'Why more clients won’t grow your firm' },
-    { at: '0:12', title: 'The volume treadmill' },
-    { at: '0:46', title: 'Who are you building the firm for?' },
-    { at: '1:02', title: 'The math on $800 vs. $15,000 clients' },
-    { at: '1:23', title: 'The system we build' },
-    { at: '2:09', title: 'The qualifier, the portal, the weekly report' },
-    { at: '2:42', title: 'Who this is for, and who it isn’t' },
-    { at: '3:07', title: 'The investment' },
+  // The training (21:08). Marcel's 13 section titles from his edit; the
+  // starts were read off its captions, where each section opens with a
+  // "Next chapter" card or the line after "That's next."
+  '22nOvkZM74Sj8n02PXYKX2qyvMEXHg8drKfhe6E4jBH4': [
+    { at: '0:00', title: 'What This Training Covers' },
+    { at: '1:20', title: 'The System That Got You Here' },
+    { at: '2:58', title: 'No Education, Too Many Services' },
+    { at: '4:28', title: 'The Proposal-by-Email Problem' },
+    { at: '6:16', title: 'The Referral Death Loop' },
+    { at: '7:48', title: 'Keep Referrals, Add Paid Ads' },
+    { at: '9:19', title: 'Your Message Is Your Targeting' },
+    { at: '11:10', title: 'Angles: One Owner, Many Problems' },
+    { at: '12:54', title: 'Creative Volume and Andromeda' },
+    { at: '14:26', title: 'Educate Before They Buy' },
+    { at: '16:07', title: 'What Your Funnel Should Teach' },
+    { at: '17:56', title: 'Education After the Booking' },
+    { at: '19:47', title: 'Recap and Your Next Step' },
   ],
 };
 
@@ -311,11 +257,12 @@ export const ADVISORY_DOWNLOAD_PATH = '/api/advisory-pricing/download';
  * ad destination. There is no opt-in in front of it any more; contact
  * details are collected inside the qualifier.
  */
-// The agency angle's paths, kept under their original names because a lot
-// of callers want "the default funnel" rather than a specific angle: the
-// /qualify redirect, the CAPI event_source_url
-// fallbacks. Each angle's own paths come from the helpers further down.
-export const ADVISORY_PATH = '/agency';
+// "The default funnel", for callers that want that rather than a specific
+// angle: the /qualify redirect, the CAPI event_source_url fallbacks, the
+// pricing page's buttons. These were the agency angle's paths until it was
+// retired (2026-12-07); /agency now redirects, and nothing here may name a
+// redirected path (see above), so they are the one VSL's.
+export const ADVISORY_PATH = '/better-clients';
 
 /**
  * The $297 page. No longer the main path — it is the downsell a firm lands on
@@ -326,7 +273,7 @@ export const ADVISORY_PATH = '/agency';
 // redirects in next.config.ts cover the old paths, not the lowercase one.
 export const ADVISORY_OFFER_PATH = '/advisory-pricing/BOBA';
 export const ADVISORY_THANK_YOU_PATH = '/advisory-pricing/BOBA-thank-you';
-export const ADVISORY_QUALIFY_PATH = '/agency/qualify';
+export const ADVISORY_QUALIFY_PATH = '/better-clients/qualify';
 
 /**
  * The link in GHL's no-show and retargeting messages. Since 2026-11-23 it
@@ -389,7 +336,7 @@ export const VSL_ANGLE_ACQUISITION = 'acquisition';
  * that one (Marcel, 2026-11-29): its headline speaks to firms already
  * spending on ads, the people for whom knowing their numbers matters.
  *
- *   - Under "Book your Digital Rainmaker Audit" on that page, a line says
+ *   - Under "Book your Bottleneck Analysis" (VSL_CALL_NAME) on that page, a line says
  *     it is included (components/funnel/VslBooking).
  *   - After booking, /booking-confirmed-b?roas=1 shows a card that opens
  *     it. The redirect from the calendar adds the parameter, and so does
@@ -416,6 +363,12 @@ export const ANGLE_PARAM = 'angle';
 /**
  * Every angle, in the order they were built. Exported so route files,
  * robots.ts and the redirect table cannot disagree about which four exist.
+ *
+ * ONLY BETTER CLIENTS IS LIVE since 2026-12-07; the other three pages were
+ * retired and their paths redirect to it (next.config.ts). They stay listed
+ * because they outlive their pages: old resume links carry ?angle=agency,
+ * contacts in GoHighLevel carry agencyVSL, and an angle that stops
+ * validating would quietly drop those instead of reading them.
  */
 export const VSL_ANGLES = [
   VSL_ANGLE_AGENCY,
@@ -472,15 +425,16 @@ export function nextStepsPathForAngle(angle: string): string {
 }
 
 /**
- * Falls back to the agency angle for anything unrecognised.
+ * Falls back to Better Clients, the one live VSL, for anything
+ * unrecognised (the agency angle until it was retired, 2026-12-07).
  *
  * The angle reaching the API is untrusted: it arrives in a POST body that
  * anyone can shape. Routing a stranger's lead to `/<whatever they sent>/call`
- * would be an open redirect, so unknown values land on the original funnel
+ * would be an open redirect, so unknown values land on the live funnel
  * rather than being echoed back into a URL.
  */
 export function safeAngle(value: string | null | undefined): VslAngle {
-  return isVslAngle(value) ? value : VSL_ANGLE_AGENCY;
+  return isVslAngle(value) ? value : VSL_ANGLE_BETTER_CLIENTS;
 }
 
 /**
@@ -515,8 +469,8 @@ export function vslTag(angle: string | null | undefined): string | null {
  */
 export const TAG_QUALIFIED_VSL = 'qualified-vsl';
 
-export const ADVISORY_CALL_PATH = '/agency/call';
-export const ADVISORY_NEXT_STEPS_PATH = '/agency/next-steps';
+export const ADVISORY_CALL_PATH = '/better-clients/call';
+export const ADVISORY_NEXT_STEPS_PATH = '/better-clients/next-steps';
 
 /** leads.form_source for anyone who completes this funnel's qualifier. */
 export const ADVISORY_FORM_SOURCE = 'advisory-qualifier';

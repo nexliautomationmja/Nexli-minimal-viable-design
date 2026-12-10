@@ -241,7 +241,7 @@ const guide: Guide = {
         'Nexli works on levers three and four for established CPA and accounting firms doing $1M–$5M+ in annual revenue. We build the [Digital Rainmaker System](/guides/what-is-the-digital-rainmaker-system): a premium website built around one advisory offer, an AI automation layer for intake (missed-call text-back, 24/7 intake, automated booking, nurture sequences), a secure client document portal, and a Google review engine that produces three to five extra reviews a month. Then we run paid ads to it.',
         'The firm keeps pricing, positioning, and the client relationship. We supply the infrastructure that larger firms build in-house. The build takes about 21 days. The initial term is six months, and it renews for six months at a time.',
         'What each client is worth: a tax-planning engagement of $15,000 to $55,000. We do not promise a number of them. The build takes about 21 days, and you get a written update every week showing what the campaigns produced.',
-        'If you want to see whether your firm fits, [apply for a strategy call](/agency). If you are comparing options, [Best CPA Firm Marketing Agencies](/guides/best-cpa-firm-marketing-agencies) lays out how this differs from a generalist agency.',
+        'If you want to see whether your firm fits, [apply for a strategy call](/better-clients). If you are comparing options, [Best CPA Firm Marketing Agencies](/guides/best-cpa-firm-marketing-agencies) lays out how this differs from a generalist agency.',
       ],
     },
   ],

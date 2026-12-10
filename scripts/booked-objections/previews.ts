@@ -126,7 +126,8 @@ async function slidesPreview(b: Browser, post: LibraryPost, pill: string) {
   const p = await b.newPage();
   // Keep the run out of the site's analytics, Meta and the library tracking.
   await p.setRequestInterception(true);
-  p.on('request', (r) => (/facebook|fbcdn|portal\.nexli\.net|vercel-insights|\/api\/library\//.test(r.url()) ? r.abort() : r.continue()));
+  // Nothing from a screenshot run reaches an API, the pixel or analytics.
+  p.on('request', (r) => (r.method() !== 'GET' || /facebook|fbcdn|portal\.nexli\.net|vercel-insights|\/api\//.test(r.url()) ? r.abort() : r.continue()));
   await p.setViewport({ width: W, height: 900, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   await p.goto(`${DEV}/educational-library#p-${post.id}`, { waitUntil: 'networkidle2', timeout: 120_000 });
   await new Promise((r) => setTimeout(r, 1500));
@@ -180,7 +181,8 @@ async function slidesPreview(b: Browser, post: LibraryPost, pill: string) {
 async function mathPreview(b: Browser, out: string) {
   const p = await b.newPage();
   await p.setRequestInterception(true);
-  p.on('request', (r) => (/facebook|fbcdn|portal\.nexli\.net|vercel-insights|\/api\/library\//.test(r.url()) ? r.abort() : r.continue()));
+  // Nothing from a screenshot run reaches an API, the pixel or analytics.
+  p.on('request', (r) => (r.method() !== 'GET' || /facebook|fbcdn|portal\.nexli\.net|vercel-insights|\/api\//.test(r.url()) ? r.abort() : r.continue()));
   await p.setViewport({ width: W, height: 900, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   await p.goto(`${DEV}/math#scenarios`, { waitUntil: 'networkidle2', timeout: 120_000 });
   await new Promise((r) => setTimeout(r, 2000));

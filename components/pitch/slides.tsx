@@ -680,7 +680,8 @@ function CreativeSlide() {
           </div>
           <CreativeStrip creatives={PITCH_CREATIVES} />
           <p className="mt-3 text-[12px] leading-relaxed" style={{ color: FAINT }}>
-            Tap one to play it. We keep the ad creative we make; everything else we build is yours.
+            Tap one to play it. We keep the ad creative we make; everything else we build is yours once the six
+            months are paid.
           </p>
         </Reveal>
       </div>
@@ -980,8 +981,10 @@ function RecapSlide() {
       <Reveal delay={0.28}>
         <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
           <Body className="max-w-3xl">
-            <strong className="font-bold text-white">What we build is yours</strong>: the website, the portal, the funnel
-            and the automations. The ad creative we make stays ours.
+            {/* Marcel, 2026-12-09 (the new letter): yours once the term is paid. */}
+            <strong className="font-bold text-white">What we build becomes yours</strong> once the six months are paid,
+            right away if you prepay: the website, the portal, the funnel and the automations. The ad creative we make
+            stays ours.
           </Body>
           <span className="inline-flex items-center gap-1.5 text-[12px]" style={{ color: FAINT }}>
             <MetaLogo className="h-3.5 w-3.5" /> Campaigns built and run on Meta

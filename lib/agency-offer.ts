@@ -282,8 +282,66 @@ export const PERFORMANCE_PLAIN = `The ${AGENCY_PERFORMANCE_PERCENT} performance 
  *  /refund-policy, /delivery-policy and /privacy, for the underwriters. */
 export const PAYMENT_METHODS = 'Every charge (the monthly fee, a six-month prepayment and any performance invoice) can be paid by credit or debit card, ACH bank transfer or wire.';
 
-/** The renewal, in one sentence. */
-export const RENEWAL_TERMS = `After the ${AGENCY_RETAINER_TERM_MONTHS}-month initial term, the engagement renews for another ${AGENCY_RETAINER_TERM_MONTHS} months, and so on, unless you cancel before the current term ends.`;
+// ── How an engagement ends (the $10,000/month letter, Marcel, 2026-12-09) ──
+//
+// nexli-portal's letter (src/lib/drs-performance-letter.ts, drs-pricing.ts)
+// is the source; these say the same thing in plain words, for /terms,
+// /pricing, /refund-policy, /delivery-policy, the FAQs, the library and
+// Candor. Before 12-09 the site said the client owns everything built from
+// the start and can cancel any time before a term ends, with no notice
+// period. The letter changed three things:
+//   4(d) No early cancellation. Written notice at least 30 days before a
+//        term ends stops the renewal; later notice ends it a term later.
+//        The fees for the rest of a term are owed even if the client stops
+//        using the services.
+//   6(a) Domain, content, brand, ad accounts and data are always the
+//        client's. The website, portal, funnel and automations become the
+//        client's once the six months are paid in full: at once with the
+//        prepayment, else with the sixth monthly fee. Nexli owns them until
+//        then. (The ad creative stays Nexli's, as before.)
+//   6(d) Then, when the engagement ends, the client can keep it all
+//        running on the Maintenance Plan, $3,000/month plus metered usage,
+//        month to month with 30 days' notice; or let it stop and take the
+//        data export and website copy within 30 days.
+// Hosting is unchanged: the client pays its own web hosting either way.
+
+/** Written notice this many days before a term ends stops the renewal (the letter's CANCEL_NOTICE_DAYS). */
+export const AGENCY_RENEWAL_NOTICE_DAYS = 30;
+
+/** The Maintenance Plan, per month, plus metered usage (the letter's MAINTENANCE_MONTHLY_CENTS). */
+export const AGENCY_MAINTENANCE_MONTHLY = 3_000;
+
+/** Either side ends the Maintenance Plan with this much notice (MAINTENANCE_NOTICE_DAYS). */
+export const AGENCY_MAINTENANCE_NOTICE_DAYS = 30;
+
+/** "sixth": the monthly payment that completes the initial term, and with it ownership. */
+export const AGENCY_FINAL_PAYMENT_ORDINAL =
+  ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth'][
+    AGENCY_RETAINER_TERM_MONTHS - 1
+  ] ?? 'last';
+
+/** The renewal, and how to stop it. */
+export const RENEWAL_TERMS = `After the ${AGENCY_RETAINER_TERM_MONTHS}-month initial term, the engagement renews for another ${AGENCY_RETAINER_TERM_MONTHS} months, and so on, unless you give written notice at least ${AGENCY_RENEWAL_NOTICE_DAYS} days before the current term ends. Later notice ends it at the end of the following term.`;
+
+/** No early cancellation, in one sentence (the letter's 4(d)). */
+export const NO_EARLY_CANCELLATION = `There is no early cancellation: the engagement can't end before the end of a term, and the fees for the rest of that term are owed in full even if you stop using the services.`;
+
+/**
+ * Who owns what, and when (6(a) and 6(b)), for the sales pages: the FAQs,
+ * the library, /about. No prepay in it: the sales pages never name the
+ * prepayment (/pitch and the legal pages do), so they say when a monthly
+ * client owns it. OWNERSHIP_TERMS_LEGAL adds the prepay.
+ */
+export const OWNERSHIP_TERMS = `Your domain, content, brand, ad accounts and client data are always yours. What we build for you (the website, client portal and dashboard, funnel and automations) becomes yours once your ${AGENCY_RETAINER_TERM_MONTHS}-month term is paid in full, with your ${AGENCY_FINAL_PAYMENT_ORDINAL} monthly payment. Until then it is ours, and yours to use while the engagement runs. The ad creative we make, the videos and images, stays ours.`;
+
+/** OWNERSHIP_TERMS with the prepayment, for /pricing and /delivery-policy, which state the prepay. */
+export const OWNERSHIP_TERMS_LEGAL = `Your domain, content, brand, ad accounts and client data are always yours. What we build for you (the website, client portal and dashboard, funnel and automations) becomes yours once your ${AGENCY_RETAINER_TERM_MONTHS}-month term is paid in full: right away if you prepay, or with your ${AGENCY_FINAL_PAYMENT_ORDINAL} monthly payment. Until then it is ours, and yours to use while the engagement runs. The ad creative we make, the videos and images, stays ours.`;
+
+/** The Maintenance Plan, as a price line. */
+export const MAINTENANCE_PLAN_PRICE = `${usd(AGENCY_MAINTENANCE_MONTHLY)} a month plus usage`;
+
+/** What happens when an engagement ends (6(d)). */
+export const MAINTENANCE_PLAN_TERMS = `When the engagement ends, you choose. Keep your portal, dashboard and automations running on our platform, and your website maintained, on the Maintenance Plan: ${MAINTENANCE_PLAN_PRICE} (the texts, calls, emails and AI your system uses, itemized on each invoice), month to month, and either side can end it with ${AGENCY_MAINTENANCE_NOTICE_DAYS} days' notice. Or let them stop, and within 30 days take an export of your data and a full copy of your website to host anywhere.`;
 
 /** The ad budget, in one sentence: where it goes and who pays it. */
 export const AD_BUDGET_TERMS = `Your ad budget, at least ${usd(AGENCY_MIN_AD_BUDGET)} a month, is separate from Nexli's fees: you pay it directly to Meta on your own card, and it never passes through Nexli.`;

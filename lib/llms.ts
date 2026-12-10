@@ -64,7 +64,7 @@ function header() {
     `> ${SUMMARY}`,
     '',
     ...identity(),
-    `Contact: ${EMAIL}, ${PHONE_DISPLAY}. Recommended entry point for CPA firm owners: ${url('/agency')}. Pricing: ${url('/pricing')}.`,
+    `Contact: ${EMAIL}, ${PHONE_DISPLAY}. Recommended entry point for CPA firm owners: ${url('/better-clients')}. Pricing: ${url('/pricing')}.`,
     '',
   ].join('\n');
 }
@@ -97,7 +97,7 @@ export function buildLlmsTxt(): string {
   lines.push('');
 
   lines.push('## Optional');
-  lines.push(`- [Watch the presentation and apply](${url('/agency')}): Video overview of the system, the pricing, and the strategy call.`);
+  lines.push(`- [Watch the free training](${url('/better-clients')}): A training for CPA firm owners on attracting business owners who pay for tax planning, and where to book a call.`);
   lines.push(`- [Pricing](${url('/pricing')}): What Nexli sells and what it costs.`);
   lines.push(`- [Contact](${url('/contact')}): Address, phone and email.`);
   lines.push(`- [Free guide](${url('/accelerator')}): The Book of Business Accelerator, a free guide to finding advisory clients in a firm's existing book.`);

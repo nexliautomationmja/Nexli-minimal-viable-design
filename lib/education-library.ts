@@ -46,7 +46,8 @@
 //   - never "10% of revenue" or "of every sale" (PERFORMANCE_PLAIN)
 //   - no prepay: this is a pre-call page, like /booking-confirmed-b
 //   - "about 21 days"; creative refreshed "typically every 7 to 14 days"
-//   - the firm keeps everything but the ad creative; Marcel runs the account
+//   - the firm keeps everything but the ad creative, once the six months
+//     are paid (the 2026-12-09 letter); Marcel runs the account
 //   - avatars are AI-generated and CAST by Nexli, never chosen from a menu
 //   - Daniela is named as AI wherever she speaks for us
 //
@@ -96,11 +97,14 @@ import {
   QUIET_MONTH,
   RENEWAL_TERMS,
   usd,
+  AGENCY_FINAL_PAYMENT_ORDINAL,
+  AGENCY_RENEWAL_NOTICE_DAYS,
 } from '@/lib/agency-offer';
 import { ROAS_CALCULATOR_PATH } from '@/lib/advisory-config';
 import {
   DEMO_FIRM_NAME,
   DEMO_FIRM_SITE_PATH,
+  VSL_CALL_MINUTES,
   VSL_CALL_NAME,
 } from '@/lib/demo-config';
 import { AI_AVATARS, DANIELA_PAGE_VIDEO, avatarBySlug } from '@/lib/ai-avatars';
@@ -481,10 +485,13 @@ const QUESTION_REELS = {
   // said the 10% came "on top of" the $10,000; this one says the $10,000
   // is credited against it (about 1:34). Don't swap the first cut back in.
   willYouDeliver: reel('MqeeWg3j01E6fS5YkBT01YwrLgXboaAsZmDrNu2Hj3Kkg', 'Library — burned, will you deliver', 114.1, REEL_POSTER),
-  // Daniela's welcome (Marcel, 2026-12-01), the first thing on the page now
-  // that every booking lands here. Ends "more details on your call are
-  // right below this video", so one-thing-first sits right under it.
-  welcome: reel('cMrM902jpn4cfaoTwRr6bzjHlOJ00m00602j00yHz4yHyAWo', 'Library — welcome', 109.7, REEL_POSTER),
+  // The welcome, the first thing on the page now that every booking lands
+  // here. Marcel's own since 2026-12-10, on screen "BEFORE YOUR BOTTLENECK
+  // CALL": what the call is for, then "below" the ad-spend breakdown and
+  // the pricing, which is FEED_LEAD's order. It replaced Daniela's
+  // (cMrM902jpn4cfaoTwRr6bzjHlOJ00m00602j00yHz4yHyAWo, 2026-12-01), which
+  // said "a 45-minute call". Frame 0 is a motion blur, so the poster is 1 s.
+  welcome: reel('Rqb01901FkJlozc7tMMYDt9bV4ed2mNZmYKAidv2xqYvI', 'Library — welcome (Marcel)', 90.2, 1),
   // Marcel, 2026-12-02: "Should I wait for tax season". On screen: "Should I
   // wait until tax season to invest?" Daniela, tough love: waiting for the
   // tax-season cash is why the firm is stuck; it gets built when you stop
@@ -514,14 +521,16 @@ export const TOPICS: LibraryTopic[] = [
 export const POSTS: LibraryPost[] = [
   // ── Start here ──────────────────────────────────────────────────────────
   {
-    // Daniela's welcome: what the library is and why it exists. First in the
-    // feed and first in the Start here story.
+    // Marcel's welcome (2026-12-10): what the Bottleneck Analysis is for,
+    // and why the numbers and the price come before it. First in the feed
+    // and first in the Start here story. The caption follows what he says
+    // in it, in his voice. No call length here: the call prep says it.
     id: 'welcome',
     topic: 'start',
-    author: { kind: 'daniela' },
+    author: { kind: 'marcel' },
     media: QUESTION_REELS.welcome,
     caption:
-      'Thanks for booking your call. This library is everything we’d otherwise try to squeeze into it: what we build for you, what’s yours to keep, the investment and how it works, how the ads bring in qualified owners, and how we work differently from other agencies.\n\nNobody can learn a whole business in a 45-minute call. Watch what you need here, and we can spend the call on getting you started.\n\nIt’s also the strategy we’d build for your firm: when your prospects book a call with you, they get a library like this one.',
+      'Your call is booked. It’s a Bottleneck Analysis: we find what’s actually holding your firm back from scaling, and you leave with a breakdown of what needs fixing.\n\nRight below this video: how ad spend works with a dialed-in tax planning offer, and what it could yield. Then our pricing, all of it. It’s an analysis call, but I’d rather you know the investment up front, so if we’re a fit, there are no surprises.\n\nDon’t be overwhelmed if a lot is broken. The more that is, the more room there is to grow.\n\nSee you on the call.',
   },
   // The rest of Start here came out on 2026-12-01 (Marcel: too many
   // pieces at the top put a prospect in analysis paralysis). 'one-thing-first'
@@ -935,7 +944,14 @@ Your website, on your own domain. Your branded client portal. Your AI avatar, th
     id: 'what-you-own',
     topic: 'build',
     author: { kind: 'nexli' },
-    media: { kind: 'text', kicker: 'What do I actually own?', title: 'Everything but *the ad creative.*', body: 'The website, the portal, the funnel, the automations, your domain, your ad account and your client data are yours.' },
+    // Marcel, 2026-12-09 (the new letter): what we build becomes theirs once
+    // the six months are paid; their domain, ad account and data always are.
+    media: {
+      kind: 'text',
+      kicker: 'What do I actually own?',
+      title: `Yours once *the ${AGENCY_RETAINER_TERM_MONTHS} months are paid.*`,
+      body: `Your domain, ad account and client data are always yours. The website, portal, funnel and automations become yours with your ${AGENCY_FINAL_PAYMENT_ORDINAL} monthly payment. The ad creative stays ours.`,
+    },
     caption: faq('What do I actually own'),
     answers: 'What if we part ways?',
   },
@@ -1141,7 +1157,7 @@ Your website, on your own domain. Your branded client portal. Your AI avatar, th
         'No setup fee: billing starts with the first month, when you sign',
         `Your ads: at least ${usd(AGENCY_MIN_AD_BUDGET)} a month, paid to Meta on your own card`,
         `${AGENCY_PERFORMANCE_PERCENT} performance pay, above ${usd(PERFORMANCE_THRESHOLD)} of net attributed revenue a month`,
-        `Renews for ${AGENCY_RETAINER_TERM_MONTHS} months unless you cancel before the term ends`,
+        `No early cancellation; renews for ${AGENCY_RETAINER_TERM_MONTHS} months unless you give ${AGENCY_RENEWAL_NOTICE_DAYS} days’ notice`,
       ],
     },
     caption: faq('How is the price built'),
@@ -1208,8 +1224,8 @@ Your website, on your own domain. Your branded client portal. Your AI avatar, th
           title: 'Straight, and *in writing.*',
           list: [
             `${usd(AGENCY_RETAINER_MONTHLY)} a month, no setup fee; your ads paid to Meta directly`,
-            `A ${AGENCY_RETAINER_TERM_MONTHS}-month initial term, stated up front`,
-            'You keep everything but the ad creative',
+            `A ${AGENCY_RETAINER_TERM_MONTHS}-month initial term, stated up front, with no early cancellation`,
+            `Yours once the ${AGENCY_RETAINER_TERM_MONTHS} months are paid, all but the ad creative`,
             'No guarantees. Be careful of anyone who offers one',
             'Marcel, the founder, runs your account',
           ],
@@ -1277,7 +1293,7 @@ Your website, on your own domain. Your branded client portal. Your AI avatar, th
     media: {
       kind: 'carousel',
       slides: [
-        { kind: 'text', kicker: `Your ${VSL_CALL_NAME}`, title: 'How to get the most from *45 minutes.*', body: 'Three things, and the call is about your firm instead of the basics.' },
+        { kind: 'text', kicker: `Your ${VSL_CALL_NAME}`, title: `How to get the most from *${VSL_CALL_MINUTES} minutes.*`, body: 'Three things, and the call is about your firm instead of the basics.' },
         {
           kind: 'text',
           kicker: 'Step 1',

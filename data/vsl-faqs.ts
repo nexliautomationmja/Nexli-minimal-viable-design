@@ -20,8 +20,11 @@ import {
   AGENCY_PERFORMANCE_PERCENT,
   AGENCY_RETAINER_MONTHLY,
   usd,
+  AGENCY_RENEWAL_NOTICE_DAYS,
+  AGENCY_RETAINER_TERM_MONTHS,
 } from '../lib/agency-offer';
 import { AUDIENCE_REVENUE } from '../lib/site';
+import { VSL_CALL_NAME } from '../lib/demo-config';
 
 export interface VslFaqItem {
   q: string;
@@ -61,14 +64,18 @@ const existingWebsite: VslFaqItem = {
   a: 'No problem. We can rebuild from scratch or strategically integrate the portal, automations, and review engine into your existing presence, whatever makes sense for your firm.',
 };
 
+// Marcel, 2026-12-09 (the new letter): no early cancellation, and 30 days'
+// written notice before a term ends to stop the renewal.
 const canWeCancel: VslFaqItem = {
   q: 'Can we cancel?',
-  a: 'The initial term is six months from signing, which is how long it takes for the campaigns to have genuinely run. It then renews for six months at a time, and you can cancel any time before a term ends.',
+  a: `Not partway through a term. The initial term is ${AGENCY_RETAINER_TERM_MONTHS} months from signing, which is how long it takes for the campaigns to have genuinely run, and there is no early cancellation: the fees for a term are owed in full even if you stop using the services. It then renews for ${AGENCY_RETAINER_TERM_MONTHS} months at a time unless you give written notice at least ${AGENCY_RENEWAL_NOTICE_DAYS} days before a term ends.`,
 };
 
+// An analysis first, and help rather than a pitch (Marcel, 2026-12-07).
+// Candor answers "is it a sales call?" from this too (lib/candor-corpus).
 const salesPitch: VslFaqItem = {
   q: 'Is there a high-pressure sales pitch on the call?',
-  a: "Absolutely not. The strategy call is a genuine audit of your current systems. We will identify gaps, show you what is possible, and give you a custom roadmap. If it is a fit, we walk through the agreement then. If not, you still walk away with actionable insights.",
+  a: `No. The call is a ${VSL_CALL_NAME}: we look at how new clients find your firm today, pinpoint what is holding growth back, and show you how to fix it. If we are the right people to help, we will show you how we would, and walk through the agreement if you want it. If not, you still leave knowing exactly where the bottleneck is.`,
 };
 
 const whatYouGet = (angle: string): VslFaqItem => ({
@@ -171,6 +178,6 @@ export const offerFaq: VslFaqItem[] = [
   canWeCancel,
   {
     q: 'Is there a high-pressure sales pitch on the call?',
-    a: 'Absolutely not. The call is a genuine fit assessment. We walk through your market, your capacity for planning work, and what the client flow would look like. If it is a fit, we walk through the agreement then. If not, you still walk away knowing exactly what this opportunity looks like in your market.',
+    a: `No. The call is a ${VSL_CALL_NAME}: we look at your market, your capacity for planning work and how new clients find you today, and pinpoint what is holding growth back. If we are the right people to help, we will show you how we would, and walk through the agreement if you want it. If not, you still leave knowing exactly where the bottleneck is.`,
   },
 ];

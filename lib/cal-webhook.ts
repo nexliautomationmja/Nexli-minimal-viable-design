@@ -43,6 +43,8 @@ export interface CalBooking {
   email: string;
   phone: string;
   website: string;
+  /** The answer to a revenue question on the form, as given, or ''. */
+  revenue: string;
   notes: string;
   smsConsent: boolean;
   metadata: Record<string, string>;
@@ -76,6 +78,25 @@ function readWebsite(responses: any): string {
       const v = str(answer(responses, key), 300);
       if (v) return v;
     }
+  }
+  return '';
+}
+
+/**
+ * The firm's annual revenue (Marcel, 2026-12-08: under $750K is never a
+ * HighIntentLead, lib/revenue-floor). The Bottleneck Analysis asks it as a
+ * required select, `annual-revenue`, "What is your firm's approximate
+ * annual revenue?": Under $750K / $750K-$1M / $1M-$5M / $5M+. Read from
+ * any answered question whose identifier or label mentions revenue, so a
+ * renamed question still counts. A multi-select's picks are joined.
+ */
+function readRevenue(responses: any): string {
+  for (const [key, r] of Object.entries(responses ?? {})) {
+    const label = r && typeof r === 'object' && 'label' in r ? str((r as { label?: unknown }).label, 200) : '';
+    if (!/revenue/i.test(key) && !/revenue/i.test(label)) continue;
+    const v = answer(responses, key);
+    const s = Array.isArray(v) ? v.map((x) => str(x, 100)).filter(Boolean).join(', ') : str(v, 200);
+    if (s) return s;
   }
   return '';
 }
@@ -126,6 +147,7 @@ export function parseCalBooking(payload: any): CalBooking {
     email: (str(answer(responses, 'email'), 320) || str(attendee.email, 320)).toLowerCase(),
     phone: str(answer(responses, 'attendeePhoneNumber'), 40) || str(attendee.phoneNumber, 40),
     website: readWebsite(responses),
+    revenue: readRevenue(responses),
     // `systemsolution` is the event type's "What are you hoping that this
     // system solves for you?" question, if it is still on the form.
     notes: [

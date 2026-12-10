@@ -196,8 +196,8 @@ export default function About() {
             ))}
             <li>
               Strategy call:{' '}
-              <Link href="/agency" className="text-blue-500 underline underline-offset-4">
-                watch the presentation and apply
+              <Link href="/better-clients" className="text-blue-500 underline underline-offset-4">
+                watch the training and book
               </Link>
             </li>
           </ul>

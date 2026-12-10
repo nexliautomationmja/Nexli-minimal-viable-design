@@ -1,9 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { getSlugForHost } from './lib/firm-sites/registry';
 import { isOwnHost } from './lib/firm-sites/hosts';
+import { cleanPartnerCode, PARTNER_REF_COOKIE, PARTNER_REF_MAX_AGE, PARTNER_REF_PARAM } from './lib/partner-ref';
 
 /**
- * Host-based routing for client firm sites.
+ * Host-based routing for client firm sites, and (on our own hosts) keeping a
+ * partner's ?ref= code: keepPartnerRef below.
  *
  * Two kinds of firm domain are served here:
  *
@@ -60,5 +62,30 @@ export function middleware(req: NextRequest) {
     return NextResponse.rewrite(target);
   }
 
-  return NextResponse.next();
+  const res = NextResponse.next();
+  keepPartnerRef(req, res);
+  return res;
+}
+
+/**
+ * A partner's link (?ref=<code>, lib/partner-ref): keep the code for 90 days
+ * in its own cookie, which nothing else on the site writes, so a later ad
+ * click can't replace it. First partner wins: a different code never
+ * replaces one already held; the same code restarts the 90 days. Readable by
+ * the page (not httpOnly) because the VSL calendar passes it to Cal, whose
+ * webhook is the only record of that booking.
+ */
+function keepPartnerRef(req: NextRequest, res: NextResponse) {
+  const code = cleanPartnerCode(req.nextUrl.searchParams.get(PARTNER_REF_PARAM));
+  if (!code) return;
+  const held = cleanPartnerCode(req.cookies.get(PARTNER_REF_COOKIE)?.value);
+  if (held && held !== code) return;
+  res.cookies.set(PARTNER_REF_COOKIE, code, {
+    path: '/',
+    maxAge: PARTNER_REF_MAX_AGE,
+    sameSite: 'lax',
+    // Not on plain http (a phone on the dev server), or the browser drops it.
+    secure: req.nextUrl.protocol === 'https:',
+    httpOnly: false,
+  });
 }

@@ -1,7 +1,7 @@
 'use client';
 
 // ---------------------------------------------------------------------------
-// /educational-library: the feed, its story circles and the call-prep
+// /educational-library: the feed and the call-prep
 // checklist. The posts and topics arrive as props from the page (a server
 // component), so none of lib/education-library's sources ship to the client.
 //
@@ -29,8 +29,8 @@
 // seen on other devices merge into this page. Anyone else: localStorage only.
 //
 // THE TOP (Marcel, 2026-12-01): a short greeting ("start with this video",
-// then accept the invite or reply CONFIRM), the welcome video, the four
-// story circles, the call-prep card with a green shimmer so nobody misses
+// then accept the invite or reply CONFIRM), the welcome video, the
+// call-prep card with a green shimmer so nobody misses
 // it, then the rest of FEED_LEAD: the ad-spend scenarios (best case,
 // average and below average at the budget they pick), the price carousel
 // (linking to the full pricing on /booking-confirmed-b), the system
@@ -40,11 +40,12 @@
 // carousel.
 // The video comes first so it is what they watch.
 //
-// THE STORY CIRCLES (STORIES: Start here, The price, The AI avatars, What
-// you get) play their videos in the Stories player (StoryViewer), full
-// screen on a phone and as a card on a desktop. Each circle shows a moving
-// clip, swapped in once the page has loaded so the feed's own first video
-// comes first.
+// NO STORY CIRCLES ON THE PAGE (Marcel, 2026-12-08): the row of bubbles
+// under the welcome came off so people scroll the feed, which is what
+// HighIntentLead counts (the 7th post, use-high-intent). The Stories
+// player (StoryViewer) stays: a video's expand button and ?play= open it,
+// and it still plays the circles' stories (STORIES: Start here, The price,
+// The AI avatars, What you get) from wherever it opens.
 //
 // LINKS INTO IT: ?name=Dana greets them; ?angle=agency orders it for that
 // VSL; ?topic=price opens on one topic; #p-<post id> scrolls to one post
@@ -58,7 +59,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { ArrowLeft, ArrowRight, ArrowUp, BarChart3, Bookmark, Calculator, Check, ChevronLeft, ChevronRight, MessageCircle, Sparkles, UserRound, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUp, BarChart3, Bookmark, Calculator, Check, ChevronRight, MessageCircle, Sparkles, UserRound, X } from 'lucide-react';
 import type { LibraryPost, LibraryQuestion, LibraryStory, LibraryTopic, QuestionGroup, TopicId } from '@/lib/education-library';
 import { ANGLE_PARAM, ROAS_BONUS_PARAM, isVslAngle, type VslAngle } from '@/lib/advisory-config';
 import { BOOKED_PARAM } from '@/lib/demo-config';
@@ -72,9 +73,11 @@ import { GroupHeader, QuestionHeader, ROLE_LABEL, SectionHeader } from './Questi
 import StoryViewer, { type StoryClose } from './StoryViewer';
 import SaveSheet from './SaveSheet';
 import { useLibrarySync } from './use-library-sync';
-import { CIRCLE_CROP, animatedOf, buildStories, postsOfStory, previewOf, stillOf, storyPosOf, videosOf, type CircleStory, type StoryPos } from './stories';
+import { useHighIntent } from './use-high-intent';
+import { buildStories, postsOfStory, storyPosOf, videosOf, type CircleStory, type StoryPos } from './stories';
 
 const STORE_KEY = 'nexli-library:v1';
+const NO_IDS: string[] = [];
 /** Everything, the saved posts, one topic's posts, or one story circle's (story:<id>). */
 type Filter = 'all' | 'saved' | TopicId | `story:${string}`;
 interface Store {
@@ -183,11 +186,7 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
   // own when it is in none of them) and where it opens.
   const [viewer, setViewer] = useState<{ stories: CircleStory[]; start: StoryPos } | null>(null);
   const [saveOpen, setSaveOpen] = useState(false);
-  // The circles' moving clips, swapped in after the page has loaded.
-  const [motion, setMotion] = useState(false);
-  const [row, setRow] = useState({ left: false, right: true });
   const feedTop = useRef<HTMLDivElement>(null);
-  const circles = useRef<HTMLUListElement>(null);
 
   const topicById = useMemo(() => new Map(topics.map((t) => [t.id, t])), [topics]);
   const stories = useMemo(() => buildStories(circleDefs, posts), [circleDefs, posts]);
@@ -247,38 +246,6 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // The circles' clips wait for the page's own load, then a beat.
-  useEffect(() => {
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const go = () => {
-      timer = setTimeout(() => setMotion(true), 400);
-    };
-    if (document.readyState === 'complete') go();
-    else window.addEventListener('load', go, { once: true });
-    return () => {
-      window.removeEventListener('load', go);
-      if (timer) clearTimeout(timer);
-    };
-  }, []);
-
-  // Which ends of the circles' row have more circles past them.
-  const measureRow = useCallback(() => {
-    const el = circles.current;
-    if (!el) return;
-    const left = el.scrollLeft > 4;
-    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
-    setRow((r) => (r.left === left && r.right === right ? r : { left, right }));
-  }, []);
-  useEffect(() => {
-    measureRow();
-    window.addEventListener('resize', measureRow);
-    return () => window.removeEventListener('resize', measureRow);
-  }, [measureRow]);
-  const scrollRow = (dir: 1 | -1) => {
-    const el = circles.current;
-    if (el) el.scrollBy({ left: dir * el.clientWidth * 0.75, behavior: 'smooth' });
-  };
-
   useEffect(() => {
     if (!loaded) return;
     try {
@@ -312,21 +279,32 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
   // Save calls for attention until their link has been texted once.
   const nudgeSave = !store.linkSent;
   const { sections, checklist: items } = useMemo(() => libraryLayout(angle, groups, questions, posts, lead), [angle, groups, questions, posts, lead]);
-  // The welcome (the lead's first post) sits above the circles in the whole feed.
+  // The welcome (the lead's first post) sits above the call prep in the whole feed.
   const startSection = sections.find((s) => s.kind === 'start');
   const heroPost = filter === 'all' && startSection?.kind === 'start' ? startSection.blocks[0]?.posts[0] : undefined;
 
-  // Per story circle: how many of its videos' posts have been seen.
-  // Per question on the checklist: whether its essential answer has.
-  const progress = useMemo(() => {
-    const byCircle = new Map<string, { total: number; seen: number }>();
-    for (const st of stories) {
-      const ids = [...new Set(st.items.map((x) => x.post.id))];
-      byCircle.set(st.circle.id, { total: ids.length, seen: ids.filter((id) => seen.has(id)).length });
+  // The whole feed's posts in page order, the welcome first: how far down
+  // it they scroll is HighIntentLead's library step (the 7th post).
+  const feedIds = useMemo(() => {
+    const ids: string[] = [];
+    const add = (p: LibraryPost) => {
+      if (!ids.includes(p.id)) ids.push(p.id);
+    };
+    if (heroPost) add(heroPost);
+    for (const s of sections) {
+      if (s.kind === 'start') s.blocks.forEach((b) => b.posts.forEach(add));
+      else if (s.kind === 'rest') s.posts.forEach(add);
+      else s.questions.forEach((fq) => fq.posts.forEach(add));
     }
+    return ids;
+  }, [sections, heroPost]);
+  useHighIntent(filter === 'all' ? feedIds : NO_IDS);
+
+  // Per question on the checklist: whether its essential answer has been seen.
+  const progress = useMemo(() => {
     const done = items.filter((i) => seen.has(i.essential)).length;
-    return { byCircle, done, total: items.length, pct: items.length ? done / items.length : 0 };
-  }, [stories, items, seen]);
+    return { done, total: items.length, pct: items.length ? done / items.length : 0 };
+  }, [items, seen]);
   const answered = (q: LibraryQuestion) => q.answers.length > 0 && seen.has(q.answers[0]);
 
   const visible = useMemo(() => {
@@ -413,7 +391,6 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
   const remaining = items.filter((i) => !seen.has(i.essential));
   const pctLabel = `${Math.round(progress.pct * 100)}%`;
   const ownGroup = angle ? groups.find((g) => g.id === angle) : undefined;
-  const rowMask = `linear-gradient(90deg, ${row.left ? 'transparent 0, #000 10%' : '#000 0'}, ${row.right ? '#000 86%, transparent 100%' : '#000 100%'})`;
   const roleOf = (g: QuestionGroup) => (g.id === 'shared' ? 'shared' : ownGroup && g.id === ownGroup.id ? 'own' : 'other');
   // The checklist in the feed's order: the questions the top of the feed
   // answers first, under "Start here", then the groups.
@@ -626,85 +603,12 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
             </span>
           </section>
 
-          {/* The welcome, first on the page, before the circles and the call
+          {/* The welcome, first on the page, before the call
               prep, so nothing pulls them away from it. Only in the whole
               feed: a topic's or a circle's posts start straight away. */}
           {heroPost && <div className="pt-2 sm:pt-3">{renderPost(heroPost)}</div>}
 
-          {/* Stories: one circle per topic, each playing a clip of it */}
-          <nav aria-label="Stories" className="relative">
-            <ul
-              ref={circles}
-              onScroll={measureRow}
-              className="flex justify-between gap-3.5 overflow-x-auto px-4 py-4 [scrollbar-width:none] sm:justify-start [&::-webkit-scrollbar]:hidden"
-              // Fades whichever end has more circles past it, so the row reads as "scroll for more".
-              style={{ maskImage: rowMask, WebkitMaskImage: rowMask }}
-            >
-              {stories.map((s, n) => {
-                const t = s.circle;
-                const b = progress.byCircle.get(t.id)!;
-                const done = b.total > 0 && b.seen >= b.total;
-                const fresh = b.seen < b.total;
-                const on = filter === `story:${t.id}`;
-                const v = previewOf(t, posts);
-                return (
-                  <li key={t.id} className="shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setViewer({ stories, start: { t: n, i: 0 } })}
-                      className="group flex w-[72px] flex-col items-center gap-1.5 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
-                      aria-label={`Watch ${t.label}, ${s.items.length} video${s.items.length === 1 ? '' : 's'}`}
-                    >
-                      <span
-                        className="relative rounded-full p-[2.5px] transition-transform duration-200 group-hover:scale-[1.05] group-active:scale-95"
-                        style={{ background: fresh ? 'conic-gradient(from 210deg, #2563eb, #22d3ee, #60a5fa, #2563eb)' : 'rgba(255,255,255,0.2)' }}
-                      >
-                        <span className={`block h-[62px] w-[62px] overflow-hidden rounded-full border-[3px] ${on ? 'border-white' : 'border-[#020617]'} bg-[#0b1220]`}>
-                          {v && (
-                            // Still first (and for reduced motion); the moving clip once the page has loaded.
-                            <picture key={motion ? 'moving' : 'still'}>
-                              {motion && <source media="(prefers-reduced-motion: no-preference)" srcSet={animatedOf(v)} type="image/webp" />}
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              <img src={stillOf(v)} alt="" className="h-full w-full object-cover" style={CIRCLE_CROP} />
-                            </picture>
-                          )}
-                        </span>
-                        {done && (
-                          <span className="absolute -bottom-0.5 -right-0.5 flex h-5 w-5 items-center justify-center rounded-full border-2 border-[#020617] bg-emerald-400 text-[#04130d]">
-                            <Check className="h-3 w-3" strokeWidth={3.5} aria-hidden="true" />
-                          </span>
-                        )}
-                      </span>
-                      <span className={`w-full truncate text-center text-[11.5px] ${on ? 'font-bold text-white' : 'text-white/75'}`}>{t.label}</span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-            {/* A mouse can't swipe the row, so desktops get arrows. */}
-            {row.left && (
-              <button
-                type="button"
-                onClick={() => scrollRow(-1)}
-                aria-label="Earlier stories"
-                className="absolute left-1.5 top-[50px] hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#0b1220] shadow-lg transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 md:flex"
-              >
-                <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-              </button>
-            )}
-            {row.right && (
-              <button
-                type="button"
-                onClick={() => scrollRow(1)}
-                aria-label="More stories"
-                className="absolute right-1.5 top-[50px] hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#0b1220] shadow-lg transition hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 md:flex"
-              >
-                <ChevronRight className="h-5 w-5" aria-hidden="true" />
-              </button>
-            )}
-          </nav>
-
-          {/* Phone: the call prep, under the stories. Until every question
+          {/* Phone: the call prep, under the welcome. Until every question
               is answered it carries the VSLs' green shimmer (the "Campaigns
               built and run on Meta" chip), so nobody wonders what it is
               (Marcel, 2026-12-01). The light turns round the rim; the inside

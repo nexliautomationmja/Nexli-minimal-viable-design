@@ -30,6 +30,7 @@ import { Calculator, Clock, Globe2 } from 'lucide-react';
 import InlineCalEmbed from '@/components/InlineCalEmbed';
 import { captureAttribution } from '@/lib/attribution';
 import { generateEventId, trackMetaEvent } from '@/lib/meta-events';
+import { vslSessionId } from '@/lib/meta-high-intent';
 import {
   AFTER_BOOKING_PATH,
   BOOKED_PARAM,
@@ -97,8 +98,15 @@ export default function VslBooking({ angle }: { angle: string }) {
       ['utm_content', a?.utm_content],
       ['utm_term', a?.utm_term],
       ['landing_page', a?.landing_page],
+      // A partner's code (lib/partner-ref). The booking reaches the site
+      // from Cal's server, which has no cookie of the visitor's.
+      ['partner_ref', a?.partner_ref],
     ];
     for (const [k, v] of fields) if (v) metadata[k] = v;
+    // The training's watch rows in this browser, so the Cal webhook can tie
+    // them to the booker (HighIntentLead, lib/meta-high-intent).
+    const vslSession = vslSessionId();
+    if (vslSession) metadata.vsl_session_id = vslSession;
     // The visitor's own browser, for Meta (2026-11-20). The booking reaches
     // the site through Cal's server, so this is the only way the site learns
     // it, and a website event (Schedule, Lead, and QualifiedLead later from
@@ -163,6 +171,14 @@ export default function VslBooking({ angle }: { angle: string }) {
       >
         Book your {VSL_CALL_NAME}
       </h3>
+      {/* What the call is, framed as help rather than a pitch (Marcel,
+          2026-12-07: "an analysis call rather than a sales call ... framed
+          that I'm helping them"). A div: globals.css colours paragraphs
+          over any text-* class. */}
+      <div className="mx-auto mt-2 max-w-xl text-balance text-center text-[13px] leading-snug text-white/70 sm:mt-3 sm:text-base">
+        We pinpoint what’s holding your firm’s growth back and how to fix it. If we can help, we’ll show you how.
+        If not, you still leave with the answer.
+      </div>
       {roas && (
         // Right under the heading, where the booking is decided. Spans, not
         // a <p>: globals.css colours paragraphs over any text-* class.
@@ -181,7 +197,7 @@ export default function VslBooking({ angle }: { angle: string }) {
       <div className="mt-3 flex flex-col items-center justify-center gap-1.5 text-[13px] text-white/70 sm:mt-4 sm:flex-row sm:gap-5 sm:text-sm">
         <span className="inline-flex items-center gap-1.5">
           <Clock className="h-4 w-4 text-blue-400" aria-hidden="true" />
-          {VSL_CALL_MINUTES}-minute video call
+          {VSL_CALL_MINUTES}-minute analysis, on video
         </span>
         <span className="inline-flex max-w-[20rem] items-start gap-1.5 text-left sm:max-w-none sm:items-center">
           <Globe2 className="mt-0.5 h-4 w-4 shrink-0 text-blue-400 sm:mt-0" aria-hidden="true" />

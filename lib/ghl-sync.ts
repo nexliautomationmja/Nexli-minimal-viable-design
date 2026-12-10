@@ -23,6 +23,7 @@ import { and, eq, sql } from 'drizzle-orm';
 import { candorLink } from './candor-transcript';
 import { getDb } from './db';
 import { leads } from './leads-schema';
+import { resolvePartnerRef } from './partner-ref-server';
 import { qualificationLabel, type QualificationAnswers } from './qualification-steps';
 import type { FunnelPath } from './demo-config';
 
@@ -68,6 +69,12 @@ export interface SyncContactInput {
    * webhook), the way {{contact.booking_start}} already does.
    */
   candorUrl?: boolean;
+  /**
+   * A partner's code for the Partner field, when the caller knows it. Left
+   * out, it is read from the lead row (leadId), else from the visitor's
+   * cookie or the attribution: partnerRefFor below.
+   */
+  partnerRef?: string | null;
   /** Extra lines appended to the note, e.g. "Booked the growth call". */
   noteHeading?: string;
   extraNoteLines?: string[];
@@ -112,6 +119,30 @@ export function formatQualificationNote(input: SyncContactInput): string {
   if (input.extraNoteLines?.length) lines.push('', ...input.extraNoteLines);
   lines.push('', `Recorded ${new Date().toISOString()}`);
   return lines.join('\n');
+}
+
+/**
+ * The Partner field's value (lib/partner-ref). The lead row's partner_ref
+ * when the row is known: it is what the portal credits, written once when
+ * the row was created, so the contact never says otherwise. Without a row,
+ * the visitor's cookie or the attribution. Never throws.
+ */
+async function partnerRefFor(input: SyncContactInput): Promise<string | null> {
+  if (input.partnerRef !== undefined) return input.partnerRef;
+  if (!input.leadId) return resolvePartnerRef(input.attribution);
+  const db = getDb();
+  if (!db) return null;
+  try {
+    const [row] = await db
+      .select({ partnerRef: leads.partnerRef })
+      .from(leads)
+      .where(eq(leads.id, input.leadId))
+      .limit(1);
+    return row?.partnerRef ?? null;
+  } catch (err) {
+    console.error(`[GHL] partner_ref not read for lead ${input.leadId}:`, err instanceof Error ? err.message : err);
+    return null;
+  }
 }
 
 export interface SyncResult {
@@ -163,6 +194,9 @@ export async function syncContactToGhl(input: SyncContactInput): Promise<SyncRes
     nexli_funnel_path: input.funnelPath ?? null,
     resume_url: input.resumeUrl ?? null,
     booking_start: input.bookingStart ?? null,
+    // The Partner Program (2026-12-09): the GHL field named "Partner", key
+    // contact.partner. Blank is left out, so it never clears one.
+    partner: await partnerRefFor(input),
   });
 
   const upserted = await upsertContact({

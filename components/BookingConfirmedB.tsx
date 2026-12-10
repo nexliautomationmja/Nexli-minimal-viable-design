@@ -57,6 +57,7 @@ import {
   AGENCY_RETAINER_MONTHLY,
   AGENCY_RETAINER_TERM_MONTHS,
   usd,
+  AGENCY_RENEWAL_NOTICE_DAYS,
 } from '@/lib/agency-offer';
 import {
   BOOKING_WELCOME_VIDEO_ID,
@@ -109,9 +110,10 @@ const TIMELINE = [
     Icon: ShieldCheck,
     when: 'Ongoing',
     // The retainer's term (2026-11-19): six months from signing, renewing
-    // for six months unless cancelled before it ends.
+    // for six months; since 2026-12-09 (the new letter) no early
+    // cancellation, and 30 days' notice to stop a renewal.
     title: `${AGENCY_RETAINER_TERM_MONTHS} months at a time`,
-    body: `The initial term is ${AGENCY_RETAINER_TERM_MONTHS} months from signing — long enough for the campaigns to have actually run. It renews for another ${AGENCY_RETAINER_TERM_MONTHS} months unless you cancel before it ends.`,
+    body: `The initial term is ${AGENCY_RETAINER_TERM_MONTHS} months from signing — long enough for the campaigns to have actually run — with no early cancellation. It renews for another ${AGENCY_RETAINER_TERM_MONTHS} months unless you give written notice at least ${AGENCY_RENEWAL_NOTICE_DAYS} days before it ends.`,
   },
 ];
 

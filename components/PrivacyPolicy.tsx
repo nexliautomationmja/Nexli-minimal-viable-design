@@ -27,7 +27,7 @@ const PrivacyPolicy: React.FC = () => (
         eyebrow="Security First"
         icon={Shield}
         title="Privacy Policy"
-        dateLine="Last Updated: December 1, 2026"
+        dateLine="Last Updated: December 9, 2026"
     >
         <LegalSection title="1. Introduction">
             <p>
@@ -89,6 +89,9 @@ const PrivacyPolicy: React.FC = () => (
                 </li>
                 <li>
                     <Strong>Attribution cookie:</Strong> our own cookie, <code>_nexli_attr</code>, remembers the ad or campaign you arrived from for 30 days, so a later sign-up or purchase can be credited to it. A copy is kept in your browser&apos;s local storage.
+                </li>
+                <li>
+                    <Strong>Partner referral cookie:</Strong> if you arrive through a link shared by one of our referral partners, our cookie <code>nexli_ref</code> remembers that partner&apos;s code for 90 days. If you get in touch or book a call, the code is saved with your details so the partner who introduced you can be credited.
                 </li>
                 <li>
                     <Strong>Analytics:</Strong> Vercel Analytics and Vercel Speed Insights record page views and performance. Our own analytics script, served from portal.nexli.net, records the pages you view, the referring page, your browser type and country, and a visitor identifier derived from your browser type, screen size and time zone, so we can count unique visitors.

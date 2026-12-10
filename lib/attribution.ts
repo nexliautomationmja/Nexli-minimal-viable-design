@@ -15,7 +15,15 @@ export interface AttributionData {
   landing_page: string | null;
   referrer: string | null;
   captured_at: string | null;
+  /**
+   * The partner code (lib/partner-ref), read live from its own nexli_ref
+   * cookie every time and never stored in _nexli_attr, so a new ad click,
+   * which rewrites this object, can't replace it.
+   */
+  partner_ref?: string | null;
 }
+
+import { cleanPartnerCode, PARTNER_REF_COOKIE } from './partner-ref';
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -76,8 +84,10 @@ export function captureAttribution(): AttributionData {
   const params = new URLSearchParams(window.location.search);
   const newFbclid = getParam(params, 'fbclid');
 
-  // Check for existing attribution
-  const existing = getAttribution();
+  // Check for existing attribution. The stored copy only: a partner code
+  // alone (getAttribution's fallback) must not count as a capture, or the
+  // partner visitor's first page would never be recorded.
+  const existing = readStored();
 
   // If we have existing attribution and no new fbclid, keep first-touch
   if (existing && !newFbclid) {
@@ -87,7 +97,7 @@ export function captureAttribution(): AttributionData {
       existing.fbp = fbp;
       persist(existing);
     }
-    return existing;
+    return withPartnerRef(existing);
   }
 
   const fbp = getFbp();
@@ -116,7 +126,7 @@ export function captureAttribution(): AttributionData {
   };
 
   persist(data);
-  return data;
+  return withPartnerRef(data);
 }
 
 // ---------------------------------------------------------------------------
@@ -127,7 +137,14 @@ export function captureAttribution(): AttributionData {
  */
 export function getAttribution(): AttributionData | null {
   if (typeof window === 'undefined') return null;
+  const stored = readStored();
+  if (stored) return withPartnerRef(stored);
+  // No ad or campaign stored, but a partner's link still counts.
+  return getPartnerRef() ? withPartnerRef(emptyAttribution()) : null;
+}
 
+/** What _nexli_attr (or its localStorage copy) holds, without the partner code. */
+function readStored(): AttributionData | null {
   // Try cookie first
   const cookieVal = getCookie(COOKIE_NAME);
   if (cookieVal) {
@@ -155,10 +172,42 @@ export function getAttribution(): AttributionData | null {
 }
 
 // ---------------------------------------------------------------------------
+// The partner code (lib/partner-ref)
+// ---------------------------------------------------------------------------
+/** The partner code this browser holds (middleware.ts sets it), or null. */
+export function getPartnerRef(): string | null {
+  if (typeof document === 'undefined') return null;
+  return cleanPartnerCode(getCookie(PARTNER_REF_COOKIE));
+}
+
+function withPartnerRef(data: AttributionData): AttributionData {
+  const { partner_ref: _stale, ...stored } = data;
+  return { ...stored, partner_ref: getPartnerRef() };
+}
+
+function emptyAttribution(): AttributionData {
+  return {
+    fbclid: null,
+    fbp: null,
+    fbc: null,
+    utm_source: null,
+    utm_medium: null,
+    utm_campaign: null,
+    utm_content: null,
+    utm_term: null,
+    landing_page: null,
+    referrer: null,
+    captured_at: null,
+  };
+}
+
+// ---------------------------------------------------------------------------
 // Internal: persist to both stores
 // ---------------------------------------------------------------------------
 function persist(data: AttributionData): void {
-  const json = JSON.stringify(data);
+  // The partner code has its own cookie; it is never copied in here.
+  const { partner_ref: _partnerRef, ...stored } = data;
+  const json = JSON.stringify(stored);
   setCookie(COOKIE_NAME, json, COOKIE_MAX_AGE);
   try {
     localStorage.setItem(LS_KEY, json);

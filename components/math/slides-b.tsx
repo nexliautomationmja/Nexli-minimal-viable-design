@@ -28,6 +28,7 @@ import {
   PERFORMANCE_EXAMPLE_TOTAL,
   PERFORMANCE_NET_PLAIN,
   PERFORMANCE_THRESHOLD,
+  AGENCY_RENEWAL_NOTICE_DAYS,
 } from '@/lib/agency-offer';
 import {
   AD_SPEND,
@@ -404,7 +405,8 @@ export function InvestSlide() {
         <Body className="mt-6 max-w-4xl">
           There&apos;s no setup fee. Your first month is due when you sign, and the {TERM_MONTHS}-month term starts
           then: {usd(FEE_MONTHLY)} a month, or {usd(PREPAY)} for all six months up front. Either way it renews for
-          another {TERM_MONTHS} months unless you cancel before the term ends. Your ad budget is separate on both: at
+          another {TERM_MONTHS} months unless you give written notice at least {AGENCY_RENEWAL_NOTICE_DAYS} days before the
+          term ends, and there&apos;s no early cancellation. Your ad budget is separate on both: at
           least {usd(AD_SPEND)} a month, paid straight to Meta on your own card. It never passes through us.
         </Body>
         <p className="mt-3 max-w-4xl text-xs leading-relaxed sm:text-[13px]" style={{ color: FAINT }}>

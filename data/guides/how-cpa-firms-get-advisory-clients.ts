@@ -157,7 +157,7 @@ const guide: Guide = {
       body: [
         'Nexli Automation is a CPA firm growth agency. It builds the system described above, called the Digital Rainmaker System, and then runs paid ads to it. The build includes a premium website structured around the firm\'s advisory offer, an AI automation layer for missed-call text-back, 24/7 intake, automated booking, and nurture sequences, a secure client document portal, and a Google review engine that adds 3-5 extra Google reviews per month. The build takes about 21 days.',
         'Nexli is built for established CPA and accounting firms doing $1M–$5M+ in annual revenue, on a six-month initial term that renews for six months at a time, at $10,000 a month with no setup fee. The system brings those firms tax-planning clients, each an engagement worth $15,000 to $55,000, with a build that takes about 21 days and a written report every week.',
-        'If that fits your firm, [watch the short presentation and apply for a strategy call](/agency). For a full breakdown of the components, read [What Is the Digital Rainmaker System?](/guides/what-is-the-digital-rainmaker-system).',
+        'If that fits your firm, [watch the free training and apply for a strategy call](/better-clients). For a full breakdown of the components, read [What Is the Digital Rainmaker System?](/guides/what-is-the-digital-rainmaker-system).',
       ],
     },
   ],

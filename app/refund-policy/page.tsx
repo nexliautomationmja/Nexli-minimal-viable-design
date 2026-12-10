@@ -24,6 +24,9 @@ import {
   AGENCY_RETAINER_MONTHLY,
   AGENCY_RETAINER_PREPAY,
   AGENCY_RETAINER_TERM_MONTHS,
+  AGENCY_MAINTENANCE_NOTICE_DAYS,
+  MAINTENANCE_PLAN_PRICE,
+  NO_EARLY_CANCELLATION,
   RENEWAL_TERMS,
   usd,
 } from '@/lib/agency-offer';
@@ -48,7 +51,7 @@ export default function RefundPolicyPage() {
       eyebrow="Refunds & Cancellations"
       icon={RotateCcw}
       title="Refund Policy"
-      dateLine="Effective Date: November 19, 2026"
+      dateLine="Effective Date: December 9, 2026"
       intro="What you can get back, how to ask for it, and how long it takes. This policy forms part of our Terms and Conditions."
     >
       <LegalSection title={`1. ${ADVISORY_PRODUCT_NAME} (${ADVISORY_PRICE_DISPLAY})`} variant="feature">
@@ -108,13 +111,17 @@ export default function RefundPolicyPage() {
             charged.
           </li>
           <li>
-            <Strong>{AGENCY_RETAINER_TERM_MONTHS}-month term:</Strong> your term is{' '}
-            {AGENCY_RETAINER_TERM_MONTHS} months from signing. You may give notice at any time during it, but
-            cancellation takes effect at the end of the term, and the fees due within it remain payable.
+            <Strong>{AGENCY_RETAINER_TERM_MONTHS}-month term, no early cancellation:</Strong> your term is{' '}
+            {AGENCY_RETAINER_TERM_MONTHS} months from signing. {NO_EARLY_CANCELLATION}
           </li>
           <li>
             <Strong>Renewal:</Strong> {RENEWAL_TERMS} Send notice to <Email />. We do not issue partial-month
             or partial-term refunds.
+          </li>
+          <li>
+            <Strong>Maintenance Plan:</Strong> if you keep your system running after the engagement ends
+            ({MAINTENANCE_PLAN_PRICE}, month to month), each month&apos;s charge is non-refundable once
+            charged. Either side can end it with {AGENCY_MAINTENANCE_NOTICE_DAYS} days&apos; notice.
           </li>
           <li>
             <Strong>Your advertising budget:</Strong> at least {usd(AGENCY_MIN_AD_BUDGET)} a month, paid by you
