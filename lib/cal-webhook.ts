@@ -45,6 +45,10 @@ export interface CalBooking {
   website: string;
   /** The answer to a revenue question on the form, as given, or ''. */
   revenue: string;
+  /** "What do you think is your main bottleneck?" (optional), or ''. */
+  bottleneck: string;
+  /** "What's your role in the firm's decision-making?" (`decision-maker`), or ''. */
+  decisionRole: string;
   notes: string;
   smsConsent: boolean;
   metadata: Record<string, string>;
@@ -91,11 +95,21 @@ function readWebsite(responses: any): string {
  * renamed question still counts. A multi-select's picks are joined.
  */
 function readRevenue(responses: any): string {
+  return readMatching(responses, /revenue/i, 200);
+}
+
+/**
+ * The first answered question whose identifier or label matches, as text
+ * (a multi-select's picks joined), or ''. By wording rather than a fixed
+ * identifier, because Cal makes the identifier from the label when Marcel
+ * adds a question, and a rename shouldn't lose the answer.
+ */
+function readMatching(responses: any, re: RegExp, max: number): string {
   for (const [key, r] of Object.entries(responses ?? {})) {
     const label = r && typeof r === 'object' && 'label' in r ? str((r as { label?: unknown }).label, 200) : '';
-    if (!/revenue/i.test(key) && !/revenue/i.test(label)) continue;
+    if (!re.test(key) && !re.test(label)) continue;
     const v = answer(responses, key);
-    const s = Array.isArray(v) ? v.map((x) => str(x, 100)).filter(Boolean).join(', ') : str(v, 200);
+    const s = Array.isArray(v) ? v.map((x) => str(x, 100)).filter(Boolean).join(', ') : str(v, max);
     if (s) return s;
   }
   return '';
@@ -148,6 +162,11 @@ export function parseCalBooking(payload: any): CalBooking {
     phone: str(answer(responses, 'attendeePhoneNumber'), 40) || str(attendee.phoneNumber, 40),
     website: readWebsite(responses),
     revenue: readRevenue(responses),
+    // Marcel, 2026-12-10: "What do you think is your main bottleneck?",
+    // optional. And the required `decision-maker` select, "What's your role
+    // in the firm's decision-making?". Both go on the GHL booking note.
+    bottleneck: readMatching(responses, /bottleneck/i, 2000),
+    decisionRole: readMatching(responses, /decision/i, 200),
     // `systemsolution` is the event type's "What are you hoping that this
     // system solves for you?" question, if it is still on the form.
     notes: [

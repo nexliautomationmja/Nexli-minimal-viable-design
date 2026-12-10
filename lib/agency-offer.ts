@@ -327,12 +327,13 @@ export const RENEWAL_TERMS = `After the ${AGENCY_RETAINER_TERM_MONTHS}-month ini
 export const NO_EARLY_CANCELLATION = `There is no early cancellation: the engagement can't end before the end of a term, and the fees for the rest of that term are owed in full even if you stop using the services.`;
 
 /**
- * Who owns what, and when (6(a) and 6(b)), for the sales pages: the FAQs,
- * the library, /about. No prepay in it: the sales pages never name the
- * prepayment (/pitch and the legal pages do), so they say when a monthly
- * client owns it. OWNERSHIP_TERMS_LEGAL adds the prepay.
+ * Who owns what, and when (6(a) and 6(b)), for the sales pages: the
+ * booking FAQ (the library's caption, /booking-confirmed-b). It names paying
+ * the six months upfront (Marcel, 2026-12-10: "not theirs until they stay
+ * the full 6 months or unless they paid outright") but not the prepay's
+ * price, which stays on /pitch and the legal pages (OWNERSHIP_TERMS_LEGAL).
  */
-export const OWNERSHIP_TERMS = `Your domain, content, brand, ad accounts and client data are always yours. What we build for you (the website, client portal and dashboard, funnel and automations) becomes yours once your ${AGENCY_RETAINER_TERM_MONTHS}-month term is paid in full, with your ${AGENCY_FINAL_PAYMENT_ORDINAL} monthly payment. Until then it is ours, and yours to use while the engagement runs. The ad creative we make, the videos and images, stays ours.`;
+export const OWNERSHIP_TERMS = `Your domain, content, brand, ad accounts and client data are always yours. What we build for you (the website, client portal and dashboard, funnel and automations) becomes yours once your ${AGENCY_RETAINER_TERM_MONTHS}-month term is paid in full: with your ${AGENCY_FINAL_PAYMENT_ORDINAL} monthly payment, or right away if you pay all ${AGENCY_RETAINER_TERM_MONTHS} months upfront. Until then it is ours, and yours to use while the engagement runs. The ad creative we make, the videos and images, stays ours.`;
 
 /** OWNERSHIP_TERMS with the prepayment, for /pricing and /delivery-policy, which state the prepay. */
 export const OWNERSHIP_TERMS_LEGAL = `Your domain, content, brand, ad accounts and client data are always yours. What we build for you (the website, client portal and dashboard, funnel and automations) becomes yours once your ${AGENCY_RETAINER_TERM_MONTHS}-month term is paid in full: right away if you prepay, or with your ${AGENCY_FINAL_PAYMENT_ORDINAL} monthly payment. Until then it is ours, and yours to use while the engagement runs. The ad creative we make, the videos and images, stays ours.`;

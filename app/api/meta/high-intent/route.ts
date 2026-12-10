@@ -13,9 +13,11 @@ import {
   HIGH_INTENT_EVENT,
   HIGH_INTENT_LIBRARY_POST,
   HIGH_INTENT_MARKER,
+  HIGH_INTENT_TAG,
   HIGH_INTENT_TRAINING_PCT,
   VSL_SESSION_RE,
 } from '@/lib/meta-high-intent';
+import { addContactTags, findContactIdByEmail, isGhlConfigured } from '@/lib/ghl';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -35,6 +37,9 @@ const NO_STORE = { 'Cache-Control': 'no-store' };
  * with the booker's email. The id is random and only in their browser; at
  * worst a stolen one sends this event for its owner, and nothing about
  * anyone comes back.
+ *
+ * When the real event goes, their GHL contact is tagged 'high-intent lead'
+ * (HIGH_INTENT_TAG; tagInGhl below). A test tags no one.
  *
  * Replies { done, sent, reason?, eventId? }. done = sent now or before:
  * the page stops asking. Otherwise reason says what is missing, and the
@@ -181,9 +186,32 @@ export async function POST(req: NextRequest) {
       ipAddress: ip,
     });
     console.log(`[Meta HighIntentLead] sent for lead ${lead!.id} (training ${trainingPct}%, library post ${depth})`);
+    await tagInGhl(lead!, email);
     return reply({ done: true, sent: true, eventId });
   } catch (err) {
     console.error('[Meta HighIntentLead] failed:', err);
     return NextResponse.json({ error: 'Failed.' }, { status: 500, headers: NO_STORE });
+  }
+}
+
+/**
+ * Tags their GHL contact HIGH_INTENT_TAG (Marcel, 2026-12-10), once the
+ * real event has gone to Meta; a test never tags anyone. The contact is the
+ * one the booking sync stamped on the lead, else looked up by email (a
+ * lookup: it creates and changes nothing in GHL). Best effort: the event is
+ * already sent and marked, so a GHL failure is logged, not retried.
+ */
+async function tagInGhl(lead: typeof leads.$inferSelect, email: string): Promise<void> {
+  if (!isGhlConfigured()) return;
+  try {
+    const contactId = lead.ghlContactId || (await findContactIdByEmail(email));
+    if (!contactId) {
+      console.error(`[Meta HighIntentLead] no GHL contact for lead ${lead.id}, so no "${HIGH_INTENT_TAG}" tag`);
+      return;
+    }
+    const tagged = await addContactTags(contactId, [HIGH_INTENT_TAG]);
+    if (!tagged.ok) console.error(`[Meta HighIntentLead] GHL tag failed for contact ${contactId}: ${tagged.error}`);
+  } catch (err) {
+    console.error('[Meta HighIntentLead] GHL tag failed:', err instanceof Error ? err.message : err);
   }
 }
