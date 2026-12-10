@@ -43,8 +43,6 @@ import AdCreativeLab from './booking/AdCreativeLab';
 import SystemFlow from './booking/SystemFlow';
 import PricingBlock from './booking/PricingBlock';
 import AvatarSection from './booking/AvatarSection';
-import DanielaFaq from './booking/DanielaFaq';
-import { BOOKING_B_FAQ } from '@/lib/booking-faq';
 import { useTheme } from './ThemeProvider';
 import { trackMetaEvent } from '@/lib/meta-events';
 import { ANGLE_PARAM, ROAS_BONUS_PARAM, isVslAngle } from '@/lib/advisory-config';
@@ -80,11 +78,11 @@ const TIMELINE = [
   {
     Icon: FileSignature,
     when: 'Day 0',
-    title: 'You sign. That is the whole commitment.',
+    title: 'You sign, and we start the build',
     // THE RETAINER (lib/agency-offer.ts, 2026-11-19): no setup fee, and the
     // first month is billed at signing. This page does not show the prepay
     // (the VSLs and this page leave it to the call).
-    body: `You sign the agreement and pay the first month, ${usd(AGENCY_RETAINER_MONTHLY)}. There is no setup fee for the build.`,
+    body: `You sign the ${AGENCY_RETAINER_TERM_MONTHS}-month agreement and pay the first month, ${usd(AGENCY_RETAINER_MONTHLY)}. There is no setup fee for the build.`,
   },
   {
     Icon: Sparkles,
@@ -96,7 +94,7 @@ const TIMELINE = [
     Icon: Rocket,
     when: `By day ${AGENCY_LAUNCH_DAYS}`,
     title: 'Everything is live',
-    body: `Website, client portal, funnel, automations, texting registration, your ad account and invoicing, all of it yours. The build takes about ${AGENCY_LAUNCH_DAYS} days, and the variable is how fast your assets come back, not us.`,
+    body: `Website, client portal, funnel, automations, texting registration, your ad account and invoicing, set up and running for you. The build takes about ${AGENCY_LAUNCH_DAYS} days, and the variable is how fast your assets come back, not us.`,
   },
   {
     Icon: CalendarCheck,
@@ -564,19 +562,15 @@ export default function BookingConfirmedB() {
           </ol>
         </motion.section>
 
-        {/* ── 11. Objections, answered ───────────────────────────────── */}
-        <DanielaFaq
-          items={BOOKING_B_FAQ}
-          badge="Before the call"
-          heading={<>Everything else you were <span className="text-green-500">going to ask</span></>}
-          intro="Read them, or play them and hear Daniela answer in her own voice. Either way the call can be about whether this fits, not about what it is."
-        />
-
-        {/* ── 11b. Anything the eight answers did not cover ──────────────
-            The FAQ above is fixed: eight recorded answers, chosen in advance.
-            Candor takes the question nobody anticipated, which is usually the
-            one actually keeping them from signing. Plain link, no resume
-            token — /candor is ungated and a blank merge field is a dead link.
+        {/* ── 11. Anything else ─────────────────────────────────────────
+            The FAQ that sat here came out on 2026-12-10 (Marcel: "just
+            remove the faq because the library is that"): the library
+            answers the same questions, and bookings land there. Its answers
+            still live in lib/booking-faq.ts, which the library's captions
+            read. Candor takes the question nobody anticipated, which is
+            usually the one actually keeping them from signing. Plain link,
+            no resume token — /candor is ungated and a blank merge field is
+            a dead link.
         */}
         <motion.section
           initial={{ opacity: 0, y: 20 }}

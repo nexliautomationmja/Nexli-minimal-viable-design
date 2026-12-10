@@ -920,13 +920,15 @@ Your website, on your own domain. Your branded client portal. Your AI avatar, th
     media: {
       kind: 'carousel',
       slides: [
-        { kind: 'text', kicker: 'Day 0', title: 'You sign. *That’s the whole commitment.*', body: `You sign the agreement and pay the first month, ${usd(AGENCY_RETAINER_MONTHLY)}. There’s no setup fee for the build.` },
+        { kind: 'text', kicker: 'Day 0', title: 'You sign. *We start the build.*', body: `You sign the ${AGENCY_RETAINER_TERM_MONTHS}-month agreement and pay the first month, ${usd(AGENCY_RETAINER_MONTHLY)}. There’s no setup fee for the build.` },
         { kind: 'text', kicker: 'Days 1–3', title: 'We collect *assets and access.*', body: 'Logo, bios, services, your ad account and domain. This is the only part that needs you.' },
         {
           kind: 'text',
           kicker: `By day ${AGENCY_LAUNCH_DAYS}`,
           title: '*Everything is live.*',
-          body: 'Website, client portal, funnel, automations, texting registration, your ad account and invoicing, all of it yours.',
+          // Live, not "yours": what we build is theirs once the six months
+          // are paid (Marcel, 2026-12-10), so launch day doesn't say so.
+          body: 'Website, client portal, funnel, automations, texting registration, your ad account and invoicing, set up and running for you.',
           tone: 'green',
         },
         {
@@ -946,11 +948,14 @@ Your website, on your own domain. Your branded client portal. Your AI avatar, th
     author: { kind: 'nexli' },
     // Marcel, 2026-12-09 (the new letter): what we build becomes theirs once
     // the six months are paid; their domain, ad account and data always are.
+    // 2026-12-10, Marcel: "not theirs until they stay the full 6 months or
+    // unless they paid outright", so the upfront route is named here too
+    // (not its price: that stays on /pitch and the legal pages).
     media: {
       kind: 'text',
       kicker: 'What do I actually own?',
       title: `Yours once *the ${AGENCY_RETAINER_TERM_MONTHS} months are paid.*`,
-      body: `Your domain, ad account and client data are always yours. The website, portal, funnel and automations become yours with your ${AGENCY_FINAL_PAYMENT_ORDINAL} monthly payment. The ad creative stays ours.`,
+      body: `Your domain, ad account and client data are always yours. The website, portal, funnel and automations become yours with your ${AGENCY_FINAL_PAYMENT_ORDINAL} monthly payment, or right away if you pay all ${AGENCY_RETAINER_TERM_MONTHS} months upfront. The ad creative stays ours.`,
     },
     caption: faq('What do I actually own'),
     answers: 'What if we part ways?',
