@@ -37,6 +37,13 @@
 
 export const HIGH_INTENT_EVENT = 'HighIntentLead';
 
+/**
+ * The GHL tag on the contact once their HighIntentLead goes to Meta
+ * (Marcel, 2026-12-10: "tag them as a high-intent lead"). Added once, with
+ * the event, never by a test. GHL workflows can start from it.
+ */
+export const HIGH_INTENT_TAG = 'high-intent lead';
+
 /** Share of the training watched. VslFunnel records 25/50/75/100 milestones, so keep it one of those. */
 export const HIGH_INTENT_TRAINING_PCT = 75;
 
