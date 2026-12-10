@@ -87,6 +87,9 @@ export interface AdvisoryBooking {
   website?: string | null;
   smsConsent?: boolean | null;
   notes?: string | null;
+  /** "What do you think is your main bottleneck?" and their decision-making role. */
+  bottleneck?: string | null;
+  decisionRole?: string | null;
 }
 
 export async function recordAdvisoryBooking(b: AdvisoryBooking): Promise<void> {
@@ -229,6 +232,8 @@ export async function recordAdvisoryBooking(b: AdvisoryBooking): Promise<void> {
         ...(direct
           ? [
               `Firm website: ${b.website || 'n/a'}`,
+              ...(b.decisionRole ? [`Decision-making role: ${b.decisionRole}`] : []),
+              ...(b.bottleneck ? [`Main bottleneck: ${b.bottleneck}`] : []),
               `Promotional SMS: ${b.smsConsent ? 'opted in' : 'not opted in'}`,
               ...(b.notes ? [`Their notes: ${b.notes}`] : []),
             ]
@@ -290,6 +295,8 @@ export async function recordAdvisoryBooking(b: AdvisoryBooking): Promise<void> {
               website: b.website || '',
               sms_consent: Boolean(b.smsConsent),
               notes: b.notes || '',
+              bottleneck: b.bottleneck || '',
+              decision_role: b.decisionRole || '',
             }
           : {}),
         submitted_at: new Date().toISOString(),

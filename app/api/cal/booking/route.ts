@@ -202,6 +202,8 @@ export async function POST(req: NextRequest) {
     website: booking.website || null,
     smsConsent: booking.smsConsent,
     notes: booking.notes || null,
+    bottleneck: booking.bottleneck || null,
+    decisionRole: booking.decisionRole || null,
   });
 
   return NextResponse.json({ ok: true });
