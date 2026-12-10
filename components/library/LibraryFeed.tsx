@@ -42,7 +42,7 @@
 //
 // NO STORY CIRCLES ON THE PAGE (Marcel, 2026-12-08): the row of bubbles
 // under the welcome came off so people scroll the feed, which is what
-// HighIntentLead counts (the 7th post, use-high-intent). The Stories
+// HighIntentLead counts (the 3rd post, use-high-intent). The Stories
 // player (StoryViewer) stays: a video's expand button and ?play= open it,
 // and it still plays the circles' stories (STORIES: Start here, The price,
 // The AI avatars, What you get) from wherever it opens.
@@ -284,7 +284,7 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
   const heroPost = filter === 'all' && startSection?.kind === 'start' ? startSection.blocks[0]?.posts[0] : undefined;
 
   // The whole feed's posts in page order, the welcome first: how far down
-  // it they scroll is HighIntentLead's library step (the 7th post).
+  // it they scroll is HighIntentLead's library step (the 3rd post).
   const feedIds = useMemo(() => {
     const ids: string[] = [];
     const add = (p: LibraryPost) => {

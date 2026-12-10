@@ -3,14 +3,14 @@
 // ---------------------------------------------------------------------------
 // HighIntentLead's library step (lib/meta-high-intent): how far down the
 // whole feed this browser has scrolled, and the one request that asks the
-// server to send the event once that reaches the 7th post.
+// server to send the event once that reaches the 3rd post (the price).
 //
 // REACHED, NOT SEEN. A post counts once a third of it has been on screen,
 // whatever it is. "Seen" (the call-prep tick) needs a video half watched;
 // Marcel's bar is getting there by scrolling (2026-12-08).
 //
 // The depth is kept in localStorage, so it adds up over visits. Past the
-// 7th post the page asks once per load until the server says done (sent
+// 3rd post the page asks once per load until the server says done (sent
 // now or before), then never again in this browser. When the server sends
 // it, the pixel fires it too with the same event id, and Meta keeps one.
 // ---------------------------------------------------------------------------
