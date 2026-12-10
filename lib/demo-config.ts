@@ -249,8 +249,8 @@ export const VSL_CAL_LINK = 'nexli-automation-6fgn8j/bottleneck-analysis';
  * analysis", the library's call prep, Candor). 60 since 2026-12-08 (Marcel:
  * time to close and go through their notes); it was 45.
  *
- * Daniela's library welcome video still SAYS "you can't learn our whole
- * business in a 45-minute call" (about 0:42); only a new cut changes that.
+ * The library's welcome video (Marcel's since 2026-12-10) gives no length,
+ * so nothing on the page contradicts this.
  */
 export const VSL_CALL_MINUTES = 60;
 

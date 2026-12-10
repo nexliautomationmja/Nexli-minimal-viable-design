@@ -485,10 +485,13 @@ const QUESTION_REELS = {
   // said the 10% came "on top of" the $10,000; this one says the $10,000
   // is credited against it (about 1:34). Don't swap the first cut back in.
   willYouDeliver: reel('MqeeWg3j01E6fS5YkBT01YwrLgXboaAsZmDrNu2Hj3Kkg', 'Library — burned, will you deliver', 114.1, REEL_POSTER),
-  // Daniela's welcome (Marcel, 2026-12-01), the first thing on the page now
-  // that every booking lands here. Ends "more details on your call are
-  // right below this video", so one-thing-first sits right under it.
-  welcome: reel('cMrM902jpn4cfaoTwRr6bzjHlOJ00m00602j00yHz4yHyAWo', 'Library — welcome', 109.7, REEL_POSTER),
+  // The welcome, the first thing on the page now that every booking lands
+  // here. Marcel's own since 2026-12-10, on screen "BEFORE YOUR BOTTLENECK
+  // CALL": what the call is for, then "below" the ad-spend breakdown and
+  // the pricing, which is FEED_LEAD's order. It replaced Daniela's
+  // (cMrM902jpn4cfaoTwRr6bzjHlOJ00m00602j00yHz4yHyAWo, 2026-12-01), which
+  // said "a 45-minute call". Frame 0 is a motion blur, so the poster is 1 s.
+  welcome: reel('Rqb01901FkJlozc7tMMYDt9bV4ed2mNZmYKAidv2xqYvI', 'Library — welcome (Marcel)', 90.2, 1),
   // Marcel, 2026-12-02: "Should I wait for tax season". On screen: "Should I
   // wait until tax season to invest?" Daniela, tough love: waiting for the
   // tax-season cash is why the firm is stuck; it gets built when you stop
@@ -518,17 +521,16 @@ export const TOPICS: LibraryTopic[] = [
 export const POSTS: LibraryPost[] = [
   // ── Start here ──────────────────────────────────────────────────────────
   {
-    // Daniela's welcome: what the library is and why it exists. First in the
-    // feed and first in the Start here story. The caption says "one call",
-    // not a length: the video says "a 45-minute call" (about 0:42) and the
-    // call has been VSL_CALL_MINUTES (60) since 2026-12-08, so a number here
-    // would contradict one of them.
+    // Marcel's welcome (2026-12-10): what the Bottleneck Analysis is for,
+    // and why the numbers and the price come before it. First in the feed
+    // and first in the Start here story. The caption follows what he says
+    // in it, in his voice. No call length here: the call prep says it.
     id: 'welcome',
     topic: 'start',
-    author: { kind: 'daniela' },
+    author: { kind: 'marcel' },
     media: QUESTION_REELS.welcome,
     caption:
-      'Thanks for booking your call. This library is everything we’d otherwise try to squeeze into it: what we build for you, what’s yours to keep, the investment and how it works, how the ads bring in qualified owners, and how we work differently from other agencies.\n\nNobody can learn a whole business in one call. Watch what you need here, and we can spend the call on getting you started.\n\nIt’s also the strategy we’d build for your firm: when your prospects book a call with you, they get a library like this one.',
+      'Your call is booked. It’s a Bottleneck Analysis: we find what’s actually holding your firm back from scaling, and you leave with a breakdown of what needs fixing.\n\nRight below this video: how ad spend works with a dialed-in tax planning offer, and what it could yield. Then our pricing, all of it. It’s an analysis call, but I’d rather you know the investment up front, so if we’re a fit, there are no surprises.\n\nDon’t be overwhelmed if a lot is broken. The more that is, the more room there is to grow.\n\nSee you on the call.',
   },
   // The rest of Start here came out on 2026-12-01 (Marcel: too many
   // pieces at the top put a prospect in analysis paralysis). 'one-thing-first'
