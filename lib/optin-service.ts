@@ -15,6 +15,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { getDb } from "@/lib/db";
 import { leads } from "@/lib/leads-schema";
+import { resolvePartnerRef } from "@/lib/partner-ref-server";
 import { scoreLead } from "@/lib/lead-scoring";
 import { sendCAPIEvent } from "@/lib/meta-capi";
 import { syncContactToGhl } from "@/lib/ghl-sync";
@@ -97,6 +98,8 @@ export async function handleOptIn(req: NextRequest, cfg: OptInConfig) {
   const eventId = typeof body?.event_id === "string" ? body.event_id.slice(0, 100) : null;
   const attribution =
     body?.attribution && typeof body.attribution === "object" ? body.attribution : {};
+  // A partner's code (lib/partner-ref): the visitor's own cookie, else the body's.
+  const partnerRef = await resolvePartnerRef(attribution);
   const userAgent = req.headers.get("user-agent") || "";
 
   // Informational only — nobody is blocked from the demo.
@@ -137,6 +140,7 @@ export async function handleOptIn(req: NextRequest, cfg: OptInConfig) {
         utmContent: attribution.utm_content || null,
         landingPage: attribution.landing_page || null,
         referrer: attribution.referrer || null,
+        partnerRef,
         metaEventId: eventId,
         ipAddress: ip,
         userAgent,

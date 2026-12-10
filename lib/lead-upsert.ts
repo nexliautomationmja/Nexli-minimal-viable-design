@@ -12,7 +12,8 @@
 // unique constraint, and most-recent-first because a historical duplicate
 // should not shadow the row currently in play.
 //
-// Attribution and the IP/UA pair are written on INSERT only. The partial
+// Attribution, the partner code and the IP/UA pair are written on INSERT
+// only. The partial
 // capture usually gets there first, so it is the one that records where
 // they came from; the completing write must not overwrite that with a
 // later page's referrer.
@@ -20,6 +21,7 @@
 import { eq, sql as dsql } from "drizzle-orm";
 import type { getDb } from "./db";
 import { leads } from "./leads-schema";
+import { resolvePartnerRef } from "./partner-ref-server";
 
 type Db = NonNullable<ReturnType<typeof getDb>>;
 export type LeadRow = typeof leads.$inferSelect;
@@ -44,6 +46,8 @@ export interface LeadAttribution {
   fbc?: string | null;
   landing_page?: string | null;
   referrer?: string | null;
+  /** A partner's code (lib/partner-ref); the visitor's cookie wins over it. */
+  partner_ref?: string | null;
 }
 
 export interface UpsertLeadResult {
@@ -122,6 +126,7 @@ export async function upsertLeadByEmail(opts: {
       .values({
         ...contactValues,
         formSource,
+        partnerRef: await resolvePartnerRef(attribution),
         utmSource: attribution.utm_source ?? null,
         utmMedium: attribution.utm_medium ?? null,
         utmCampaign: attribution.utm_campaign ?? null,

@@ -26,13 +26,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { and, desc, eq, isNotNull, sql } from 'drizzle-orm';
 import { getDb } from '@/lib/db';
 import { leads } from '@/lib/leads-schema';
-import { DEMO_COOKIE, createDemoToken, verifyDemoToken } from '@/lib/demo-session';
-import { AFTER_BOOKING_PATH } from '@/lib/demo-config';
-import { ANGLE_PARAM, ROAS_BONUS_PARAM, isVslAngle } from '@/lib/advisory-config';
+import { DEMO_COOKIE, verifyDemoToken } from '@/lib/demo-session';
+import { libraryLink } from '@/lib/library-link';
 import { addContactTags, buildCustomFields, isGhlConfigured, removeContactTags, updateContactCustomFields, upsertContact } from '@/lib/ghl';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { digitsOf } from '@/lib/contact-validation';
-import { SITE_URL } from '@/lib/site';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -111,15 +109,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, reason: 'limited' }, { status: 429 });
   }
 
-  // The link: the library as they left it, behind the same signed resume
-  // link the booking emails use, so tapping it also signs them back in.
-  const q = new URLSearchParams();
-  if (lead.firstName) q.set('name', lead.firstName);
-  if (typeof body.angle === 'string' && isVslAngle(body.angle)) q.set(ANGLE_PARAM, body.angle);
-  if (body.roas === true) q.set(ROAS_BONUS_PARAM, '1');
-  if (typeof body.seen === 'string' && /^[0-9a-z]{3,600}$/.test(body.seen)) q.set('s', body.seen);
-  const to = `${AFTER_BOOKING_PATH}?${q.toString()}`;
-  const link = `${SITE_URL}/api/advisory-pricing/resume?t=${encodeURIComponent(await createDemoToken(lead.id))}&to=${encodeURIComponent(to)}`;
+  // The link: the library as they left it, behind the same short signed
+  // link the booking emails use (lib/library-link), so tapping it also
+  // signs them back in. Their name is looked up when they tap it.
+  const link = await libraryLink(lead.id, {
+    angle: typeof body.angle === 'string' ? body.angle : null,
+    roas: body.roas === true,
+    seen: typeof body.seen === 'string' && /^[0-9a-z]{3,600}$/.test(body.seen) ? body.seen : null,
+  });
 
   const contact = await upsertContact({ email: lead.email, customFields: buildCustomFields({ resume_url: link }) });
   if (!contact.ok || !contact.data) {

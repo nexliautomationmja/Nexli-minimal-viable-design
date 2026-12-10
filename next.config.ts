@@ -30,19 +30,40 @@ const nextConfig: NextConfig = {
       // B instead of a 404.
       { source: "/booking-confirmed", destination: "/booking-confirmed-b", permanent: true },
 
-      // The VSL moved to /agency on 4 Nov 2026. This is in live ad
+      // The VSL moved to /agency on 4 Nov 2026, and /agency was retired for
+      // /better-clients on 7 Dec 2026 (below), so these go straight to the
+      // live VSL rather than through a second hop. This is in live ad
       // destinations and in sent email, so it 301s rather than 404s. ONLY
       // the bare path: the funnel's inner steps still live under
       // /advisory-pricing/ and must not be swept up by a :path* rule.
-      { source: "/advisory-pricing", destination: "/agency", permanent: true },
+      { source: "/advisory-pricing", destination: "/better-clients", permanent: true },
       // The three funnel steps moved under their own angle on 4 Nov 2026.
       // These are live resume links in already-sent email, so they 301 to
-      // the agency angle. Next forwards the query string, which is what
-      // keeps an old ?angle=systems link attributed to Systems rather than
-      // silently re-badged — see the note in app/_funnel/qualify-step.
-      { source: "/advisory-pricing/qualify", destination: "/agency/qualify", permanent: true },
-      { source: "/advisory-pricing/call", destination: "/agency/call", permanent: true },
-      { source: "/advisory-pricing/next-steps", destination: "/agency/next-steps", permanent: true },
+      // the default funnel's (the agency angle's until 7 Dec 2026). Next
+      // forwards the query string, which is what keeps an old
+      // ?angle=systems link attributed to Systems rather than silently
+      // re-badged — see the note in app/_funnel/qualify-step.
+      { source: "/advisory-pricing/qualify", destination: "/better-clients/qualify", permanent: true },
+      { source: "/advisory-pricing/call", destination: "/better-clients/call", permanent: true },
+      { source: "/advisory-pricing/next-steps", destination: "/better-clients/next-steps", permanent: true },
+
+      // ── The retired VSLs (7 Dec 2026) ────────────────────────────────
+      // Marcel made /better-clients the only VSL. The other three were ad
+      // destinations and are in sent email as resume links to their
+      // /qualify, /call and /next-steps, so every path under them lands on
+      // the same step of /better-clients. Next keeps the query string, so
+      // utm_*, fbclid and ?angle= survive the hop.
+      //
+      // TEMPORARY (307) while the decision is new. A 308 is cached by the
+      // browser, so if one of these pages ever came back, everyone who had
+      // visited it would still be sent away. Make them permanent once the
+      // three are gone for good.
+      { source: "/agency", destination: "/better-clients", permanent: false },
+      { source: "/agency/:path*", destination: "/better-clients/:path*", permanent: false },
+      { source: "/systems", destination: "/better-clients", permanent: false },
+      { source: "/systems/:path*", destination: "/better-clients/:path*", permanent: false },
+      { source: "/acquisition", destination: "/better-clients", permanent: false },
+      { source: "/acquisition/:path*", destination: "/better-clients/:path*", permanent: false },
       { source: "/advisory-pricing/offer", destination: "/advisory-pricing/BOBA", permanent: true },
       { source: "/advisory-pricing/thank-you", destination: "/advisory-pricing/BOBA-thank-you", permanent: true },
 
@@ -52,27 +73,29 @@ const nextConfig: NextConfig = {
       // one. Every one of them was live and indexed, so they redirect to
       // the advisory VSL rather than 404 — old ad destinations, backlinks
       // and anything already crawled still land somewhere that sells.
-      { source: "/demo", destination: "/agency", permanent: true },
-      { source: "/demo/:path*", destination: "/agency", permanent: true },
-      { source: "/demo-opt-in", destination: "/agency", permanent: true },
-      { source: "/funnel", destination: "/agency", permanent: true },
-      { source: "/free-guide", destination: "/agency", permanent: true },
-      { source: "/vslfunnel", destination: "/agency", permanent: true },
-      { source: "/vslfunnel-admin", destination: "/agency", permanent: true },
-      { source: "/vslfunnel-advisory", destination: "/agency", permanent: true },
-      { source: "/vslfunnel-betterclients", destination: "/agency", permanent: true },
-      { source: "/vslfunnel-offer", destination: "/agency", permanent: true },
-      { source: "/vslfunnel-techstack", destination: "/agency", permanent: true },
+      // They pointed at /agency until it was retired (7 Dec 2026); now they
+      // point at the one VSL directly.
+      { source: "/demo", destination: "/better-clients", permanent: true },
+      { source: "/demo/:path*", destination: "/better-clients", permanent: true },
+      { source: "/demo-opt-in", destination: "/better-clients", permanent: true },
+      { source: "/funnel", destination: "/better-clients", permanent: true },
+      { source: "/free-guide", destination: "/better-clients", permanent: true },
+      { source: "/vslfunnel", destination: "/better-clients", permanent: true },
+      { source: "/vslfunnel-admin", destination: "/better-clients", permanent: true },
+      { source: "/vslfunnel-advisory", destination: "/better-clients", permanent: true },
+      { source: "/vslfunnel-betterclients", destination: "/better-clients", permanent: true },
+      { source: "/vslfunnel-offer", destination: "/better-clients", permanent: true },
+      { source: "/vslfunnel-techstack", destination: "/better-clients", permanent: true },
       // /thank-you was the generic post-form page. It goes to the funnel's
       // own thank-you, which is the only one left.
       { source: "/thank-you", destination: "/advisory-pricing/BOBA-thank-you", permanent: true },
       // These two pointed at the demo funnel, which no longer exists.
-      { source: "/roadmap", destination: "/agency", permanent: true },
-      { source: "/roadmap/thank-you", destination: "/agency", permanent: true },
-      { source: "/foundation", destination: "/agency", permanent: true },
-      { source: "/foundation/start", destination: "/agency", permanent: true },
-      { source: "/foundation/preview/:token*", destination: "/agency", permanent: true },
-      { source: "/foundation/thank-you", destination: "/agency", permanent: true },
+      { source: "/roadmap", destination: "/better-clients", permanent: true },
+      { source: "/roadmap/thank-you", destination: "/better-clients", permanent: true },
+      { source: "/foundation", destination: "/better-clients", permanent: true },
+      { source: "/foundation/start", destination: "/better-clients", permanent: true },
+      { source: "/foundation/preview/:token*", destination: "/better-clients", permanent: true },
+      { source: "/foundation/thank-you", destination: "/better-clients", permanent: true },
       // URLs from the site nexli.net ran before the CPA agency: an "AI Voice
       // Agents for Small Business" product. Search engines still hold
       // /privacy-policy under that old title and the old 321-241-2945 number

@@ -43,7 +43,8 @@
 //     per appointment, and never Nexli's achieved results (PITCH_VALUE_NOTE);
 //   - booked, attended and qualified are different stages; a booking is
 //     "screened", not "qualified";
-//   - the firm owns what is built except the ad creative, which Nexli keeps.
+//   - the firm owns what is built (once the six months are paid, the
+//     2026-12-09 letter) except the ad creative, which Nexli keeps.
 // ---------------------------------------------------------------------------
 
 import { AI_AVATARS, type AiAvatar } from '@/lib/ai-avatars';

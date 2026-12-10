@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { getDb } from "@/lib/db";
 import { leads } from "@/lib/leads-schema";
+import { resolvePartnerRef } from "@/lib/partner-ref-server";
 import { scoreLead } from "@/lib/lead-scoring";
 import { sendCAPIEvent } from "@/lib/meta-capi";
 
@@ -47,6 +48,8 @@ export async function POST(req: NextRequest) {
 
     // Attribution data from client
     const attribution = body.attribution || {};
+    // A partner's code (lib/partner-ref): the visitor's own cookie, else the body's.
+    const partnerRef = await resolvePartnerRef(attribution);
     const userAgent = req.headers.get("user-agent") || "";
 
     // Score the lead (guide downloads are typically 'raw')
@@ -76,6 +79,8 @@ export async function POST(req: NextRequest) {
         utm_campaign: attribution.utm_campaign || null,
         fbclid: attribution.fbclid || null,
         landing_page: attribution.landing_page || null,
+        // GoHighLevel's Partner field: this route reaches GHL only by its webhook.
+        partner: partnerRef,
       }),
     });
 
@@ -110,6 +115,7 @@ export async function POST(req: NextRequest) {
           utmContent: attribution.utm_content || null,
           landingPage: attribution.landing_page || null,
           referrer: attribution.referrer || null,
+          partnerRef,
           metaEventId: eventId,
           ipAddress: ip,
           userAgent,

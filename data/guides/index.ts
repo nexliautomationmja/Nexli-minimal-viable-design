@@ -25,7 +25,7 @@ export const getGuideBySlug = (slug: string): Guide | undefined =>
 
 export const DEFAULT_GUIDE_CTA = {
   heading: 'See how established CPA firms fill their calendar with advisory clients',
-  body: 'Watch the short presentation on the Digital Rainmaker System, what it costs, and who it is built for. Then decide whether a strategy call makes sense.',
-  href: '/agency',
-  label: 'Watch the presentation',
+  body: 'Watch the free training for CPA firm owners on who pays for tax planning, how they choose a firm, and how to be that firm. Then decide whether a call makes sense.',
+  href: '/better-clients',
+  label: 'Watch the training',
 };

@@ -11,20 +11,29 @@
   Advisory funnel — Flow 1, the only email in it. Fires immediately on the
   booking webhook (GHL_ADVISORY_BOOKING_WEBHOOK_URL).
 
-  ONE JOB: get them back onto /booking-confirmed-b, which is the whole
-  pre-call brief — the website, the portal demo, the ad library, the system
-  diagram, the price and the FAQ in Daniela's voice. Someone who reads that
-  page before the call arrives knowing what the thing costs and what it is,
-  and the call becomes "when do we start" instead of "what is this".
+  ONE JOB: get them into the educational library (/educational-library,
+  where every booking lands since 2026-12-01). It opens on a two-minute
+  welcome video, then the price carousel, then the questions owners
+  ask before they buy, each answered in a short video, with a call-prep
+  checklist that ticks itself off as they watch. Someone who works through
+  it arrives knowing what the thing costs and what it is, and the call
+  becomes "when do we start" instead of "what is this".
+
+  No price in this email (Marcel, 2026-12-01: the price lives in the
+  library, where it is the second thing they see and is tracked). The line
+  that used to sit here said "$10,000 a month, plus 10%", and the $10,000
+  is credited against the 10%, never added on top.
+
+  The hold-the-time line matches the top of the library: accept the
+  calendar invite, or reply CONFIRM to the confirmation text.
 
   It is NOT a reminder. Reminders live in Flow 2, triggered off the Cal.com
   connector, which knows the actual time of day. Do not add waits here.
 
-  THE LINK IS A RESUME URL, NOT A PLAIN ONE. /booking-confirmed-b greets
-  them by name and the resume route signs them in first, so the page works
-  on a phone that has never visited the site. A bare link to the page would
-  still load, but a bare link to any gated page in this funnel would not —
-  keep using resume_url and the pattern stays correct everywhere.
+  THE LINK IS A RESUME URL, NOT A PLAIN ONE. The library greets them by
+  name, opens on their VSL's questions, and records what they watch for
+  the portal only when the resume route has signed them in. A bare link
+  loads, but anonymously.
 
   The token expires on the same 30-day clock as the session cookie. Fine
   here: this email sends within seconds of the booking.
@@ -46,7 +55,7 @@
 
   <!-- Preheader: inbox preview text, hidden in the body. -->
   <div style="display: none; max-height: 0; overflow: hidden; mso-hide: all;">
-    The website, the portal, the ads and the price — all of it, before we speak.
+    Start with the two-minute video. The price and every question owners ask are right under it.
   </div>
 
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #0a0f1c;">
@@ -67,7 +76,7 @@
             <td style="padding: 0 0 18px 0;">
               <p style="margin: 0 0 14px 0; font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #4ade80;">Booking confirmed</p>
               <h1 style="margin: 0; font-size: 32px; line-height: 1.15; font-weight: 800; color: #ffffff; letter-spacing: -0.5px;">
-                {{inboundWebhookRequest.firstName}}, your call is booked. Here is everything, before we speak.
+                {{inboundWebhookRequest.firstName}}, your call is booked. Start with this video.
               </h1>
             </td>
           </tr>
@@ -76,10 +85,13 @@
           <tr>
             <td style="padding: 0 0 26px 0;">
               <p style="margin: 0 0 14px 0; font-size: 16px; line-height: 1.65; color: #b4bcc8;">
+                <strong style="color: #ffffff;">Accept the calendar invite, or reply CONFIRM to our text.</strong> That holds your time.
+              </p>
+              <p style="margin: 0 0 14px 0; font-size: 16px; line-height: 1.65; color: #b4bcc8;">
                 Most calls like this start with twenty minutes of me explaining what the thing is. I would rather you already knew.
               </p>
               <p style="margin: 0; font-size: 16px; line-height: 1.65; color: #b4bcc8;">
-                So everything is on one page: the website your clients land on, the portal they log into, the ads we run and what they cost, the whole system drawn end to end, and the price with nothing held back for the call.
+                So it is all in your library: short videos that answer the questions owners ask before they buy, with the price laid out and nothing held back for the call.
               </p>
             </td>
           </tr>
@@ -91,8 +103,8 @@
                 <tr>
                   <td align="center" style="background-color: #0d1f16; border: 1px solid #2f7d52; border-radius: 16px; padding: 26px 24px;">
                     <p style="margin: 0 0 10px 0; font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #8b94a3;">Before the call</p>
-                    <p style="margin: 0 0 6px 0; font-size: 21px; line-height: 1.35; font-weight: 800; color: #ffffff;">See exactly what gets built for you.</p>
-                    <p style="margin: 0 0 20px 0; font-size: 15px; line-height: 1.6; color: #b4bcc8;">Click through the real portal. Watch the ads. Read the price. Ten minutes, no form.</p>
+                    <p style="margin: 0 0 6px 0; font-size: 21px; line-height: 1.35; font-weight: 800; color: #ffffff;">Your pre-call library is ready.</p>
+                    <p style="margin: 0 0 20px 0; font-size: 15px; line-height: 1.6; color: #b4bcc8;">Start with the two-minute video. Watch the rest on your phone, in any order. No form.</p>
 
                     <!-- Padding lives on the table cell, never on the link. An
                          editor or client that strips display:inline-block makes
@@ -102,7 +114,7 @@
                     <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center">
                       <tr>
                         <td align="center" bgcolor="#16a34a" style="border-radius: 999px; padding: 20px 44px; mso-padding-alt: 20px 44px; line-height: 1.2;">
-                          <a href="{{inboundWebhookRequest.resume_url}}" target="_blank" style="font-size: 17px; font-weight: 800; color: #ffffff !important; text-decoration: none !important; line-height: 1.2; white-space: nowrap; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;"><span style="color: #ffffff !important; text-decoration: none !important;">See what we build&nbsp;&rarr;</span></a>
+                          <a href="{{inboundWebhookRequest.resume_url}}" target="_blank" style="font-size: 17px; font-weight: 800; color: #ffffff !important; text-decoration: none !important; line-height: 1.2; white-space: nowrap; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;"><span style="color: #ffffff !important; text-decoration: none !important;">Start with the video&nbsp;&rarr;</span></a>
                         </td>
                       </tr>
                     </table>
@@ -112,10 +124,10 @@
             </td>
           </tr>
 
-          <!-- What is on the page -->
+          <!-- What is in the library, in the order it appears -->
           <tr>
             <td style="padding: 0 0 8px 0;">
-              <p style="margin: 0 0 14px 0; font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #8b94a3;">What is on it</p>
+              <p style="margin: 0 0 14px 0; font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #8b94a3;">What is in it</p>
             </td>
           </tr>
 
@@ -126,46 +138,44 @@
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td style="padding: 0 0 12px 0; font-size: 16px; line-height: 1.6; color: #b4bcc8;">
-                    <span style="color: #4ade80; font-weight: 800;">01</span>&nbsp;&nbsp;The website, running live &mdash; not a screenshot of one.
+                    <span style="color: #4ade80; font-weight: 800;">01</span>&nbsp;&nbsp;A two-minute welcome: what the library is, and why the call is better for it.
                   </td>
                 </tr>
                 <tr>
                   <td style="padding: 0 0 12px 0; font-size: 16px; line-height: 1.6; color: #b4bcc8;">
-                    <span style="color: #4ade80; font-weight: 800;">02</span>&nbsp;&nbsp;The client portal. Draft an engagement letter and send it. That is the real flow.
+                    <span style="color: #4ade80; font-weight: 800;">02</span>&nbsp;&nbsp;The price, in five slides, with nothing held back for the call.
                   </td>
                 </tr>
                 <tr>
                   <td style="padding: 0 0 12px 0; font-size: 16px; line-height: 1.6; color: #b4bcc8;">
-                    <span style="color: #4ade80; font-weight: 800;">03</span>&nbsp;&nbsp;The ads. Several angles, photo and video, and who makes them &mdash; not you.
+                    <span style="color: #4ade80; font-weight: 800;">03</span>&nbsp;&nbsp;The AI avatars who appear in your ads, so you never film a thing.
                   </td>
                 </tr>
                 <tr>
                   <td style="padding: 0 0 12px 0; font-size: 16px; line-height: 1.6; color: #b4bcc8;">
-                    <span style="color: #4ade80; font-weight: 800;">04</span>&nbsp;&nbsp;The whole system drawn out, from the ad to your calendar.
+                    <span style="color: #4ade80; font-weight: 800;">04</span>&nbsp;&nbsp;What you get: the website, the client portal, the avatars and the ads, and what stays yours.
                   </td>
                 </tr>
                 <tr>
                   <td style="padding: 0; font-size: 16px; line-height: 1.6; color: #b4bcc8;">
-                    <span style="color: #4ade80; font-weight: 800;">05</span>&nbsp;&nbsp;What it costs, and the questions people ask, answered before you have to ask them.
+                    <span style="color: #4ade80; font-weight: 800;">05</span>&nbsp;&nbsp;Your call prep: the questions owners ask, ticked off as you watch the answers.
                   </td>
                 </tr>
               </table>
             </td>
           </tr>
 
-          <!-- The price in one line, said before the call rather than on
-               it (Marcel, 2026-11-19: THE RETAINER in lib/agency-offer.ts).
-               There is no setup fee any more; this block used to warn of
-               one. The 10% performance pay is named, not explained: how it
-               works is for the call. -->
+          <!-- Save: the library's own button, which texts them their link
+               with their progress in it (app/api/library/save-link). Here,
+               where the price line used to be: the price is in the library. -->
           <tr>
             <td style="padding: 0 0 30px 0;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                   <td style="background-color: #121826; border-left: 3px solid #4ade80; border-radius: 6px; padding: 18px 20px;">
-                    <p style="margin: 0 0 8px 0; font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #8b94a3;">Before the call</p>
+                    <p style="margin: 0 0 8px 0; font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: #8b94a3;">Keep your place</p>
                     <p style="margin: 0; font-size: 16px; line-height: 1.65; color: #b4bcc8;">
-                      There is <strong style="color: #ffffff;">no setup fee</strong>. It is $10,000 a month, plus 10% performance pay that we will walk you through on the call. Your ad budget, at least $5,000 a month, goes straight to Meta on your own card and never passes through us.
+                      Tap <strong style="color: #ffffff;">Save</strong> at the top of the library and we will text you the link, so you can pick up where you left off, right up to the call.
                     </p>
                   </td>
                 </tr>
@@ -177,12 +187,15 @@
           <tr>
             <td style="padding: 0 0 26px 0;">
               <p style="margin: 0 0 20px 0; font-size: 16px; line-height: 1.65; color: #b4bcc8;">
-                Read it and come to the call with the only question left: when do we start.
+                One more reason to look: when your prospects book a call with you, they get a library like this one. You are seeing it from their side first.
+              </p>
+              <p style="margin: 0 0 20px 0; font-size: 16px; line-height: 1.65; color: #b4bcc8;">
+                Watch what you need and come to the call with the only question left: when do we start.
               </p>
               <table role="presentation" cellspacing="0" cellpadding="0" border="0" align="center" style="margin: 0 auto;">
                 <tr>
                   <td align="center" bgcolor="#16a34a" style="border-radius: 999px; padding: 20px 44px; mso-padding-alt: 20px 44px; line-height: 1.2;">
-                    <a href="{{inboundWebhookRequest.resume_url}}" target="_blank" style="font-size: 17px; font-weight: 800; color: #ffffff !important; text-decoration: none !important; line-height: 1.2; white-space: nowrap; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;"><span style="color: #ffffff !important; text-decoration: none !important;">Open my pre-call page&nbsp;&rarr;</span></a>
+                    <a href="{{inboundWebhookRequest.resume_url}}" target="_blank" style="font-size: 17px; font-weight: 800; color: #ffffff !important; text-decoration: none !important; line-height: 1.2; white-space: nowrap; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;"><span style="color: #ffffff !important; text-decoration: none !important;">Open my library&nbsp;&rarr;</span></a>
                   </td>
                 </tr>
               </table>
@@ -199,7 +212,7 @@
           <tr>
             <td style="border-top: 1px solid #1c2433; padding: 24px 0 0 0; text-align: center;">
               <p style="margin: 0 0 8px 0; font-size: 12px; line-height: 1.6; color: #6b7686;">
-                Nexli Automation &middot; <a href="{{inboundWebhookRequest.resume_url}}" target="_blank" style="color: #4ade80; text-decoration: none;">Your pre-call page</a>
+                Nexli Automation &middot; <a href="{{inboundWebhookRequest.resume_url}}" target="_blank" style="color: #4ade80; text-decoration: none;">Your pre-call library</a>
               </p>
               <p style="margin: 0; font-size: 12px; line-height: 1.6; color: #6b7686;">
                 You are receiving this because you booked a call with Nexli.<br />

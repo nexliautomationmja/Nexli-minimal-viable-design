@@ -14,9 +14,13 @@
 // videos as Instagram-style Stories (components/library/StoryViewer).
 //
 // THE TOP IS THE SAME FOR EVERYONE (FEED_LEAD, 2026-12-01): the welcome
-// (first on the page, above the circles), the price carousel with its link
-// to the full pricing on /booking-confirmed-b, "Cold ads don't work unless
-// you do this", then an example ad. The price came off the VSLs that day.
+// (first on the page, above the circles), the ad-spend scenarios (best
+// case, average and below average at the budget they pick; second since
+// 2026-12-06), the price carousel with its link to the full pricing on
+// /booking-confirmed-b, the system carousel (What you get), the ads
+// carousel (four AI avatars' ads, then Jasmine's), "Cold ads don't work
+// unless you do this", then the avatars. The price came off the VSLs on
+// 2026-12-01.
 //
 // AFTER THE TOP, THE ORDER IS SET BY THE PROSPECT'S QUESTIONS (Marcel, 2026-11-30). Each
 // VSL leaves a firm owner with different questions, so the feed opens on
@@ -42,7 +46,8 @@
 //   - never "10% of revenue" or "of every sale" (PERFORMANCE_PLAIN)
 //   - no prepay: this is a pre-call page, like /booking-confirmed-b
 //   - "about 21 days"; creative refreshed "typically every 7 to 14 days"
-//   - the firm keeps everything but the ad creative; Marcel runs the account
+//   - the firm keeps everything but the ad creative, once the six months
+//     are paid (the 2026-12-09 letter); Marcel runs the account
 //   - avatars are AI-generated and CAST by Nexli, never chosen from a menu
 //   - Daniela is named as AI wherever she speaks for us
 //
@@ -92,11 +97,14 @@ import {
   QUIET_MONTH,
   RENEWAL_TERMS,
   usd,
+  AGENCY_FINAL_PAYMENT_ORDINAL,
+  AGENCY_RENEWAL_NOTICE_DAYS,
 } from '@/lib/agency-offer';
 import { ROAS_CALCULATOR_PATH } from '@/lib/advisory-config';
 import {
   DEMO_FIRM_NAME,
   DEMO_FIRM_SITE_PATH,
+  VSL_CALL_MINUTES,
   VSL_CALL_NAME,
 } from '@/lib/demo-config';
 import { AI_AVATARS, DANIELA_PAGE_VIDEO, avatarBySlug } from '@/lib/ai-avatars';
@@ -105,7 +113,7 @@ import { INTRO_CHAPTERS, INTRO_PLAYBACK_ID } from '@/lib/candor-intro';
 import { AD_CREATIVES } from '@/lib/ad-creatives';
 import { BOOKING_B_FAQ } from '@/lib/booking-faq';
 import { AD_SPEND, MONTHLY_TOTAL, PLAN_FEE, SCENARIOS, chain, times } from '@/lib/see-the-math';
-import { BENCHMARKS, DEFAULTS, breakEvenSales, run } from '@/lib/roas-calc';
+import { BENCHMARKS, DEFAULTS, breakEvenSales, run, runScenario, type ScenarioKey } from '@/lib/roas-calc';
 
 // ── Types ──────────────────────────────────────────────────────────────────
 
@@ -204,7 +212,42 @@ export interface ShowcaseCard {
   cta?: { label: string; href: string };
 }
 
-export type Slide = VideoMedia | TextCard | ShowcaseCard | ImageMedia;
+/** One of the ROAS calculator's three columns: best, average, worst (shown as "Below average"). */
+export type ScenarioCase = ScenarioKey;
+
+/** One case at one budget, from lib/roas-calc runScenario, rounded the way the calculator shows it. */
+export interface ScenarioOutcome {
+  calls: number;
+  /** Booked calls that happen. */
+  held: number;
+  /** ROUND(sales): what revenue is built on. */
+  clients: number;
+  revenue: number;
+  roas: number;
+}
+
+/**
+ * A card of the ad-spend scenarios carousel (Marcel, 2026-12-06), drawn by
+ * components/library/ScenarioCards. Every card carries the whole table, so
+ * the budget picked on one card moves all of them: `view` only says which
+ * card this is.
+ */
+export interface ScenarioCard {
+  kind: 'scenarios';
+  view: 'cover' | ScenarioCase | 'ramp' | 'compare' | 'assumptions';
+  /** One new client's fee. */
+  price: number;
+  /** How long dialing in the messaging typically takes, for the ramp card. */
+  testingDays: number;
+  /** The budget the cards open on; one of `runs`. */
+  start: number;
+  /** One per monthly budget the picker offers, lowest first. */
+  runs: { spend: number; cases: Record<ScenarioCase, ScenarioOutcome> }[];
+  /** The calculator's inputs per case, for the assumptions card. Rates as the sheet stores them: 70 is 70%. */
+  inputs: Record<ScenarioCase, { cpbc: number; show: number; close: number }>;
+}
+
+export type Slide = VideoMedia | TextCard | ShowcaseCard | ImageMedia | ScenarioCard;
 
 export interface CarouselMedia {
   kind: 'carousel';
@@ -225,6 +268,12 @@ export interface LibraryPost {
   answers?: string;
   /** The link bar under the media, the way a sponsored post carries one. */
   cta?: { label: string; href: string };
+  /**
+   * A carousel only: the slide a ?play= link opens on, when it isn't the
+   * first video. The booked objection emails link with ?play=, and an email
+   * written about one video of a carousel should open on that video.
+   */
+  playSlide?: number;
 }
 
 /**
@@ -343,6 +392,57 @@ const MATH = SCENARIOS.map((s) => ({ s, c: chain(s) }));
 /** The VSL call-funnel ranges for high-income earners, best to worst. */
 const VSL_B2C = BENCHMARKS.b2c.find((b) => b.id === 'vsl')!.grid;
 
+/**
+ * THE AD-SPEND SCENARIOS (Marcel, 2026-12-06: "the best case, average,
+ * and below-average results according to the numbers. Show the ad spend
+ * ... the average offer price for tax planning. Let's put it at $30,000").
+ * The ROAS calculator's own math (runScenario) on its VSL call-funnel
+ * benchmarks for high-income earners (VSL_B2C, the calculator's defaults),
+ * with each new client a $30,000 planning engagement, at three monthly
+ * budgets from the $5,000 minimum. The prospect picks the budget on the
+ * cards ("so they see exactly how it would look ... it also influences
+ * them to potentially spend more on ads"). The calculator's worst case is
+ * shown as "Below average", Marcel's word.
+ *
+ * $30,000 sits inside $15,000–$55,000 and the copy calls it the example
+ * engagement, never a promise. Ad spend only, like the calculator: the fee
+ * is the price carousel, right after it.
+ */
+const SCENARIO_PRICE = 30_000;
+const SCENARIO_SPENDS = [AGENCY_MIN_AD_BUDGET, 10_000, 15_000];
+/** It opens on $10,000, the middle of the three (Marcel can move it). */
+const SCENARIO_START = 10_000;
+const SCENARIO_CASES: ScenarioCase[] = ['best', 'average', 'worst'];
+/**
+ * THE FIRST 90 DAYS (Marcel, 2026-12-06): "typically ... three months of
+ * testing to dial in messaging angles, and it's different per business,
+ * per ad account. It's like doing your first real estate deal ... you
+ * have to be okay with the first 90 days ... once it's dialed in that's
+ * when you could see the better scenario numbers." Its own card (the
+ * ramp), a tag on each case card (below average "While testing", the
+ * others "Once dialed in") and a paragraph in the caption. "Typically",
+ * never a promise.
+ */
+const SCENARIO_TESTING_DAYS = 90;
+const SCENARIO_DATA: Omit<ScenarioCard, 'view'> = {
+  kind: 'scenarios',
+  price: SCENARIO_PRICE,
+  testingDays: SCENARIO_TESTING_DAYS,
+  start: SCENARIO_START,
+  runs: SCENARIO_SPENDS.map((spend) => ({
+    spend,
+    cases: Object.fromEntries(
+      SCENARIO_CASES.map((k) => {
+        const r = runScenario(spend, SCENARIO_PRICE, VSL_B2C[k]);
+        return [k, { calls: Math.round(r.calls), held: Math.round(r.showed), clients: r.salesRounded, revenue: r.revenue, roas: r.roas }];
+      }),
+    ) as Record<ScenarioCase, ScenarioOutcome>,
+  })),
+  inputs: Object.fromEntries(SCENARIO_CASES.map((k) => [k, { cpbc: VSL_B2C[k].cpbc, show: VSL_B2C[k].show, close: VSL_B2C[k].close }])) as ScenarioCard['inputs'],
+};
+if (!SCENARIO_SPENDS.includes(SCENARIO_START)) throw new Error('education-library: the scenarios open on a budget the picker does not offer');
+const usdShort = (n: number) => `$${Math.round(n / 1000)}K`;
+
 const DANIELA_CHAPTERS = {
   system: chapter('intro-system'),
   creative: chapter('intro-creative'),
@@ -389,6 +489,11 @@ const QUESTION_REELS = {
   // that every booking lands here. Ends "more details on your call are
   // right below this video", so one-thing-first sits right under it.
   welcome: reel('cMrM902jpn4cfaoTwRr6bzjHlOJ00m00602j00yHz4yHyAWo', 'Library — welcome', 109.7, REEL_POSTER),
+  // Marcel, 2026-12-02: "Should I wait for tax season". On screen: "Should I
+  // wait until tax season to invest?" Daniela, tough love: waiting for the
+  // tax-season cash is why the firm is stuck; it gets built when you stop
+  // waiting. No prices or numbers in it.
+  waitForTaxSeason: reel('amsfi64KsPoch3AIiTgHa3IobwphYCdoUCv1QF00AQqE', 'Library — wait for tax season', 38.4, REEL_POSTER),
 };
 
 // ── Topics: what each post is about, in the order a sale answers them ────
@@ -414,13 +519,16 @@ export const POSTS: LibraryPost[] = [
   // ── Start here ──────────────────────────────────────────────────────────
   {
     // Daniela's welcome: what the library is and why it exists. First in the
-    // feed and first in the Start here story.
+    // feed and first in the Start here story. The caption says "one call",
+    // not a length: the video says "a 45-minute call" (about 0:42) and the
+    // call has been VSL_CALL_MINUTES (60) since 2026-12-08, so a number here
+    // would contradict one of them.
     id: 'welcome',
     topic: 'start',
     author: { kind: 'daniela' },
     media: QUESTION_REELS.welcome,
     caption:
-      'Thanks for booking your call. This library is everything we’d otherwise try to squeeze into it: what we build for you, what’s yours to keep, the investment and how it works, how the ads bring in qualified owners, and how we work differently from other agencies.\n\nNobody can learn a whole business in a 45-minute call. Watch what you need here, and we can spend the call on getting you started.\n\nIt’s also the strategy we’d build for your firm: when your prospects book a call with you, they get a library like this one.',
+      'Thanks for booking your call. This library is everything we’d otherwise try to squeeze into it: what we build for you, what’s yours to keep, the investment and how it works, how the ads bring in qualified owners, and how we work differently from other agencies.\n\nNobody can learn a whole business in one call. Watch what you need here, and we can spend the call on getting you started.\n\nIt’s also the strategy we’d build for your firm: when your prospects book a call with you, they get a library like this one.',
   },
   // The rest of Start here came out on 2026-12-01 (Marcel: too many
   // pieces at the top put a prospect in analysis paralysis). 'one-thing-first'
@@ -474,22 +582,50 @@ export const POSTS: LibraryPost[] = [
     answers: 'How do the ads find the right people?',
   },
   {
-    // Marcel, 2026-12-01: an example creative, to show a firm the kind of
-    // content we'd make to bring it planning clients. The essential answer
-    // to the 'ad-content' question. Its banner reads "The polarizing content
-    // we use to get you planning clients!"; the ad underneath is "filers,
-    // not planners". 84.0 s, 1080x1920. The caption quotes the ad's own
-    // words (read from its burned-in captions). The presenter is Jasmine,
-    // one of the library's AI avatars (Marcel, 2026-12-01: "the Jasmine
-    // video"); she's in the avatar carousel right before it at the top.
+    // The ads we'd make for a firm, as a video carousel (Marcel, 2026-12-04:
+    // "use this as a video carousel ... add these four videos first and
+    // have her video last"). The essential answer to the 'ad-content'
+    // question.
+    //
+    // First, four of the library's AI avatars, Abbey, Grace, Rene and
+    // Aniyah, each in a 20-second ad of the kind a firm's prospects see.
+    // Read from their burned-in captions: "These are the ads your prospects
+    // see. Every one is fully scripted and done for you. No recording, no
+    // becoming a YouTube or Instagram influencer, no hopping on camera like
+    // many agencies ask." Banner "ADS YOU NEVER HAVE TO FILM" (Rene's: "YOUR
+    // ADS, WITHOUT THE CAMERA").
+    //
+    // Last, Jasmine's full example ad, this post on its own until then
+    // (2026-12-01: "the Jasmine video"). Its banner reads "The polarizing
+    // content we use to get you planning clients!"; the ad underneath is
+    // "filers, not planners", 84.0 s. The caption quotes its own words.
+    // All five are 1080x1920.
+    //
+    // The id stays Jasmine's post's, so the checklist, the AI avatars
+    // circle, saved progress and the portal's activity carry over. Email 11
+    // is about Jasmine's ad, so its ?play= link opens on her slide
+    // (playSlide). Moved up from last of FEED_LEAD to fourth, right after
+    // the system carousel, with "Cold ads don't work unless you do this"
+    // fifth (Marcel, 2026-12-04: "Move it to 4 and move cold ads to 5").
     id: 'ad-filers-not-planners',
     topic: 'system',
     author: { kind: 'nexli' },
-    // Poster 1 s: the banner is up and she's holding the tax code open.
-    // Frame 0 has no banner.
-    media: reel('27p2aJt7XHXrLbHKXShmCKzjsMo1EgRl18fG28XW9z4', 'Ad creative — filers, not planners', 84.0, 1),
+    media: {
+      kind: 'carousel',
+      // Poster 1 s on each: the banner is up and they're saying their name
+      // (Jasmine: holding the tax code open). Frame 0 is a blur on the
+      // avatars' and has no banner on Jasmine's.
+      slides: [
+        reel('4eaUKIphMd2vzo2qbdoeAqLADHJK9Bm01GaZS5y7ucfI', 'Ad creative — ads you never have to film (Abbey)', 20.1, 1),
+        reel('Qv7dWEUVmCFZaQGdgfB8SYo6BFd00uNFjPZSZwiS9OfU', 'Ad creative — ads you never have to film (Grace)', 18.6, 1),
+        reel('00wYfQ5701znV1PEMNvOtrm6GhA1chHKy501F8edDhtWR4', 'Ad creative — your ads, without the camera (Rene)', 20.3, 1),
+        reel('YoYaZQdGUnA3gNpo44jpXbTj02rvdDC4pscd01ng01U3DE', 'Ad creative — ads you never have to film (Aniyah)', 19.1, 1),
+        reel('27p2aJt7XHXrLbHKXShmCKzjsMo1EgRl18fG28XW9z4', 'Ad creative — filers, not planners', 84.0, 1),
+      ],
+    },
+    playSlide: 4,
     caption:
-      'An example of the content we’d make for your ads. It opens: “Here’s the tax code. Look how big this thing is. Do you think your CPA is using all of it to keep more of your money legally?”\n\nIt’s polarizing on purpose. It names strategies most high earners have never heard from their CPA (drilling costs under Section 263(c), the short-term rental rules, cost segregation), then says the uncomfortable part out loud: a lot of firms are filers, not planners. “That’s not strategy, that’s paperwork.” It’s written for the owner paying six or seven figures in taxes, not the one shopping for the cheapest return.\n\nIt ends on a short video about how a real tax plan gets built, so the tap leads into your funnel, not a cold sales pitch. The presenter is Jasmine, one of our AI avatars, so nobody at your firm films a thing, and every ad is written for your firm and refreshed typically every 7 to 14 days.',
+      'The ads we’d make for your firm. Swipe through five.\n\nAbbey, Grace, Rene and Aniyah are four of our AI avatars, each in the kind of ad your prospects would see. Every one is scripted and made for you: nobody at your firm records anything, plays influencer on YouTube or Instagram, or hops on camera the way many agencies ask.\n\nThe last is Jasmine’s, a full example. It opens: “Here’s the tax code. Look how big this thing is. Do you think your CPA is using all of it to keep more of your money legally?” It’s polarizing on purpose: it names strategies most high earners have never heard from their CPA, then says the uncomfortable part out loud. A lot of firms are filers, not planners.\n\nEvery avatar is AI-generated, every ad is written for your firm, and the creative is refreshed typically every 7 to 14 days.',
     answers: 'What type of content would you be creating for the ads?',
   },
   {
@@ -675,8 +811,8 @@ export const POSTS: LibraryPost[] = [
     // portal, the avatar system and the ads... so they see the system
     // that's built for them"). Each slide's link opens its numbered part of
     // /booking-confirmed-b (01 to 04), where they can click through it, and
-    // where the visit is tracked. Right after Jasmine's ad at the top of
-    // the feed (FEED_LEAD).
+    // where the visit is tracked. Third in the feed for everyone, right
+    // after the price (FEED_LEAD, 2026-12-02).
     id: 'the-system',
     topic: 'build',
     author: { kind: 'nexli' },
@@ -806,7 +942,14 @@ Your website, on your own domain. Your branded client portal. Your AI avatar, th
     id: 'what-you-own',
     topic: 'build',
     author: { kind: 'nexli' },
-    media: { kind: 'text', kicker: 'What do I actually own?', title: 'Everything but *the ad creative.*', body: 'The website, the portal, the funnel, the automations, your domain, your ad account and your client data are yours.' },
+    // Marcel, 2026-12-09 (the new letter): what we build becomes theirs once
+    // the six months are paid; their domain, ad account and data always are.
+    media: {
+      kind: 'text',
+      kicker: 'What do I actually own?',
+      title: `Yours once *the ${AGENCY_RETAINER_TERM_MONTHS} months are paid.*`,
+      body: `Your domain, ad account and client data are always yours. The website, portal, funnel and automations become yours with your ${AGENCY_FINAL_PAYMENT_ORDINAL} monthly payment. The ad creative stays ours.`,
+    },
     caption: faq('What do I actually own'),
     answers: 'What if we part ways?',
   },
@@ -825,6 +968,23 @@ Your website, on your own domain. Your branded client portal. Your AI avatar, th
   },
 
   // ── The math ────────────────────────────────────────────────────────────
+  {
+    // Best case, average and below average at the budget they pick
+    // (SCENARIO_DATA). Second in the feed for everyone, right after the
+    // welcome (Marcel, 2026-12-06), with the price right after it.
+    id: 'ad-spend-scenarios',
+    topic: 'numbers',
+    author: { kind: 'nexli' },
+    media: {
+      kind: 'carousel',
+      // The ramp comes straight after the three cases: it says which of
+      // them to expect while the messaging is being dialed in.
+      slides: (['cover', 'best', 'average', 'worst', 'ramp', 'compare', 'assumptions'] as const).map((view) => ({ ...SCENARIO_DATA, view })),
+    },
+    caption: `What your ad budget could turn into: best case, average and below average.\n\nTap ${SCENARIO_SPENDS.map(usdShort).join(', ').replace(/, ([^,]*)$/, ' or $1')} a month on any slide and every slide moves with it. The math is the ROAS calculator’s: its benchmarks for cost per booked call, show-up rate and close rate, with each new client a ${usd(SCENARIO_PRICE)} tax planning engagement. Planning engagements usually run ${usd(AGENCY_ENGAGEMENT_LOW)} to ${usd(AGENCY_ENGAGEMENT_HIGH)}.\n\nTypically, the first ${SCENARIO_TESTING_DAYS} days are testing: dialing in the angles and messaging that work for your firm, and it’s different for every business and every ad account. Think of your first property deal: you invest in it, build it up, then sell. Once the messaging is dialed in, that’s when the better scenarios come into reach.\n\nIt counts your ad spend, not our fee: that’s the price carousel. Benchmark inputs, not a forecast for your firm. Run it with your own fee and budget in the calculator.`,
+    answers: 'What could my ad budget turn into?',
+    cta: { label: 'Run your own numbers', href: ROAS_CALCULATOR_PATH },
+  },
   {
     id: 'leads-not-engagements',
     topic: 'numbers',
@@ -995,7 +1155,7 @@ Your website, on your own domain. Your branded client portal. Your AI avatar, th
         'No setup fee: billing starts with the first month, when you sign',
         `Your ads: at least ${usd(AGENCY_MIN_AD_BUDGET)} a month, paid to Meta on your own card`,
         `${AGENCY_PERFORMANCE_PERCENT} performance pay, above ${usd(PERFORMANCE_THRESHOLD)} of net attributed revenue a month`,
-        `Renews for ${AGENCY_RETAINER_TERM_MONTHS} months unless you cancel before the term ends`,
+        `No early cancellation; renews for ${AGENCY_RETAINER_TERM_MONTHS} months unless you give ${AGENCY_RENEWAL_NOTICE_DAYS} days’ notice`,
       ],
     },
     caption: faq('How is the price built'),
@@ -1007,6 +1167,16 @@ Your website, on your own domain. Your branded client portal. Your AI avatar, th
     media: clip(objection('diy')),
     caption: '“Couldn’t I just run the ads myself, or have someone in the office do it?” Daniela’s answer, in 20 seconds.',
     answers: 'Can’t I do this myself?',
+  },
+  {
+    // Its caption follows what the reel says (read from its burned-in captions).
+    id: 'wait-for-tax-season',
+    topic: 'price',
+    author: { kind: 'daniela' },
+    media: QUESTION_REELS.waitForTaxSeason,
+    caption:
+      '“Can’t I just wait until tax season is over?” Daniela’s answer to the owner asking it: no. That exact thinking is why the firm is stuck where it is.\n\nTax season hits, the cash comes in, you’re a little liquid, and everything gets pushed off again. Another year the firm doesn’t grow the way you want, and still can’t run without you.\n\nThe firm that runs without you doesn’t get built after tax season. It gets built when you stop waiting.',
+    answers: 'Should I wait until after tax season?',
   },
 
   // ── Trust ───────────────────────────────────────────────────────────────
@@ -1052,8 +1222,8 @@ Your website, on your own domain. Your branded client portal. Your AI avatar, th
           title: 'Straight, and *in writing.*',
           list: [
             `${usd(AGENCY_RETAINER_MONTHLY)} a month, no setup fee; your ads paid to Meta directly`,
-            `A ${AGENCY_RETAINER_TERM_MONTHS}-month initial term, stated up front`,
-            'You keep everything but the ad creative',
+            `A ${AGENCY_RETAINER_TERM_MONTHS}-month initial term, stated up front, with no early cancellation`,
+            `Yours once the ${AGENCY_RETAINER_TERM_MONTHS} months are paid, all but the ad creative`,
             'No guarantees. Be careful of anyone who offers one',
             'Marcel, the founder, runs your account',
           ],
@@ -1121,7 +1291,7 @@ Your website, on your own domain. Your branded client portal. Your AI avatar, th
     media: {
       kind: 'carousel',
       slides: [
-        { kind: 'text', kicker: `Your ${VSL_CALL_NAME}`, title: 'How to get the most from *45 minutes.*', body: 'Three things, and the call is about your firm instead of the basics.' },
+        { kind: 'text', kicker: `Your ${VSL_CALL_NAME}`, title: `How to get the most from *${VSL_CALL_MINUTES} minutes.*`, body: 'Three things, and the call is about your firm instead of the basics.' },
         {
           kind: 'text',
           kicker: 'Step 1',
@@ -1172,15 +1342,34 @@ Your website, on your own domain. Your branded client portal. Your AI avatar, th
 // don't work unless you do this' 6. the AI avatars, Daniela explaining it
 // 7. the following videos after that." So: the welcome (above the circles
 // and the call prep, so it is what they watch); the price carousel (it links
-// to the full pricing on /booking-confirmed-b); Daniela's "Cold ads don't
-// work unless you do this" (the show-up reel); Daniela on the AI avatars,
-// the 30-avatar carousel, then Jasmine's polarizing ad; then the system
-// built for them (website, portal, avatar, ads), one slide each, each
-// linking to its part of /booking-confirmed-b. Each run carries
-// the question it answers, once (components/library/order.ts); everything
-// after follows the prospect's questions.
+// to the full pricing on /booking-confirmed-b); the system built for them
+// (website, portal, avatar, ads), one slide each, each linking to its part
+// of /booking-confirmed-b, third since Marcel moved it up (2026-12-02: "the
+// 3rd post should show the 'what you get' post"); Daniela's "Cold ads don't
+// work unless you do this" (the show-up reel), fifth since the ads
+// carousel (four AI avatars' ads, then Jasmine's polarizing one) moved up
+// from last to fourth (2026-12-04: "Move it to 4 and move cold ads to 5");
+// then Daniela on the AI avatars and the 30-avatar carousel.
+// The ad-spend scenarios (best case, average, below average at the budget
+// they pick) went in second, right after the welcome (2026-12-06: "I would
+// preferably like the placement to be right after the intro video"), so
+// the price is third, the system fourth, the ads carousel fifth and cold
+// ads sixth. The scenarios and the price share one header, the investment
+// question ("what would have to be true for it to make financial sense").
+// Each run carries the question it answers, once
+// (components/library/order.ts); everything after follows the prospect's
+// questions.
 
-export const FEED_LEAD = ['welcome', 'the-price', 'show-up', 'agencies-dont-want-this', 'meet-the-avatars', 'ad-filers-not-planners', 'the-system'];
+export const FEED_LEAD = [
+  'welcome',
+  'ad-spend-scenarios',
+  'the-price',
+  'the-system',
+  'ad-filers-not-planners',
+  'show-up',
+  'agencies-dont-want-this',
+  'meet-the-avatars',
+];
 
 // ── The story circles ──────────────────────────────────────────────────────
 //
@@ -1308,9 +1497,12 @@ export const QUESTIONS: LibraryQuestion[] = [
     group: 'shared',
     // Marcel, 2026-12-01, with an example creative made to answer it. Every
     // buyer wonders what their ads will look like, so it's on everyone's
-    // checklist. Jasmine's ad ticks it (it's first); at the top of the feed
-    // it comes after Daniela on the AI avatars and the avatar carousel,
-    // which answer it with it (FEED_LEAD order).
+    // checklist. The ads carousel ticks it (it's first; Jasmine's ad is its
+    // last slide since 2026-12-04). At the top of the feed its header sits
+    // over the ads carousel, fourth; Daniela on the AI avatars and the
+    // avatar carousel, which also answer it, come after "Cold ads don't
+    // work unless you do this", without a header of their own (a question's
+    // header shows once, components/library/order.ts).
     text: 'What type of content would you be creating for the ads?',
     answers: ['ad-filers-not-planners', 'agencies-dont-want-this', 'meet-the-avatars'],
   },
@@ -1324,9 +1516,11 @@ export const QUESTIONS: LibraryQuestion[] = [
     id: 'investment',
     group: 'shared',
     text: 'What is the full investment, and what would have to be true for it to make financial sense for our firm?',
-    // The price carousel leads and ticks it; it sits second in the feed
-    // (FEED_LEAD), so the rest show under this question further down.
-    answers: ['the-price', 'the-math', 'see-the-math', 'price-built'],
+    // The price carousel leads and ticks it. The ad-spend scenarios, just
+    // above it at the top of the feed (FEED_LEAD), answer the second half,
+    // so the question's header sits over both. The rest show under this
+    // question further down.
+    answers: ['the-price', 'ad-spend-scenarios', 'the-math', 'see-the-math', 'price-built'],
   },
   {
     id: 'downside',
@@ -1346,6 +1540,14 @@ export const QUESTIONS: LibraryQuestion[] = [
     text: 'I’ve been burned by an agency before. How do I know you’re going to actually deliver?',
     answers: ['will-you-deliver', 'five-questions'],
   },
+  {
+    id: 'wait',
+    group: 'shared',
+    // Marcel, 2026-12-02, with Daniela's reel made for it. Last of the
+    // shared questions: it's the "why now" once everything else is answered.
+    text: 'Should I wait until tax season is over to invest?',
+    answers: ['wait-for-tax-season'],
+  },
 ];
 
 // ── Lookups ────────────────────────────────────────────────────────────────
@@ -1363,6 +1565,12 @@ for (const t of TOPICS) {
   const byId = new Map(POSTS.map((p) => [p.id, p]));
   const hasVideo = (p: LibraryPost) => (p.media.kind === 'carousel' ? p.media.slides : [p.media]).some((s) => s.kind === 'video');
   for (const id of FEED_LEAD) if (!byId.has(id)) throw new Error(`education-library: FEED_LEAD names unknown post "${id}"`);
+  // A ?play= link opens on playSlide, so it must be one of the carousel's videos.
+  for (const p of POSTS) {
+    if (p.playSlide === undefined) continue;
+    const s = p.media.kind === 'carousel' ? p.media.slides[p.playSlide] : undefined;
+    if (s?.kind !== 'video') throw new Error(`education-library: post "${p.id}" playSlide ${p.playSlide} is not one of its videos`);
+  }
   // A circle plays its preview, so the preview must be one of its videos.
   for (const s of STORIES) {
     for (const id of s.lead ?? []) {

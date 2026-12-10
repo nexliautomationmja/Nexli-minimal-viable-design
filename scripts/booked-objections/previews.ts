@@ -39,7 +39,11 @@ type Video = { playbackId: string; posterTime?: number; start?: number; end?: nu
 
 const videoOf = (p: LibraryPost): Video | null => {
   const slides = p.media.kind === 'carousel' ? p.media.slides : [p.media];
-  return (slides.find((s) => s.kind === 'video') as Video | undefined) ?? null;
+  // The slide the email's ?play= link opens on (education-library
+  // playSlide), else the first video: email 11 is Jasmine's ad, the last
+  // of its carousel.
+  const at = p.playSlide !== undefined ? slides[p.playSlide] : undefined;
+  return ((at?.kind === 'video' ? at : slides.find((s) => s.kind === 'video')) as Video | undefined) ?? null;
 };
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
@@ -122,7 +126,8 @@ async function slidesPreview(b: Browser, post: LibraryPost, pill: string) {
   const p = await b.newPage();
   // Keep the run out of the site's analytics, Meta and the library tracking.
   await p.setRequestInterception(true);
-  p.on('request', (r) => (/facebook|fbcdn|portal\.nexli\.net|vercel-insights|\/api\/library\//.test(r.url()) ? r.abort() : r.continue()));
+  // Nothing from a screenshot run reaches an API, the pixel or analytics.
+  p.on('request', (r) => (r.method() !== 'GET' || /facebook|fbcdn|portal\.nexli\.net|vercel-insights|\/api\//.test(r.url()) ? r.abort() : r.continue()));
   await p.setViewport({ width: W, height: 900, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   await p.goto(`${DEV}/educational-library#p-${post.id}`, { waitUntil: 'networkidle2', timeout: 120_000 });
   await new Promise((r) => setTimeout(r, 1500));
@@ -176,7 +181,8 @@ async function slidesPreview(b: Browser, post: LibraryPost, pill: string) {
 async function mathPreview(b: Browser, out: string) {
   const p = await b.newPage();
   await p.setRequestInterception(true);
-  p.on('request', (r) => (/facebook|fbcdn|portal\.nexli\.net|vercel-insights|\/api\/library\//.test(r.url()) ? r.abort() : r.continue()));
+  // Nothing from a screenshot run reaches an API, the pixel or analytics.
+  p.on('request', (r) => (r.method() !== 'GET' || /facebook|fbcdn|portal\.nexli\.net|vercel-insights|\/api\//.test(r.url()) ? r.abort() : r.continue()));
   await p.setViewport({ width: W, height: 900, deviceScaleFactor: 1, isMobile: true, hasTouch: true });
   await p.goto(`${DEV}/math#scenarios`, { waitUntil: 'networkidle2', timeout: 120_000 });
   await new Promise((r) => setTimeout(r, 2000));

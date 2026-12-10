@@ -1,4 +1,4 @@
-# Booked objections: 27 emails between booking and the call
+# Booked objections: 28 emails between booking and the call
 
 For prospects who have **booked a call** (Marcel, 2026-12-01):
 - **Three emails a day**, starting **24 hours after they book**, until the call day.
@@ -14,45 +14,48 @@ Each email takes **one objection** a firm owner has before buying:
 - **The subject is the objection**, in their words ("Referrals work fine for me", "What does it cost?").
 - **The email links to the one video in their pre-call library that answers it.** It shows a moving preview of that video with the play button drawn on, like Daniela's in the AI avatar email.
 
-## The 27, in order
+## The 28, in order
 
 **The order is the priority.** The four themes rotate, most pressing first: will ads work for my firm, the money, what it takes from me, and trust.
-- At three a day, sending all 27 takes nine days.
-- Emails 17–26 and 6b were added later. 6b is a second answer to email 6's question, sent right after it; it's numbered 6b so no other file changed number.
+- At three a day, sending all 28 takes ten days.
+- Emails 17–26, 6b and 2b were added later, numbered so no other file changed number:
+  - 6b is a second answer to email 6's question, sent right after it.
+  - 2b (2026-12-02) is how the whole system works, the library's system carousel, sent right after the price as it sits right after the price in the library.
 - The series stops on the call day, so most prospects see the first several, and those are the ones they're likeliest to need.
 
 | # | Day (of sending) | File | Subject | Library post |
 |---|---|---|---|---|
 | 1 | 1 | `01-referrals.html` | Referrals work fine for me | referrals |
 | 2 | 1 | `02-the-price.html` | What does it cost? | the-price (the price carousel) |
-| 3 | 1 | `03-agencies-dont-want-this.html` | Do I have to be on camera? | agencies-dont-want-this |
+| 2b | 1 | `02b-the-system.html` | How does this actually work? | the-system (the system carousel) |
+| 3 | 2 | `03-agencies-dont-want-this.html` | Do I have to be on camera? | agencies-dont-want-this |
 | 4 | 2 | `04-burned.html` | I’ve been burned by an agency before | burned |
 | 5 | 2 | `05-hire-from-an-ad.html` | Would a serious owner really hire a CPA from an ad? | hire-from-an-ad |
-| 6 | 2 | `06-the-math.html` | Will ads make money for my firm? | the-math |
+| 6 | 3 | `06-the-math.html` | Will ads make money for my firm? | the-math |
 | 6b | 3 | `06b-see-the-math.html` | Is $10,000 a month worth it? | see-the-math (card) |
 | 7 | 3 | `07-who-does-what.html` | Won’t this mean more work for my team? | who-does-what |
-| 8 | 3 | `08-if-it-disappoints.html` | What if the ads don’t work? | if-it-disappoints |
+| 8 | 4 | `08-if-it-disappoints.html` | What if the ads don’t work? | if-it-disappoints |
 | 9 | 4 | `09-right-clients.html` | How do we keep the wrong clients out? | right-clients |
 | 10 | 4 | `10-diy.html` | Can’t I just do this myself? | diy |
-| 11 | 4 | `11-ad-filers-not-planners.html` | What would the ads actually say? | ad-filers-not-planners (an example ad) |
+| 11 | 5 | `11-ad-filers-not-planners.html` | What would the ads actually say? | ad-filers-not-planners (an example ad) |
 | 12 | 5 | `12-will-you-deliver.html` | How do I know you’ll actually deliver? | will-you-deliver |
 | 13 | 5 | `13-warm-as-referrals.html` | Referrals close better than ads | warm-as-referrals |
-| 14 | 5 | `14-leads-not-engagements.html` | We get leads. Why don’t they sign? | leads-not-engagements |
+| 14 | 6 | `14-leads-not-engagements.html` | We get leads. Why don’t they sign? | leads-not-engagements |
 | 15 | 6 | `15-capacity.html` | What if I can’t handle the volume? | capacity |
 | 16 | 6 | `16-show-up.html` | How do you get them to actually show up? | show-up |
-| 17 | 6 | `17-never-one-ad.html` | What happens when an ad stops working? | never-one-ad (carousel) |
+| 17 | 7 | `17-never-one-ad.html` | What happens when an ad stops working? | never-one-ad (carousel) |
 | 18 | 7 | `18-included.html` | What exactly am I paying for? | included (carousel) |
 | 19 | 7 | `19-first-21-days.html` | How long until it’s up and running? | first-21-days (carousel) |
-| 20 | 7 | `20-what-you-own.html` | What do I keep if we part ways? | what-you-own (card) |
+| 20 | 8 | `20-what-you-own.html` | What do I keep if we part ways? | what-you-own (card) |
 | 21 | 8 | `21-creative-targets.html` | How do the ads find the right people? | creative-targets |
 | 22 | 8 | `22-tax-planning-first.html` | Why not just raise our fees? | tax-planning-first |
-| 23 | 8 | `23-call-prep.html` | Is the call just a sales pitch? | call-prep (carousel) |
+| 23 | 9 | `23-call-prep.html` | Is the call just a sales pitch? | call-prep (carousel) |
 | 24 | 9 | `24-security.html` | Is my clients’ data safe? | security (card) |
 | 25 | 9 | `25-own-avatar.html` | Won’t I look like every other firm? | own-avatar (carousel) |
-| 26 | 9 | `26-its-a-risk.html` | It feels like a big risk | its-a-risk |
+| 26 | 10 | `26-its-a-risk.html` | It feels like a big risk | its-a-risk |
 
 **Not every answer is a video.**
-- Email 2 (the price), 6b and six of the later ones answer with a carousel or a card from the library.
+- Emails 2 (the price), 2b (the system), 6b and six of the later ones answer with a carousel or a card from the library.
 - Their preview cycles through the slides (a card is one still), and the link scrolls the library to the post.
 
 **Videos left out:**
@@ -105,7 +108,7 @@ The booking flow can only add contacts to a workflow that already exists.
 - **Email 1**, with its subject from the table.
   - Paste the file into the Code / Custom HTML editor, not the rich-text or design editor.
   - Leave the preview-text field empty: each file has its own hidden preheader.
-- **Emails 2 to 26, with 6b right after 6:** for each one, add these three steps:
+- **Emails 2 to 26, with 2b right after 2 and 6b right after 6:** for each one, add these three steps:
   - Wait 4 hours (same window);
   - the same If/Else;
   - the email.

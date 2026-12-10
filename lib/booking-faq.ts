@@ -15,7 +15,11 @@ import {
   AGENCY_MIN_AD_BUDGET,
   AGENCY_PERFORMANCE_PERCENT,
   AGENCY_RETAINER_MONTHLY,
+  AGENCY_RENEWAL_NOTICE_DAYS,
   AGENCY_RETAINER_TERM_MONTHS,
+  MAINTENANCE_PLAN_TERMS,
+  NO_EARLY_CANCELLATION,
+  OWNERSHIP_TERMS,
   PERFORMANCE_PLAIN,
   usd,
 } from '@/lib/agency-offer';
@@ -99,9 +103,12 @@ export const BOOKING_B_FAQ: FaqItem[] = [
     // section 6). Re-render it the way the pricing item below describes.
     // Marcel, 2026-11-09 (later): the one exception is the ad creative,
     // which Nexli keeps. Never "all of it" again.
+    // Marcel, 2026-12-09 (the new letter): what we build becomes theirs
+    // once the six months are paid, right away with the prepayment, and
+    // the Maintenance Plan keeps it running after (lib/agency-offer).
     question: 'What do I actually own at the end of it?',
     answer:
-      'Everything but the ad creative. The website, the client portal, the funnel and the automations we build are yours, along with your domain, your content, your ad account and your client data. You pay your hosting provider directly, so none of it sits on our bill. The ad creative we make for your campaigns, the videos and images, stays ours.\n\nWhat the monthly pays for is us: keeping the whole system maintained, changing the funnels, ads and automations as they need it, and running the campaigns. If we part ways, that work stops, and so do the campaigns we run for you. The system stays yours.\n\nThe honest version: a system nobody is tuning goes stale. The part that keeps it bringing in tax-planning clients is the part you are paying us to do.',
+      `${OWNERSHIP_TERMS} You pay your hosting provider directly, so none of it sits on our bill.\n\nWhat the monthly pays for is us: keeping the whole system maintained, changing the funnels, ads and automations as they need it, and running the campaigns. If we part ways, that work stops, and so do the campaigns we run for you.\n\n${MAINTENANCE_PLAN_TERMS}\n\nThe honest version: a system nobody is tuning goes stale. The part that keeps it bringing in tax-planning clients is the part you are paying us to do.`,
   },
   {
     question: "How secure is this for my clients' data? What about compliance?",
@@ -147,6 +154,6 @@ export const BOOKING_B_FAQ: FaqItem[] = [
     // Candor reads this answer too (lib/candor-corpus.ts).
     question: 'How is the price built?',
     answer:
-      `${usd(AGENCY_RETAINER_MONTHLY)} a month, with no separate setup fee. That is the website, the portal, the funnel and the automations, built and run for you, plus the campaigns. We do not sell the pieces separately because they do not work separately.\n\nOn top of that there is ${AGENCY_PERFORMANCE_PERCENT} performance pay. ${PERFORMANCE_PLAIN}\n\nYour ad budget is separate and never passes through us: at least ${usd(AGENCY_MIN_AD_BUDGET)} a month, paid directly to Meta on your own card.\n\nBilling starts when you sign, with the first month. The initial term is ${AGENCY_RETAINER_TERM_MONTHS} months from signing, and it renews for another ${AGENCY_RETAINER_TERM_MONTHS} months unless you cancel before it ends.`,
+      `${usd(AGENCY_RETAINER_MONTHLY)} a month, with no separate setup fee. That is the website, the portal, the funnel and the automations, built and run for you, plus the campaigns. We do not sell the pieces separately because they do not work separately.\n\nOn top of that there is ${AGENCY_PERFORMANCE_PERCENT} performance pay. ${PERFORMANCE_PLAIN}\n\nYour ad budget is separate and never passes through us: at least ${usd(AGENCY_MIN_AD_BUDGET)} a month, paid directly to Meta on your own card.\n\nBilling starts when you sign, with the first month. The initial term is ${AGENCY_RETAINER_TERM_MONTHS} months from signing, and it renews for another ${AGENCY_RETAINER_TERM_MONTHS} months unless you give written notice at least ${AGENCY_RENEWAL_NOTICE_DAYS} days before it ends. ${NO_EARLY_CANCELLATION}`,
   },
 ];

@@ -18,6 +18,7 @@ import { Bookmark, CheckCircle2, ChevronLeft, ChevronRight, ExternalLink, Heart,
 import type { LibraryPost, LibraryTopic, Slide } from '@/lib/education-library';
 import FeedVideo from './FeedVideo';
 import { ImageView, ShowcaseView, TextCardView } from './Cards';
+import { ScenarioCardView } from './ScenarioCards';
 import { AUTHORS, AuthorAvatar } from './authors';
 import { postLength } from './util';
 
@@ -43,6 +44,8 @@ function SlideView({
       return <ShowcaseView card={slide} />;
     case 'image':
       return <ImageView image={slide} />;
+    case 'scenarios':
+      return <ScenarioCardView card={slide} />;
   }
 }
 
@@ -67,6 +70,17 @@ function Carousel({
     if (!el) return;
     el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' });
   };
+  // The arrows show on phones too (Marcel, 2026-12-04: "show an arrow on
+  // the right-hand side so they know to swipe or click on the arrow ...
+  // on mobile"). They used to appear on hover only, which a phone never
+  // does, so nothing said there was more to swipe. Until this carousel has
+  // been swiped once, the next arrow nudges toward the next slide, like
+  // the arrow pointing at Save. A carousel only counts as seen at its last
+  // slide, so getting them through it is what ticks its question.
+  const [swiped, setSwiped] = useState(false);
+  useEffect(() => {
+    if (index > 0) setSwiped(true);
+  }, [index]);
   return (
     <div className="group absolute inset-0">
       <div
@@ -87,14 +101,17 @@ function Carousel({
       <span className="pointer-events-none absolute right-3 top-3 z-30 rounded-full bg-black/60 px-2.5 py-1 text-[12px] font-semibold tabular-nums text-white">
         {index + 1}/{slides.length}
       </span>
+      {/* 44px tap targets around a 36px circle; the circle is what shows. */}
       {index > 0 && (
         <button
           type="button"
           onClick={() => go(index - 1)}
           aria-label="Previous slide"
-          className="absolute left-2 top-1/2 z-30 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-[#0b1220] shadow-lg transition-opacity group-hover:flex"
+          className="absolute left-1 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full [-webkit-tap-highlight-color:transparent] focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
         >
-          <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#0b1220] shadow-lg shadow-black/40">
+            <ChevronLeft className="h-5 w-5" strokeWidth={2.75} aria-hidden="true" />
+          </span>
         </button>
       )}
       {index < slides.length - 1 && (
@@ -102,9 +119,11 @@ function Carousel({
           type="button"
           onClick={() => go(index + 1)}
           aria-label="Next slide"
-          className="absolute right-2 top-1/2 z-30 hidden h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-white/85 text-[#0b1220] shadow-lg transition-opacity group-hover:flex"
+          className="absolute right-1 top-1/2 z-30 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full [-webkit-tap-highlight-color:transparent] focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300"
         >
-          <ChevronRight className="h-5 w-5" aria-hidden="true" />
+          <span className={`flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#0b1220] shadow-lg shadow-black/40 ${swiped ? '' : 'swipe-nudge'}`}>
+            <ChevronRight className="h-5 w-5" strokeWidth={2.75} aria-hidden="true" />
+          </span>
         </button>
       )}
     </div>

@@ -47,7 +47,8 @@ import {
 // numbers without a new key. Saves are keyed by field and sanitized, so the
 // layout can change freely; only new DEFAULTS need a bump.
 const STORAGE_KEY = 'nexli-roas-calc:v3';
-const CTA_HREF = '/agency';
+// The one VSL since 2026-12-07 (/agency was retired and redirects there).
+const CTA_HREF = '/better-clients';
 const HISTORY_MAX = 100;
 
 const usd0 = (n: number) =>

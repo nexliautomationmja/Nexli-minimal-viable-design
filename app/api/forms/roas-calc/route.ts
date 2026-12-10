@@ -21,10 +21,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { getDb } from '@/lib/db';
 import { leads } from '@/lib/leads-schema';
+import { resolvePartnerRef } from '@/lib/partner-ref-server';
 import { scoreLead } from '@/lib/lead-scoring';
 import { sendCAPIEvent } from '@/lib/meta-capi';
 import { EMAIL_RE } from '@/lib/contact-validation';
-import { addContactNote, isGhlConfigured, upsertContact } from '@/lib/ghl';
+import { addContactNote, buildCustomFields, isGhlConfigured, upsertContact } from '@/lib/ghl';
 import { saveGhlContactId } from '@/lib/ghl-sync';
 import { getSiteUrl } from '@/lib/site';
 import { DEFAULTS, MODEL_LABEL, SCENARIOS, breakEvenSales, run, sanitize, type Model } from '@/lib/roas-calc';
@@ -66,6 +67,8 @@ export async function POST(req: NextRequest) {
     string,
     string | null | undefined
   >;
+  // A partner's code (lib/partner-ref): the visitor's own cookie, else the body's.
+  const partnerRef = await resolvePartnerRef(attribution);
   const userAgent = req.headers.get('user-agent') || '';
 
   const scoring = scoreLead({ email, firstName, formSource: FORM_SOURCE });
@@ -91,6 +94,7 @@ export async function POST(req: NextRequest) {
         utmContent: attribution.utm_content || null,
         landingPage: attribution.landing_page || null,
         referrer: attribution.referrer || null,
+        partnerRef,
         metaEventId: eventId,
         ipAddress: ip,
         userAgent,
@@ -152,6 +156,8 @@ export async function POST(req: NextRequest) {
         firstName,
         companyName: firmName || null,
         tags: [TAG],
+        // GoHighLevel's Partner field (lib/partner-ref).
+        customFields: buildCustomFields({ partner: partnerRef }),
         source: CONTENT_NAME,
         attribution,
       });

@@ -195,16 +195,27 @@ export const DEMO_CAL_LINK = 'nexli-automation-6fgn8j/nexli-demo';
 export const DEMO_CAL_NAMESPACE = 'demo-growth-call';
 
 /**
- * The call the four VSLs book, by name (Marcel, 2026-11-29: renamed from
- * "CPA Acquisition Review" in Cal and on the pages). The buttons, the
- * heading over the calendar and the GHL booking notes read it.
+ * The call the four VSLs book, by name. The buttons, the heading over the
+ * calendar, the library's call-prep card and the GHL booking notes read it.
+ *
+ * "Bottleneck Analysis" since 2026-12-07 (Marcel: "Instead of doing a
+ * Digital Rainmaker audit, let's frame it as a bottleneck analysis ... more
+ * towards it being an analysis call rather than a sales call. If it ends up
+ * being where we are selling them, then I want to make it more so framed
+ * that I'm helping them"). It was "Digital Rainmaker Audit" from
+ * 2026-11-29, "CPA Acquisition Review" before that. The VSL videos still
+ * say the old name until Marcel re-cuts them.
+ *
+ * Cal's event type is named separately (its confirmation screen and the
+ * calendar invite show Cal's name); it was renamed to match the same day.
+ * Renaming it in Cal moves its link too: see VSL_CAL_LINK.
  */
-export const VSL_CALL_NAME = 'Digital Rainmaker Audit';
+export const VSL_CALL_NAME = 'Bottleneck Analysis';
 
 /**
  * The calendar on the four VSLs, under the pricing (Marcel, 2026-11-19):
  * the "Digital Rainmaker Audit" event type (it was "CPA Acquisition Review"
- * until 2026-11-29), 45 minutes. Its own event type
+ * until 2026-11-29), VSL_CALL_MINUTES long. Its own event type
  * so its booking questions are its own without touching nexli-demo, which
  * the /call pages, /book and /accelerator/next still use. As Marcel set
  * them (2026-11-19): name, email, "What are you hoping that this system
@@ -225,11 +236,23 @@ export const VSL_CALL_NAME = 'Digital Rainmaker Audit';
  * one 404s: every VSL calendar showed Cal's "page not found" until this was
  * changed. Same event type (id 7982824), so the webhook and the questions
  * came with it. Check https://cal.com/<this> loads after any rename.
+ *
+ * It happened again on 2026-12-07: the event became "Bottleneck Analysis"
+ * in Cal and its link moved from /drs-audit to /bottleneck-analysis (same
+ * event type, 7982824), and /drs-audit 404s.
  */
-export const VSL_CAL_LINK = 'nexli-automation-6fgn8j/drs-audit';
+export const VSL_CAL_LINK = 'nexli-automation-6fgn8j/bottleneck-analysis';
 
-/** The VSL call's length. Must match the event type in Cal. */
-export const VSL_CALL_MINUTES = 45;
+/**
+ * The VSL call's length, in minutes. Must match the event type in Cal: the
+ * calendar sets it, this only says it (the booking section's "60-minute
+ * analysis", the library's call prep, Candor). 60 since 2026-12-08 (Marcel:
+ * time to close and go through their notes); it was 45.
+ *
+ * Daniela's library welcome video still SAYS "you can't learn our whole
+ * business in a 45-minute call" (about 0:42); only a new cut changes that.
+ */
+export const VSL_CALL_MINUTES = 60;
 
 /** The Meta content_name for a VSL-calendar booking, pixel and CAPI alike:
  *  the two must match or the events stop deduplicating.

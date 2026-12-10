@@ -48,7 +48,7 @@ const OUTFIT: CSSProperties = {
  * is attributed — /systems/qualify is self-describing.
  *
  * It is still read, and still wins when valid, for one reason: the old
- * /advisory-pricing/qualify 301s to /agency/qualify and Next forwards the
+ * /advisory-pricing/qualify 301s to /better-clients/qualify and Next forwards the
  * query string with it. An ad or an email sent before the restructure
  * carries ?angle=systems, and honouring it keeps that click attributed to
  * Systems instead of silently re-badging it as Agency.

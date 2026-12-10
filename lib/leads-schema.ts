@@ -61,6 +61,12 @@ export const leads = pgTable(
     landingPage: text("landing_page"),
     referrer: text("referrer"),
 
+    // The Partner Program's referral code (lib/partner-ref, 2026-12-09):
+    // the visitor's nexli_ref cookie when the row was created. Never
+    // replaced afterwards (first partner wins). nexli-portal reads it to
+    // credit the partner. scripts/add-lead-partner-ref-column.sql.
+    partnerRef: text("partner_ref"),
+
     // Meta CAPI tracking
     metaEventId: text("meta_event_id"),
     ipAddress: text("ip_address"),

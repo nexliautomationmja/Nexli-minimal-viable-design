@@ -4,7 +4,13 @@
  * across sources by these facts, so keep them identical everywhere.
  */
 
-import { CLIENT_VALUE_LINE } from './agency-offer';
+import {
+  AGENCY_MAINTENANCE_MONTHLY,
+  AGENCY_MAINTENANCE_NOTICE_DAYS,
+  AGENCY_RENEWAL_NOTICE_DAYS,
+  CLIENT_VALUE_LINE,
+  usd,
+} from './agency-offer';
 
 export const SITE_URL = 'https://www.nexli.net';
 export const SITE_NAME = 'Nexli Automation';
@@ -166,9 +172,9 @@ export const ENGAGEMENT_TERMS = [
     description: `Nexli brings firms ${CLIENT_VALUE_LINE}. It does not promise a number of clients; it reports what the campaigns produced every week.`,
   },
   {
-    name: 'Six-month initial term',
-    description:
-      'The engagement runs on a signed agreement with a six-month initial term, counted from signing. It then renews for another six months unless it is cancelled before the term ends.',
+    // 2026-12-09: the new letter (lib/agency-offer).
+    name: 'Six-month initial term, no early cancellation',
+    description: `The engagement runs on a signed agreement with a six-month initial term, counted from signing. There is no early cancellation: the fees for a term are owed in full. It then renews for another six months unless either side gives written notice at least ${AGENCY_RENEWAL_NOTICE_DAYS} days before the term ends.`,
   },
   {
     name: '$10,000 a month, no setup fee',
@@ -181,9 +187,13 @@ export const ENGAGEMENT_TERMS = [
       'The build takes about 21 days from kickoff, which is what the engagement letter commits to. The variable is how quickly assets, access and approvals come back.',
   },
   {
-    name: 'The firm owns what is built',
+    name: 'The firm owns what is built once the term is paid',
     description:
-      'The firm owns the website, client portal, funnel and automations Nexli builds, and pays its own hosting. Nexli keeps the ad creative it makes. The monthly fee pays for Nexli to maintain and run the system.',
+      'The firm always owns its domain, content, brand, ad account and data. The website, client portal, funnel and automations Nexli builds become the firm’s once the six-month term is paid in full. The firm pays its own hosting. Nexli keeps the ad creative it makes. The monthly fee pays for Nexli to maintain and run the system.',
+  },
+  {
+    name: 'The Maintenance Plan, after the engagement',
+    description: `When the engagement ends, a firm that owns its system can keep it running on Nexli’s platform, with its website maintained, for ${usd(AGENCY_MAINTENANCE_MONTHLY)} a month plus usage (texts, calls, emails and AI), month to month with ${AGENCY_MAINTENANCE_NOTICE_DAYS} days’ notice. Or it lets the system stop and takes an export of its data and a full copy of its website.`,
   },
   {
     name: 'The ad budget is the firm’s own',

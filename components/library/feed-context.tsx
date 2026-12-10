@@ -5,7 +5,10 @@
 //
 //   sound    One switch for the whole feed, the way Instagram's works: turn
 //            the sound on in one reel and the next one plays with it. The
-//            Stories player shares it too.
+//            Stories player shares it too. It starts ON (Marcel, 2026-12-01:
+//            the first video should have sound when a prospect lands): where
+//            the browser refuses sound before a tap, each video plays muted
+//            and says "Tap for sound" instead (FeedVideo).
 //   active   Which video is playing. Only one at a time; the last one to come
 //            into view takes over, and leaving the screen gives it up.
 //   overlay  The Stories player is open. Feed videos hold still under it and
@@ -26,7 +29,7 @@ interface FeedContextValue {
 const FeedContext = createContext<FeedContextValue | null>(null);
 
 export function FeedProvider({ children }: { children: React.ReactNode }) {
-  const [soundOn, setSoundOn] = useState(false);
+  const [soundOn, setSoundOn] = useState(true);
   const [active, setActive] = useState<string | null>(null);
   const [overlay, setOverlay] = useState(false);
   const claim = useCallback((key: string) => setActive(key), []);

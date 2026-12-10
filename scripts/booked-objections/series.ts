@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------------------
-// The booked objection emails: 27 between booking and the call, three a
+// The booked objection emails: 28 between booking and the call, three a
 // day, starting 24 hours after booking (Marcel, 2026-12-01: four a day at
 // first, then three "to be safe" for deliverability). They replace the
 // Booked Nurture series (email-templates/booked-nurture). The goal is to keep
@@ -19,10 +19,11 @@
 // the call day, and most calls come before all of them have gone, so the
 // ones a prospect is likeliest to need come first. 17-26 were added later
 // (Marcel, 2026-12-01: "10 more ... the videos or even some of the
-// carousels"), after the first 16, so those keep their numbers. So was 6b,
+// carousels"), after the first 16, so those keep their numbers. So were 6b,
 // a second answer to email 6's question (Marcel: "add another for email
-// 6"): an `insert` sends in its place in this list but is numbered after the
-// email before it, so no other file is renumbered.
+// 6"), and 2b, how the system works (2026-12-02): an `insert` sends in its
+// place in this list but is numbered after the email before it, so no
+// other file is renumbered.
 //
 // NOT EVERY ANSWER IS A VIDEO. A carousel or a card works too: its preview
 // is its slides, screenshotted from the library (previews.ts), and its link
@@ -58,6 +59,9 @@ import {
   AGENCY_RETAINER_TERM_MONTHS,
   PERFORMANCE_SIMPLE_RULE,
   usd,
+  AGENCY_FINAL_PAYMENT_ORDINAL,
+  AGENCY_MAINTENANCE_MONTHLY,
+  AGENCY_RENEWAL_NOTICE_DAYS,
 } from '@/lib/agency-offer';
 import { AD_SPEND, MONTHLY_TOTAL, PLAN_FEE, SCENARIOS, chain, times } from '@/lib/see-the-math';
 
@@ -124,6 +128,29 @@ export const SERIES: ObjectionEmail[] = [
     button: 'See the price',
     pill: 'THE PRICE',
     watch: 'Swipe through the price',
+  },
+  {
+    // 2b (Marcel, 2026-12-02: "the how it works as an email"): the system
+    // carousel (website, portal, AI avatar, ads), sent right after the
+    // price, as it sits right after the price in the library. Email 18
+    // answers "What exactly am I paying for?" with the list; this one walks
+    // through how the pieces work for a new client, in the order they meet
+    // them.
+    post: 'the-system',
+    theme: 'ads',
+    insert: true,
+    subject: 'How does this actually work?',
+    preheader: 'The whole system, in the order a new client meets it.',
+    body: [
+      'Most owners can picture an ad. Fewer can picture everything between someone seeing it and signing with your firm. So here’s the whole system, in the order a new client meets it.',
+      'Your ads come first: several angles at once, fronted by your firm’s own AI avatar, so nobody at your firm films a thing. The spend goes to whichever angle is bringing in calls, and the creative is refreshed typically every 7 to 14 days.',
+      'The owners they reach land on your website, on your own domain, where a qualifier screens them before they reach your calendar. Once they book, they get a library like the one you’re in. And once they’re a client, your branded client portal is where they sign, upload their documents and pay.',
+      'Each slide in your library links to its part, so you can click through the website and try the portal yourself before your call.',
+    ],
+    lead: 'The whole system, in four slides.',
+    button: 'See how it works',
+    pill: 'HOW IT WORKS',
+    watch: 'Swipe through it',
   },
   {
     post: 'agencies-dont-want-this',
@@ -218,7 +245,7 @@ export const SERIES: ObjectionEmail[] = [
     preheader: 'What you’d actually be committed to, in plain terms.',
     body: [
       'Nobody can promise you results, and be careful of anyone who does. So here’s what you’d actually be committed to.',
-      `A signed ${AGENCY_RETAINER_TERM_MONTHS}-month agreement. After the first ${AGENCY_RETAINER_TERM_MONTHS} months it renews for another ${AGENCY_RETAINER_TERM_MONTHS} unless you cancel before the term ends. Why ${AGENCY_RETAINER_TERM_MONTHS} months: ads take time to build momentum, and an owner rarely hires for a high-ticket engagement after seeing one ad.`,
+      `A signed ${AGENCY_RETAINER_TERM_MONTHS}-month agreement, with no early cancellation. After the first ${AGENCY_RETAINER_TERM_MONTHS} months it renews for another ${AGENCY_RETAINER_TERM_MONTHS} unless you give notice at least ${AGENCY_RENEWAL_NOTICE_DAYS} days before the term ends. Why ${AGENCY_RETAINER_TERM_MONTHS} months: ads take time to build momentum, and an owner rarely hires for a high-ticket engagement after seeing one ad.`,
       `I work through a hypothetical month at ${usd(AGENCY_MIN_AD_BUDGET)} in ads, start to finish.`,
     ],
     lead: 'A hypothetical month, worked through.',
@@ -379,10 +406,13 @@ export const SERIES: ObjectionEmail[] = [
     post: 'what-you-own',
     theme: 'trust',
     subject: 'What do I keep if we part ways?',
-    preheader: 'Everything but the ad creative.',
+    // Marcel, 2026-12-09 (the new letter): what we build is theirs once the
+    // six months are paid, and the Maintenance Plan after. No prepay here.
+    preheader: 'All but the ad creative, once the six months are paid.',
     body: [
-      'Everything but the ad creative. The website, the client portal, the funnel and the automations we build are yours, along with your domain, your content, your ad account and your client data. You pay your hosting provider directly, so none of it sits on our bill.',
-      'The ad creative we make for your campaigns, the videos and images, stays ours. What the monthly pays for is the work: keeping the system maintained, changing it as it needs it, and running the campaigns. If you leave, that work stops. The system stays yours.',
+      `Your domain, your content, your ad account and your client data are always yours. The website, the client portal, the funnel and the automations we build become yours once your ${AGENCY_RETAINER_TERM_MONTHS}-month term is paid, with your ${AGENCY_FINAL_PAYMENT_ORDINAL} monthly payment. Until then they’re ours, and yours to use while we work together. You pay your hosting provider directly, so none of it sits on our bill.`,
+      'The ad creative we make for your campaigns, the videos and images, stays ours. What the monthly pays for is the work: keeping the system maintained, changing it as it needs it, and running the campaigns. If you leave, that work stops.',
+      `Then you choose. Keep the system running on our platform, with your website maintained, on the Maintenance Plan: ${usd(AGENCY_MAINTENANCE_MONTHLY)} a month plus usage, month to month. Or let it stop, and take your data and a full copy of your website with you.`,
     ],
     lead: 'What’s yours, in one card.',
     button: 'See what you own',

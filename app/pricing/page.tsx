@@ -17,6 +17,11 @@
 // underwriters match every charge they will process (a $50,000 prepayment,
 // a performance invoice) against it. Every number comes from those
 // constants, and this page must say what /terms and /refund-policy say.
+//
+// 2026-12-09 (Marcel; the portal's new letter): no early cancellation, 30
+// days' notice to stop a renewal, what we build becomes the client's once
+// the six months are paid (at once with the prepayment), and the
+// Maintenance Plan, a charge underwriters will see, priced below.
 // ---------------------------------------------------------------------------
 
 import type { Metadata } from 'next';
@@ -33,7 +38,10 @@ import {
 } from '@/lib/advisory-config';
 import {
   AD_BUDGET_TERMS,
+  AGENCY_FINAL_PAYMENT_ORDINAL,
   AGENCY_LAUNCH_DAYS,
+  AGENCY_MAINTENANCE_MONTHLY,
+  AGENCY_RENEWAL_NOTICE_DAYS,
   AGENCY_MIN_AD_BUDGET,
   AGENCY_PERFORMANCE_PERCENT,
   AGENCY_PREPAY_SAVING,
@@ -43,6 +51,10 @@ import {
   PAYMENT_METHODS,
   PERFORMANCE_DEFINITION_PLAIN,
   PERFORMANCE_EXAMPLE,
+  MAINTENANCE_PLAN_PRICE,
+  MAINTENANCE_PLAN_TERMS,
+  NO_EARLY_CANCELLATION,
+  OWNERSHIP_TERMS_LEGAL,
   PERFORMANCE_RULE,
   RENEWAL_TERMS,
   usd,
@@ -79,9 +91,10 @@ const PRODUCTS: Product[] = [
       'Sold under a signed agreement, billed by invoice',
       'Every charge by credit or debit card, ACH or wire',
       `Billing starts at signing; built in about ${AGENCY_LAUNCH_DAYS} days from kickoff`,
-      `${AGENCY_RETAINER_TERM_MONTHS}-month term from signing; renews for ${AGENCY_RETAINER_TERM_MONTHS} months unless you cancel before it ends`,
+      `${AGENCY_RETAINER_TERM_MONTHS}-month term from signing, no early cancellation; renews for ${AGENCY_RETAINER_TERM_MONTHS} months unless you give ${AGENCY_RENEWAL_NOTICE_DAYS} days' notice`,
       `Or prepay the ${AGENCY_RETAINER_TERM_MONTHS} months: ${usd(AGENCY_RETAINER_PREPAY)}, saving ${usd(AGENCY_PREPAY_SAVING)}`,
-      'You own the website, portal, funnel and automations we build; you pay your hosting provider directly',
+      `What we build becomes yours once the ${AGENCY_RETAINER_TERM_MONTHS} months are paid (right away if you prepay); you pay your hosting provider directly`,
+      `Optional after it ends: the Maintenance Plan, ${MAINTENANCE_PLAN_PRICE}`,
       'All fees non-refundable',
     ],
     cta: { label: 'Book a call', href: ADVISORY_PATH },
@@ -116,11 +129,12 @@ const PLANS: { name: string; rows: [string, string][] }[] = [
       ['Due at signing', `${usd(AGENCY_RETAINER_MONTHLY)}, the first month. No setup fee.`],
       ['Billed monthly, from signing', `${usd(AGENCY_RETAINER_MONTHLY)} agency minimum`],
       ['Performance pay', `${AGENCY_PERFORMANCE_PERCENT} of agreed, attributable net revenue, where it is more than the month’s ${usd(AGENCY_RETAINER_MONTHLY)}: only the difference is invoiced`],
-      ['Term', `${AGENCY_RETAINER_TERM_MONTHS} months from signing; renews for ${AGENCY_RETAINER_TERM_MONTHS} months unless you cancel before it ends`],
+      ['Term', `${AGENCY_RETAINER_TERM_MONTHS} months from signing, with no early cancellation; renews for ${AGENCY_RETAINER_TERM_MONTHS} months unless you give written notice at least ${AGENCY_RENEWAL_NOTICE_DAYS} days before it ends`],
       [
         'Minimum commitment',
         `${usd(AGENCY_RETAINER_TERM_MONTHS * AGENCY_RETAINER_MONTHLY)} (${AGENCY_RETAINER_TERM_MONTHS} × ${usd(AGENCY_RETAINER_MONTHLY)}), plus any performance pay`,
       ],
+      ['What we build becomes yours', `With your ${AGENCY_FINAL_PAYMENT_ORDINAL} monthly payment, when the ${AGENCY_RETAINER_TERM_MONTHS} months are paid`],
       ['Refunds', 'None, except billing errors'],
     ],
   },
@@ -130,8 +144,9 @@ const PLANS: { name: string; rows: [string, string][] }[] = [
       ['Due at signing', `${usd(AGENCY_RETAINER_PREPAY)} for the ${AGENCY_RETAINER_TERM_MONTHS} months, saving ${usd(AGENCY_PREPAY_SAVING)}. No setup fee.`],
       ['Billed monthly, from signing', 'No agency fee during the term'],
       ['Performance pay', `${AGENCY_PERFORMANCE_PERCENT} of agreed, attributable net revenue, where it is more than the share of the prepayment allocated to that month: only the difference is invoiced`],
-      ['Term', `${AGENCY_RETAINER_TERM_MONTHS} months from signing; renews for ${AGENCY_RETAINER_TERM_MONTHS} months unless you cancel before it ends`],
+      ['Term', `${AGENCY_RETAINER_TERM_MONTHS} months from signing, with no early cancellation; renews for ${AGENCY_RETAINER_TERM_MONTHS} months unless you give written notice at least ${AGENCY_RENEWAL_NOTICE_DAYS} days before it ends`],
       ['Minimum commitment', `${usd(AGENCY_RETAINER_PREPAY)}, plus any performance pay`],
+      ['What we build becomes yours', 'Right away, when the prepayment is paid'],
       ['Refunds', 'None, in whole or in part, except billing errors'],
     ],
   },
@@ -217,14 +232,24 @@ export default function PricingPage() {
           {AD_BUDGET_TERMS} We do not invoice it or refund it.
         </p>
         <p className="text-base">
-          {RENEWAL_TERMS} Cancelling takes effect at the end of the current term, and the fees for that term
-          remain payable.
+          {RENEWAL_TERMS} {NO_EARLY_CANCELLATION}
         </p>
         <p className="text-base">
           Hosting is not included either way; you pay your hosting provider directly. Parts of the system
-          cannot be removed or priced separately. You own the website, portal, funnel and automations we build.
-          The full terms are in our <Link href="/terms" className={legalLinkClass}>Terms and Conditions</Link>.
+          cannot be removed or priced separately. {OWNERSHIP_TERMS_LEGAL} The full terms are in our{' '}
+          <Link href="/terms" className={legalLinkClass}>Terms and Conditions</Link>.
         </p>
+        <div className="space-y-2">
+          <h3 className="text-lg font-bold text-[var(--text-main)]">
+            After the engagement: the Maintenance Plan, {usd(AGENCY_MAINTENANCE_MONTHLY)} a month
+          </h3>
+          <p className="text-base">
+            {MAINTENANCE_PLAN_TERMS} The Maintenance Plan covers the hosting and computing on our platform
+            that keep your system running, with software and security updates and technical support. It does
+            not include ad management, creative or new work, and no performance pay accrues under it. It is
+            optional, billed monthly by autopay, and non-refundable once charged.
+          </p>
+        </div>
       </section>
 
       <section className="rounded-3xl border border-[var(--glass-border)] p-6 sm:p-8 space-y-4">

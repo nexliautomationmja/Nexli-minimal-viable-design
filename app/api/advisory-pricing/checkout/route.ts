@@ -87,6 +87,7 @@ export async function POST(req: NextRequest) {
       utm_content: lead.utmContent,
       landing_page: lead.landingPage,
       referrer: lead.referrer,
+      partner_ref: lead.partnerRef,
     };
     const userAgent = req.headers.get("user-agent") || "";
 

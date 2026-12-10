@@ -5,17 +5,20 @@ import LegalPage, { LegalSection, Strong, legalLinkClass } from './legal/LegalPa
 import { ADVISORY_PRICE_DISPLAY, ADVISORY_REFUND_DAYS } from '../lib/advisory-config';
 import {
     AD_BUDGET_TERMS,
+    AGENCY_FINAL_PAYMENT_ORDINAL,
     AGENCY_LAUNCH_DAYS,
+    AGENCY_MAINTENANCE_MONTHLY,
+    AGENCY_MAINTENANCE_NOTICE_DAYS,
     AGENCY_MIN_AD_BUDGET,
     AGENCY_PREPAY_SAVING,
     AGENCY_RETAINER_MONTHLY,
     AGENCY_RETAINER_PREPAY,
+    AGENCY_RENEWAL_NOTICE_DAYS,
     AGENCY_RETAINER_TERM_MONTHS,
     PAYMENT_METHODS,
     PERFORMANCE_DEFINITION_PLAIN,
     PERFORMANCE_EXAMPLE,
     PERFORMANCE_RULE,
-    RENEWAL_TERMS,
     usd,
 } from '../lib/agency-offer';
 import { ADDRESS_LINES, EMAIL, LEGAL_NAME, PHONE_DISPLAY, PHONE_E164 } from '../lib/site';
@@ -34,6 +37,12 @@ import { ADDRESS_LINES, EMAIL, LEGAL_NAME, PHONE_DISPLAY, PHONE_E164 } from '../
 // nothing refundable; the client owns what is built (except the ad
 // creative) and pays its own hosting.
 //
+// 2026-12-09 (Marcel; the portal's new $10,000/month letter, summarised in
+// lib/agency-offer): no early cancellation, with 30 days' written notice to
+// stop a renewal; what Nexli builds becomes the client's once the six months
+// are paid (at once with the prepayment); and the $3,000/month Maintenance
+// Plan to keep it running after the engagement ends.
+//
 // History: 2026-11-09 to 11-19 this page sold a $40,000 setup fee (it was
 // $32,000 until 11-16), $9,997 a month with a $5,000 ad budget Nexli held
 // and placed, an $82,000 annual plan and a first-month ad bonus. All of it
@@ -45,7 +54,7 @@ const TermsAndConditions: React.FC = () => (
         eyebrow="Partnership Terms"
         icon={FileText}
         title="Terms & Conditions"
-        dateLine="Effective Date: November 19, 2026"
+        dateLine="Effective Date: December 9, 2026"
     >
         <LegalSection title="1. Scope of Service">
             <p>
@@ -84,10 +93,13 @@ const TermsAndConditions: React.FC = () => (
                     <Strong>Hosting:</Strong> Nexli&apos;s fees do not include hosting. The client pays the hosting provider directly.
                 </li>
                 <li>
-                    <Strong>Initial Term:</Strong> {AGENCY_RETAINER_TERM_MONTHS} months, beginning at signing. The client may give notice of cancellation at any point during a term, but cancellation does not take effect before the end of that term, and the fees falling due within it, including any performance pay for its months, remain payable.
+                    <Strong>Initial Term:</Strong> {AGENCY_RETAINER_TERM_MONTHS} months, beginning at signing. There is no early cancellation: the client cannot end the engagement before the end of a term, and the fees falling due within that term, including any performance pay for its months, are owed in full even if the client stops using the services.
                 </li>
                 <li>
-                    <Strong>Renewal:</Strong> {RENEWAL_TERMS} Notice of cancellation is given in writing to <strong>{EMAIL}</strong>. No partial-month or partial-term refunds are issued.
+                    <Strong>Renewal:</Strong> At the end of the initial term, and of each renewal term, the engagement renews for a further {AGENCY_RETAINER_TERM_MONTHS} months unless either party gives written notice of non-renewal at least {AGENCY_RENEWAL_NOTICE_DAYS} days before the end of the then-current term. Notice may be given at any time but takes effect only at the end of a term: notice given at least {AGENCY_RENEWAL_NOTICE_DAYS} days before the current term ends ends the engagement at the end of that term, and later notice ends it at the end of the following term. Notice is given in writing to <strong>{EMAIL}</strong>. No partial-month or partial-term refunds are issued.
+                </li>
+                <li>
+                    <Strong>Maintenance Plan (optional, after the engagement):</Strong> A client that owns its system (section 6) may keep it running after the engagement ends for {usd(AGENCY_MAINTENANCE_MONTHLY)} a month plus metered usage, billed monthly by autopay, month to month, as set out in section 6.
                 </li>
             </ul>
             <h3 className="text-xl font-bold text-[var(--text-main)] pt-4">Digital Products</h3>
@@ -106,7 +118,7 @@ const TermsAndConditions: React.FC = () => (
         <LegalSection title="4. Refunds and Cancellations" id="refunds">
             <p>
                 Refunds and cancellations are governed by section 2 above and set out in full, with how to request one, on our{' '}
-                <Link href="/refund-policy" className={legalLinkClass}>Refund Policy</Link> page. In short: the Book of Business Accelerator may be refunded in full within {ADVISORY_REFUND_DAYS} days of purchase for any reason. Digital Rainmaker System fees are non-refundable: the {usd(AGENCY_RETAINER_MONTHLY)} monthly agency fee once charged, the {usd(AGENCY_RETAINER_PREPAY)} six-month prepayment, and any performance pay invoice. The advertising budget is paid by the client directly to the advertising platform and never passes through Nexli, so it is not Nexli&apos;s to refund. Cancellation follows the terms in section 2: it takes effect at the end of the current term. Duplicate or mistaken charges are always refunded in full.
+                <Link href="/refund-policy" className={legalLinkClass}>Refund Policy</Link> page. In short: the Book of Business Accelerator may be refunded in full within {ADVISORY_REFUND_DAYS} days of purchase for any reason. Digital Rainmaker System fees are non-refundable: the {usd(AGENCY_RETAINER_MONTHLY)} monthly agency fee once charged, the {usd(AGENCY_RETAINER_PREPAY)} six-month prepayment, and any performance pay invoice. The advertising budget is paid by the client directly to the advertising platform and never passes through Nexli, so it is not Nexli&apos;s to refund. There is no early cancellation: notice of non-renewal takes effect at the end of a term, as section 2 sets out, and the fees for the rest of that term remain payable. Maintenance Plan fees are non-refundable once charged. Duplicate or mistaken charges are always refunded in full.
             </p>
         </LegalSection>
 
@@ -136,8 +148,13 @@ const TermsAndConditions: React.FC = () => (
                 taken offline 30 days after termination. Marcel, 2026-11-09:
                 the client owns the website, the build and the portal, and
                 pays its own hosting; the monthly is upkeep, not rent. */}
+            {/* Marcel, 2026-12-09 (the new letter's 6(a)): what Nexli builds
+                becomes the client's once the initial term is paid in full,
+                at once with the prepayment. Since there is no early
+                cancellation, a client that pays its term always ends up
+                owning it. */}
             <p>
-                The client owns what Nexli builds for them: the website, the client portal, the sales funnel and the automations, together with the client&apos;s content, brand assets (logos, colors, photography and copy), domain name, advertising account, and all client data. Nexli&apos;s fees pay for building them and for Nexli&apos;s upkeep and management of them, not for the right to use them.
+                The client always owns its domain name, its content and brand assets (logos, colors, photography and copy), its advertising account (including its history, audiences and data), and all client data. What Nexli builds for the client (the website, the client portal and dashboard, the sales funnel and the automations) becomes the client&apos;s once the {AGENCY_RETAINER_TERM_MONTHS}-month initial term is paid in full: on Nexli&apos;s receipt of the {usd(AGENCY_RETAINER_PREPAY)} six-month prepayment, or otherwise of the {AGENCY_FINAL_PAYMENT_ORDINAL} monthly agency fee. Until then Nexli owns them, and the client may use them while the engagement is in effect. Nexli&apos;s fees pay for building them and for Nexli&apos;s upkeep and management of them.
             </p>
             {/* Marcel, 2026-11-09: Nexli keeps the ad creative. It makes a
                 great deal of it inside each ad account, and sorting it out
@@ -148,7 +165,13 @@ const TermsAndConditions: React.FC = () => (
                 <Strong>Ad Creative:</Strong> The ad creative Nexli produces for the client&apos;s campaigns (the videos and images) remains Nexli&apos;s property, along with the tools Nexli uses to make it. The client keeps its advertising account, including its history, audiences and data.
             </p>
             <p>
-                When the engagement ends, Nexli&apos;s upkeep and management stop. The client keeps everything that was built except the ad creative; Nexli hands over any account access it holds for the client and removes its own. Nexli keeps its general know-how, methods and templates that are not specific to the client, and may reuse them in other work. Nexli may reference the client&apos;s website in its portfolio unless the client opts out in writing.
+                <Strong>Nexli&apos;s Platform:</Strong> The client portal, dashboard and automations are configured for the client and run on Nexli&apos;s platform. The software, platform, workflows, templates, methods and know-how Nexli uses to build and run them remain Nexli&apos;s, and the client may use them while the engagement, or the Maintenance Plan, is in effect. Nexli may reuse its general know-how, methods and templates that are not specific to the client.
+            </p>
+            <p>
+                <Strong>When the Engagement Ends:</Strong> Nexli&apos;s upkeep and management stop, and the client then has two options. (i) <Strong>Maintenance Plan:</Strong> a client that owns its system may, by written request before the engagement ends, keep its client portal, dashboard and automations running on Nexli&apos;s platform, and its website maintained, for {usd(AGENCY_MAINTENANCE_MONTHLY)} a month. It covers the hosting and computing on Nexli&apos;s platform that keep the system running, and Nexli&apos;s software updates, security updates and technical support for it. Usage is billed in addition: the text messages, phone calls, emails and AI usage the system generates, at Nexli&apos;s then-current rates, itemized on each monthly invoice. It does not include advertising management, creative production or new work, and no performance pay accrues under it. It is billed monthly by autopay, runs month to month, and either party may end it with {AGENCY_MAINTENANCE_NOTICE_DAYS} days&apos; written notice. (ii) Otherwise, the portal, dashboard and automations stop when the engagement ends (or when the Maintenance Plan ends). Within 30 days after that, at the client&apos;s request, Nexli delivers an export of the client&apos;s data and, if the client owns its website, a complete copy of it (its pages, copy and images) to host with any provider, and hands over any access it holds to the client&apos;s domain, DNS and advertising accounts; Nexli then removes its own access. The client keeps what it owns; the ad creative remains Nexli&apos;s. Web hosting is the client&apos;s own throughout, paid directly to its hosting provider.
+            </p>
+            <p>
+                Nexli may reference the client&apos;s website in its portfolio unless the client opts out in writing.
             </p>
         </LegalSection>
 

@@ -9,22 +9,24 @@ import {
   Zap, CalendarCheck, Star, DollarSign, ContactRound, Save, TimerReset, LayoutDashboard,
 } from 'lucide-react';
 import { trackMetaEvent } from '@/lib/meta-events';
+import { vslSessionId } from '@/lib/meta-high-intent';
 import {
   AGENCY_ENGAGEMENT_HIGH,
   AGENCY_ENGAGEMENT_LOW,
-  AGENCY_MIN_AD_BUDGET,
-  AGENCY_RETAINER_MONTHLY,
   usd,
 } from '@/lib/agency-offer';
 import { useTheme } from './ThemeProvider';
 import { VSL_AUDIENCE_REVENUE, VSL_CHAPTERS, chapterSeconds } from '@/lib/advisory-config';
 import { VSL_CALL_NAME } from '@/lib/demo-config';
+import { BENCHMARKS } from '@/lib/roas-calc';
+import { BOTTLENECKS as BOTTLENECK_COPY, type BottleneckKey } from '@/lib/bottlenecks';
 import MuxPlayer from '@mux/mux-player-react';
 import { advisoryFaq, betterClientsFaq } from '../data/vsl-faqs';
-import DeadlineUrgency from './advisory/DeadlineUrgency';
+import DeadlineUrgency, { DeadlineBanner } from './advisory/DeadlineUrgency';
 import VslDisclaimer from './funnel/VslDisclaimer';
 import VslBooking from './funnel/VslBooking';
 import VslChapters from './funnel/VslChapters';
+import VslSections from './funnel/VslSections';
 import MetaLogo from './icons/MetaLogo';
 
 // Google "G" icon matching lucide-react component interface
@@ -58,7 +60,41 @@ const CTA_CLASS = {
   bar: 'w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 sm:px-7 sm:py-3 rounded-full text-sm sm:text-base font-bold hover:scale-[1.02] active:scale-[0.98] transition-all shadow-lg shadow-blue-600/20 group cursor-pointer',
 } as const;
 
-const BookCta: React.FC<{ size?: keyof typeof CTA_CLASS }> = ({ size = 'lg' }) => (
+/**
+ * The Book button in solid green with the Meta chip's turning rim (Marcel,
+ * 2026-12-07, /better-clients: green, "and have that same shimmer
+ * animation on that"). It was the chip's neon lime for a moment first.
+ *
+ * green-600 fill, not the headline's brighter green-500: white text on
+ * green-500 is too faint to read; on green-600 it passes at this size. The
+ * rim runs light to dark green, as the chip's runs light to dark lime.
+ *
+ * The turning layer is a centred square wider than the button, not the
+ * chip's inset-[-100%]: on something this wide a rotated rectangle leaves
+ * the ends uncovered for part of each turn. rim-spin, so reduced motion
+ * holds it still (globals.css). The padding is 2px short of the blue
+ * button's so the rim does not make it taller: at 1536x730 it is on the
+ * first screen with 3px to spare.
+ */
+const GreenBookCta: React.FC = () => (
+  <a
+    href={`#${BOOK_ANCHOR}`}
+    className="group relative inline-flex overflow-hidden rounded-full p-[2px] shadow-xl shadow-green-600/30 transition-transform hover:scale-[1.02] active:scale-[0.98]"
+  >
+    <span className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[120%] -translate-x-1/2 -translate-y-1/2" aria-hidden="true">
+      <span
+        className="rim-spin absolute inset-0"
+        style={{ background: 'conic-gradient(from 0deg at 50% 50%, #bbf7d0, #14532d, #bbf7d0, #14532d, #bbf7d0)' }}
+      />
+    </span>
+    <span className="relative z-10 inline-flex items-center justify-center gap-2 sm:gap-3 rounded-full bg-green-600 group-hover:bg-green-500 px-7 py-[14px] sm:px-10 sm:py-[18px] text-base sm:text-lg md:text-xl font-bold text-white transition-colors">
+      {CTA_LABEL}
+      <ArrowRight size={22} className="group-hover:translate-x-1 transition-transform" />
+    </span>
+  </a>
+);
+
+const BookCta: React.FC<{ size?: keyof typeof CTA_CLASS; green?: boolean }> = ({ size = 'lg', green = false }) => green ? <GreenBookCta /> : (
   <a href={`#${BOOK_ANCHOR}`} className={CTA_CLASS[size]}>
     {CTA_LABEL}
     <ArrowRight
@@ -79,7 +115,7 @@ const SectionCta: React.FC<{ className?: string }> = ({ className = '' }) => (
   >
     <BookCta />
     <p className="mt-3 text-xs sm:text-sm font-medium" style={{ color: 'rgba(255,255,255,0.5)' }}>
-      Pick a time that works for you. No qualifier to fill in.
+      Find out what’s holding your firm’s growth back, and how to fix it.
     </p>
   </motion.div>
 );
@@ -124,6 +160,20 @@ const StaticLogo: React.FC<{ belowBanner?: boolean }> = ({ belowBanner = false }
 interface HeroProps {
   headline?: React.ReactNode;
   /**
+   * A line over the headline, inside the h1 in a smaller face. Nothing
+   * unless a page passes it; /better-clients: "The last training you'll
+   * ever have to watch" (Marcel, 2026-12-08).
+   */
+  kicker?: React.ReactNode;
+  /** The headline a size smaller (Marcel, 2026-12-08: "not too large of a headline"). */
+  compactHeadline?: boolean;
+  /**
+   * The audience line ("For CPA firm owners doing $1M–$5M+ a year") under
+   * the Book button instead of over the headline. /better-clients (Marcel,
+   * 2026-12-08), where the kicker opens the page.
+   */
+  audienceUnderCta?: boolean;
+  /**
    * ReactNode, not string, so a subheadline can colour a figure the way
    * the headline does. Every existing caller passes a plain string and
    * is unaffected - a string is a ReactNode.
@@ -145,6 +195,41 @@ interface HeroProps {
    * MuxPlayer for why this is not left to Mux.
    */
   posterTime?: number;
+  /**
+   * A designed thumbnail to show before play, instead of the frame at
+   * posterTime (/better-clients, 2026-12-08). A URL; the page preloads it.
+   */
+  poster?: string;
+  /**
+   * The words before the revenue range in the audience line over the
+   * headline. "For CPA firm owners doing" unless a page says otherwise;
+   * /better-clients says it is a free training there (Marcel, 2026-12-07).
+   */
+  audienceLead?: string;
+  /**
+   * No skipping: the video only plays forward at normal speed. No timeline,
+   * no ±10s buttons, no speed menu, no arrow-key seeking, no chapter jumps
+   * (the chapters show as read-only sections, VslSections), and any seek
+   * that gets through anyway (iOS's own fullscreen scrubber) snaps back to
+   * where they were. Play, pause, volume and fullscreen stay.
+   */
+  lockSeek?: boolean;
+  /** The Book button in solid green with a turning rim. */
+  greenCta?: boolean;
+  /** The video's length in seconds, for the sections list until the player knows it. */
+  videoSeconds?: number;
+  /**
+   * The small print under the Book button. "Analysis first, no
+   * high-pressure pitch." unless a page says more (/better-clients says
+   * who we are, 2026-12-08).
+   */
+  ctaNote?: React.ReactNode;
+  /**
+   * The Meta chip under the audience line, below the Book button, instead
+   * of over the headline (/better-clients, Marcel, 2026-12-08: seen, but
+   * not a distraction from the play).
+   */
+  metaChipUnderCta?: boolean;
   /**
    * A DeadlineBanner is sitting above this hero. Trims the top padding by
    * roughly the bar's own height, so the banner does not cost the headline
@@ -176,6 +261,22 @@ const EYEBROW_TONES = {
   },
 } as const;
 
+/** Mux Player's CSS switches for every control that skips (lockSeek). */
+const NO_SEEK_CONTROLS: Record<string, string> = {
+  '--time-range': 'none',
+  '--bottom-time-range': 'none',
+  '--seek-backward-button': 'none',
+  '--seek-forward-button': 'none',
+  '--center-seek-backward-button': 'none',
+  '--center-seek-forward-button': 'none',
+  // Speed, every way the theme can show it (Marcel, 2026-12-07: "get rid
+  // of 2x speed, I don't want users to get upset that it isn't working").
+  '--playback-rate-button': 'none',
+  '--bottom-playback-rate-button': 'none',
+  '--playback-rate-menu-button': 'none',
+  '--bottom-playback-rate-menu-button': 'none',
+};
+
 /**
  * The video's width from lg up, capped by the viewport HEIGHT so the button
  * under it is on the first screen of a laptop: 16:9 of whatever height is
@@ -191,46 +292,82 @@ const EYEBROW_TONES = {
  *
  * The Chapters bar is hidden from lg up, so it never enters this sum: at
  * 1440x800 it pushed the /agency button below the first screen.
+ *
+ * A locked video's sections (VslSections) go BESIDE the video on a laptop
+ * with room at the side, which costs no height. Where there isn't room
+ * (about 1024px wide, or tall screens where the video is at its widest),
+ * they fall back to the bar under it, and the video gives up the bar's
+ * height so the button stays put.
  */
 const VIDEO_FIT = 'lg:max-w-[min(56rem,max(26rem,calc((100svh_-_32rem)_*_16_/_9)))]';
 const VIDEO_MAX_PX = 896; // max-w-4xl
 const VIDEO_MIN_PX = 416; // 26rem
 const BELOW_VIDEO_PX = 24 + 72 + 20; // the gap, the button, a little air
+const SECTIONS_PANEL_PX = 240 + 20 + 16; // VslSections' panel (w-60), its gap, air before the screen's edge
+const SECTIONS_BAR_PX = 64; // VslSections' bar and its top margin
 
-function useVideoFit() {
+interface VideoFit {
+  /** px, from lg up; null below it (and before the first measure). */
+  maxWidth: number | null;
+  /** The sections sit beside the video. */
+  panel: boolean;
+  /** A laptop without room for the panel: the bar shows under the video. */
+  barOnDesktop: boolean;
+}
+
+function useVideoFit(hasSections = false) {
   const markerRef = useRef<HTMLDivElement>(null);
-  const [maxWidth, setMaxWidth] = useState<number | null>(null);
+  const [fit, setFit] = useState<VideoFit>({ maxWidth: null, panel: false, barOnDesktop: false });
   useEffect(() => {
-    const fit = () => {
+    const measure = () => {
       const el = markerRef.current;
-      if (!el || window.innerWidth < 1024) {
-        setMaxWidth(null);
+      // clientWidth, not innerWidth: a desktop scrollbar is not room.
+      const vw = document.documentElement.clientWidth;
+      if (!el || vw < 1024) {
+        setFit({ maxWidth: null, panel: false, barOnDesktop: false });
         return;
       }
       // The marker is a plain block, so framer-motion's entrance transforms
       // on the elements around it do not skew the measurement.
       const top = el.getBoundingClientRect().top + window.scrollY;
       const height = window.innerHeight - top - BELOW_VIDEO_PX;
-      setMaxWidth(Math.round(Math.min(VIDEO_MAX_PX, Math.max(VIDEO_MIN_PX, (height * 16) / 9))));
+      const widthFor = (h: number) => Math.round(Math.min(VIDEO_MAX_PX, Math.max(VIDEO_MIN_PX, (h * 16) / 9)));
+      const natural = widthFor(height);
+      // The video is centred, so the room for the panel is half of what is
+      // left. Decided on the natural width: shrinking for the bar only adds
+      // room, and deciding again on that would flip between the two.
+      const panel = hasSections && (vw - natural) / 2 >= SECTIONS_PANEL_PX;
+      const bar = hasSections && !panel;
+      setFit({ maxWidth: bar ? widthFor(height - SECTIONS_BAR_PX) : natural, panel, barOnDesktop: bar });
     };
-    fit();
+    measure();
     // The headline is set in Syne; its line breaks can move once it loads.
-    document.fonts?.ready.then(fit).catch(() => {});
-    window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
-  }, []);
-  return { markerRef, maxWidth };
+    document.fonts?.ready.then(measure).catch(() => {});
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [hasSections]);
+  return { markerRef, ...fit };
 }
 
-const HeroSection: React.FC<HeroProps> = ({ headline, subheadline, muxPlaybackId, videoTitle, eyebrowText = 'Built Exclusively for Established CPA Firms', eyebrowIcon: EyebrowIcon = Shield, eyebrowTone = 'blue', showHiddenDrain = true, metaChip = false, showEyebrow = true, hasBanner = false, posterTime = 0 }) => {
+const HeroSection: React.FC<HeroProps> = ({ headline, kicker, compactHeadline = false, audienceUnderCta = false, subheadline, muxPlaybackId, videoTitle, eyebrowText = 'Built Exclusively for Established CPA Firms', eyebrowIcon: EyebrowIcon = Shield, eyebrowTone = 'blue', showHiddenDrain = true, metaChip = false, showEyebrow = true, hasBanner = false, posterTime = 0, poster, audienceLead = 'For CPA firm owners doing', lockSeek = false, greenCta = false, videoSeconds, ctaNote, metaChipUnderCta = false }) => {
   const eyebrow = EYEBROW_TONES[eyebrowTone] ?? EYEBROW_TONES.blue;
   // This cut's chapters, if it has any (VSL_CHAPTERS, by playback id).
-  const chapters = muxPlaybackId ? VSL_CHAPTERS[muxPlaybackId] : undefined;
+  // A locked video shows them as sections it does not let you jump to
+  // (VslSections); otherwise they are the Chapters jump list and timeline.
+  const allChapters = muxPlaybackId ? VSL_CHAPTERS[muxPlaybackId] : undefined;
+  const sections = lockSeek && allChapters?.length ? allChapters : undefined;
+  const chapters = lockSeek ? undefined : allChapters;
   const chapterStarts = useMemo(() => chapters?.map((c) => chapterSeconds(c.at)) ?? [], [chapters]);
-  const videoFit = useVideoFit();
+  const videoFit = useVideoFit(!!sections);
+  // Until the player reports its duration: the page's figure, or a guess
+  // past the last section's start.
+  const videoDurationHint = videoSeconds ?? (sections ? chapterSeconds(sections[sections.length - 1].at) + 60 : 0);
   const videoRef = useRef<any>(null);
   const videoBoxRef = useRef<HTMLDivElement>(null);
   const [isMuted, setIsMuted] = useState(true);
+  // Played at least once: moves play/pause from mid-video to the bottom bar
+  // on phones (.vsl-started in globals.css).
+  const [started, setStarted] = useState(false);
   // Which chapter is playing; null until the video is first played, so the
   // bar invites a jump instead of announcing "Chapter 1" on a still poster.
   const [chapterIdx, setChapterIdx] = useState<number | null>(null);
@@ -240,14 +377,11 @@ const HeroSection: React.FC<HeroProps> = ({ headline, subheadline, muxPlaybackId
   const [lastTrackedTime, setLastTrackedTime] = useState(0);
   const milestonesTracked = useRef<Set<number>>(new Set());
 
-  // Generate or retrieve session ID
+  // This browser's session id. Shared with the booking (vslSessionId), which
+  // hands it to Cal so the booker's watch rows can be found later
+  // (HighIntentLead, lib/meta-high-intent).
   useEffect(() => {
-    let id = localStorage.getItem('vsl_session_id');
-    if (!id) {
-      id = `vsl_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-      localStorage.setItem('vsl_session_id', id);
-    }
-    setSessionId(id);
+    setSessionId(vslSessionId());
 
     // Always start from the beginning
     if (videoRef.current) {
@@ -285,6 +419,7 @@ const HeroSection: React.FC<HeroProps> = ({ headline, subheadline, muxPlaybackId
 
   // Video event handlers
   const handlePlay = () => {
+    setStarted(true);
     trackEvent('play');
     if (chapterStarts.length) setChapterIdx(chapterAt(videoRef.current?.currentTime ?? 0));
   };
@@ -327,6 +462,7 @@ const HeroSection: React.FC<HeroProps> = ({ headline, subheadline, muxPlaybackId
     const video = videoRef.current;
     if (!video || !sessionId) return;
 
+    followPlayback();
     const currentTime = video.currentTime;
     const duration = video.duration;
     const completionPercentage = (currentTime / duration) * 100;
@@ -357,6 +493,46 @@ const HeroSection: React.FC<HeroProps> = ({ headline, subheadline, muxPlaybackId
 
   const handleEnded = () => {
     trackEvent('complete', { completion_percentage: 100 });
+    // Watched to the end: pressing play again starts over from 0:00,
+    // which the guard below would otherwise snap back to the end.
+    watchedRef.current = 0;
+  };
+
+  // THE NO-SKIP GUARD (lockSeek; Marcel, 2026-12-07: "If they miss
+  // something they miss something. They can't rewind or fast forward").
+  // The controls for seeking are hidden, but a seek can still arrive from
+  // iOS's native fullscreen player or the OS media controls, so any jump
+  // away from where playback actually is gets put back. watchedRef only
+  // moves with normal playback: a step of more than a couple of seconds
+  // is a seek, not a frame.
+  const watchedRef = useRef(0);
+  const lastTickRef = useRef(0);
+  // A jump back of more than half a second, or forward of more than two,
+  // is a skip. Smaller forward steps are allowed: the stream player nudges
+  // playback over tiny gaps in the buffer, and snapping those back could
+  // stall it in a loop.
+  const isSkip = (from: number, to: number) => to - from < -0.5 || to - from > 2;
+  const handleSeeking = () => {
+    const el = videoRef.current;
+    if (!lockSeek || !el) return;
+    if (isSkip(watchedRef.current, el.currentTime)) el.currentTime = watchedRef.current;
+  };
+  // Second line, on every timeupdate: the position may only advance about
+  // as fast as real time passes (with slack, because a background tab
+  // fires timeupdate less often), never backwards.
+  const followPlayback = () => {
+    const el = videoRef.current;
+    if (!lockSeek || !el || el.seeking) return;
+    const now = performance.now();
+    const elapsed = lastTickRef.current ? (now - lastTickRef.current) / 1000 : 0;
+    lastTickRef.current = now;
+    const step = el.currentTime - watchedRef.current;
+    if (step >= -0.5 && step <= elapsed + 2) watchedRef.current = Math.max(watchedRef.current, el.currentTime);
+    else el.currentTime = watchedRef.current;
+  };
+  const handleRateChange = () => {
+    const el = videoRef.current;
+    if (lockSeek && el && el.playbackRate !== 1) el.playbackRate = 1;
   };
 
   // Don't autoplay — let the user press play
@@ -400,6 +576,65 @@ const HeroSection: React.FC<HeroProps> = ({ headline, subheadline, muxPlaybackId
           </motion.div>
   );
 
+  // Who this is for (Marcel, 2026-11-19): CPA firms doing $1M–$5M+ a
+  // year. Over the headline, so the right owner knows the page is talking
+  // to them; under the Book button where a page says so (audienceUnderCta).
+  const audienceLine = (
+    <motion.p
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay: 0.05 }}
+      className="text-[11px] font-bold uppercase tracking-[0.18em] sm:text-xs"
+      style={{ color: 'rgba(255,255,255,0.75)' }}
+    >
+      {/* The range in bold (Marcel, 2026-11-20): heavier and a step larger
+          than the rest of the line, with leading-none so the line is no
+          taller and the CTA stays on the first screen. */}
+      {audienceLead}{' '}
+      <span className="text-[13px] font-black leading-none sm:text-[15px]" style={{ color: MONEY_GREEN }}>
+        {VSL_AUDIENCE_REVENUE}
+      </span>{' '}
+      a year
+    </motion.p>
+  );
+
+  // The Meta chip and its hover detail: over the kicker, or under the
+  // audience line when a page says so (metaChipUnderCta).
+  const chipOnTop = metaChip && !metaChipUnderCta;
+  const metaChipEl = (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, delay: 0.15 }}
+      className="flex justify-center"
+    >
+      <span className="group relative inline-flex rounded-full p-[1px]">
+        <MetaCampaignChip />
+
+        {/* Hover detail. Pointer-events-none so it never swallows a
+            click meant for the CTA underneath, and hidden below sm
+            where there is no hover to speak of. */}
+        <span
+          className="pointer-events-none absolute left-1/2 top-full z-20 hidden w-64 -translate-x-1/2 translate-y-2 rounded-xl border p-3 text-left opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:block"
+          style={{
+            borderColor: 'rgba(163,230,53,0.28)',
+            backgroundColor: 'rgba(10,15,28,0.97)',
+            backdropFilter: 'blur(8px)',
+          }}
+        >
+          <span
+            className="block text-[11px] leading-relaxed"
+            style={{ color: 'rgba(255,255,255,0.72)' }}
+          >
+            We build the campaigns and the creative and run them day
+            to day. Your ad budget goes straight to Meta on your own
+            card. You see what it brought in the weekly report.
+          </span>
+        </span>
+      </span>
+    </motion.div>
+  );
+
   return (
     <section
       /*
@@ -409,7 +644,8 @@ const HeroSection: React.FC<HeroProps> = ({ headline, subheadline, muxPlaybackId
         was reading as a hole above the headline. Desktop is unchanged,
         because there both are still there to clear.
       */
-      className={`relative pb-16 md:pb-24 px-4 ${
+      // A short bottom (2026-12-07): the calendar follows straight on now.
+      className={`relative pb-6 md:pb-8 px-4 ${
         // lg:pt-12 under the banner: the hero is one centred column now, and
         // every pixel above the video is a pixel the button loses on a
         // laptop. The fixed logo and pill sit in the margins, clear of it.
@@ -448,70 +684,42 @@ const HeroSection: React.FC<HeroProps> = ({ headline, subheadline, muxPlaybackId
             the callout costs no height on a laptop: the CTA has to stay on
             the first screen (VIDEO_FIT), and a line of its own pushed it
             under the fold at 1536×730. On a phone they stack. */}
+        {(chipOnTop || !audienceUnderCta) && (
         <div className="mb-6 flex flex-col items-center gap-3 md:mb-8 lg:mb-5 lg:flex-row lg:justify-center lg:gap-4">
-        {metaChip && (
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.15 }}
-            className="flex justify-center"
-          >
-            <span className="group relative inline-flex rounded-full p-[1px]">
-              <MetaCampaignChip />
+        {chipOnTop && metaChipEl}
 
-              {/* Hover detail. Pointer-events-none so it never swallows a
-                  click meant for the CTA underneath, and hidden below sm
-                  where there is no hover to speak of. */}
-              <span
-                className="pointer-events-none absolute left-1/2 top-full z-20 hidden w-64 -translate-x-1/2 translate-y-2 rounded-xl border p-3 text-left opacity-0 transition-opacity duration-200 group-hover:opacity-100 sm:block"
-                style={{
-                  borderColor: 'rgba(163,230,53,0.28)',
-                  backgroundColor: 'rgba(10,15,28,0.97)',
-                  backdropFilter: 'blur(8px)',
-                }}
-              >
-                <span
-                  className="block text-[11px] leading-relaxed"
-                  style={{ color: 'rgba(255,255,255,0.72)' }}
-                >
-                  We build the campaigns and the creative and run them day
-                  to day. Your ad budget goes straight to Meta on your own
-                  card. You see what it brought in the weekly report.
-                </span>
-              </span>
-            </span>
-          </motion.div>
+        {!audienceUnderCta && audienceLine}
+        </div>
         )}
 
-        {/* Who this is for (Marcel, 2026-11-19): CPA firms doing $1M–$5M+ a
-            year, called out before the headline so the right owner knows
-            the page is talking to them. */}
-        <motion.p
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.05 }}
-          className="text-[11px] font-bold uppercase tracking-[0.18em] sm:text-xs"
-          style={{ color: 'rgba(255,255,255,0.75)' }}
-        >
-          {/* The range in bold (Marcel, 2026-11-20): heavier and a step larger
-              than the rest of the line, with leading-none so the line is no
-              taller and the CTA stays on the first screen. */}
-          For CPA firm owners doing{' '}
-          <span className="text-[13px] font-black leading-none sm:text-[15px]" style={{ color: '#a3e635' }}>
-            {VSL_AUDIENCE_REVENUE}
-          </span>{' '}
-          a year
-        </motion.p>
-        </div>
-
-        {/* Headline */}
+        {/* Headline, and the kicker over it when a page has one: inside the
+            h1, so the two read as one line of thought and the spacing above
+            stays the audience line's. */}
         <motion.h1
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.1 }}
-          className="text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem] font-black leading-[1.1] tracking-tight mb-6 md:mb-8 lg:mb-5"
+          className={`${
+            compactHeadline
+              ? 'text-[1.7rem] sm:text-[2.1rem] md:text-[2.4rem] lg:text-[2.6rem]'
+              : 'text-3xl sm:text-4xl md:text-5xl lg:text-[3.25rem]'
+          } font-black leading-[1.1] tracking-tight mb-6 md:mb-8 lg:mb-5`}
           style={{ fontFamily: "'Syne', sans-serif", color: '#ffffff' }}
         >
+          {/* Light blue (Marcel, 2026-12-08: tried in Nexli's logo blue, "the
+              light blue was better"). */}
+          {kicker && (
+            <>
+              <span
+                className="mb-2 block bg-gradient-to-r from-blue-300 via-cyan-200 to-blue-300 bg-clip-text text-[1.05rem] font-bold leading-snug tracking-normal text-transparent sm:mb-3 sm:text-xl md:text-[1.35rem]"
+                style={{ fontFamily: "'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif" }}
+              >
+                {kicker}
+              </span>
+              {/* A space for screen readers and search; it doesn't show after a block. */}
+              {' '}
+            </>
+          )}
           {headline || (
             <>
               Stop Losing High-Value Clients to Firms With{' '}
@@ -522,12 +730,14 @@ const HeroSection: React.FC<HeroProps> = ({ headline, subheadline, muxPlaybackId
           )}
         </motion.h1>
 
-        {/* Subheadline */}
+        {/* Subheadline. md:mb-10, not 14 (2026-12-08): with the Meta chip
+            over the kicker, the 56px gap put the Book button 7px under the
+            first screen of a portrait iPad (768x1024). */}
         <motion.p
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="text-base md:text-lg max-w-2xl mx-auto mb-10 md:mb-14 lg:mb-8 leading-relaxed"
+          className="text-base md:text-lg max-w-2xl mx-auto mb-10 lg:mb-6 leading-relaxed"
           style={{ color: 'rgba(255,255,255,0.7)' }}
         >
           {subheadline || 'The Digital Rainmaker System is a complete, done-for-you infrastructure that automates your intake, secures your documents, and engineers 5-star Google reviews on autopilot. Built exclusively for established CPA firms.'}
@@ -539,70 +749,104 @@ const HeroSection: React.FC<HeroProps> = ({ headline, subheadline, muxPlaybackId
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.3 }}
-          className={`w-full max-w-4xl mx-auto mb-10 md:mb-12 lg:mb-6 ${VIDEO_FIT}`}
+          // max-sm: the full width of the phone, out through the section's
+          // 16px gutters (Marcel, 2026-12-07: more screen without going full
+          // screen). A 16:9 video can only grow with the width; anything
+          // taller means cropping, and the training's slides run edge to
+          // edge, so a crop would cut them off.
+          className={`w-full max-w-4xl mx-auto mb-10 md:mb-12 lg:mb-6 max-sm:-mx-4 max-sm:w-[calc(100%+2rem)] max-sm:max-w-none ${VIDEO_FIT}`}
           style={videoFit.maxWidth ? { maxWidth: videoFit.maxWidth } : undefined}
         >
           {/* Edge to edge inside a thin border — no inset bezel. It used to
               sit on a near-black panel with up to 32px of padding around it,
               which read as a picture frame and made the video smaller than
-              the space it took up. */}
-          <div ref={videoBoxRef} className="relative rounded-2xl md:rounded-3xl border border-[var(--glass-border)] shadow-2xl overflow-hidden scroll-mt-4">
-            <MuxPlayer
-              ref={videoRef}
-              playbackId={muxPlaybackId || "dKbnk7fWMY3Y4JHbfFjnvVwZnX0192ee1zCH3Wy6pEhA"}
-              // Mux does NOT default to the first frame — with no
-              // thumbnailTime it serves one from the middle of the asset,
-              // which on these cuts means a poster showing a fragment of a
-              // burned-in caption. These videos are captioned throughout,
-              // so there is no text-free frame to find; frame 0 is simply
-              // the least cluttered and the one the viewer expects.
-              //
-              // Preview any other frame before changing this:
-              // https://image.mux.com/<playback id>/thumbnail.jpg?time=2
-              thumbnailTime={posterTime}
-              metadata={{
-                video_title: videoTitle || "Nexli Digital Rainmaker System",
-              }}
-              streamType="on-demand"
-              accentColor="#3b82f6"
-              // The captions are burned into every VSL. Mux's player turns
-              // a caption track ON by default the moment an asset has one
-              // (it sets media-chrome's `defaultsubtitles` unless told
-              // otherwise), which would stack a second set of captions over
-              // the first. None of the four VSLs carries a track today
-              // (checked: no TYPE=SUBTITLES in any manifest), but switching
-              // on Mux's auto-generated captions would add one silently.
-              // So: never on by default, and no CC button to turn them on.
-              defaultHiddenCaptions
-              className="w-full block"
-              style={{
-                aspectRatio: '16/9',
-                ['--captions-button' as string]: 'none',
-                ['--captions-menu-button' as string]: 'none',
-              }}
-              onPlay={handlePlay}
-              onPause={handlePause}
-              onTimeUpdate={handleTimeUpdate}
-              onEnded={handleEnded}
-              onLoadedMetadata={handleLoadedMetadata}
-            />
-            <AnimatePresence>
-              {isMuted && (
-                <motion.button
-                  initial={{ opacity: 0, scale: 0.8 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.8 }}
-                  onClick={handleUnmute}
-                  className="absolute top-2 right-2 sm:top-4 sm:right-4 z-10 flex items-center gap-1.5 sm:gap-2 bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 sm:px-4 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold shadow-lg shadow-blue-600/30 cursor-pointer transition-colors"
-                >
-                  <VolumeX size={16} className="sm:hidden" />
-                  <VolumeX size={18} className="hidden sm:block" />
-                  Unmute
-                </motion.button>
-              )}
-            </AnimatePresence>
+              the space it took up. On a phone, no rounding and no side
+              borders either: it runs to the screen's edges. */}
+          {/* relative, and no overflow clip, so the sections panel can sit
+              beside the box (VslSections, layout panel). */}
+          <div className="relative">
+            <div ref={videoBoxRef} className="relative rounded-2xl md:rounded-3xl border border-[var(--glass-border)] max-sm:rounded-none max-sm:border-x-0 shadow-2xl overflow-hidden scroll-mt-4">
+              <MuxPlayer
+                ref={videoRef}
+                playbackId={muxPlaybackId || "dKbnk7fWMY3Y4JHbfFjnvVwZnX0192ee1zCH3Wy6pEhA"}
+                // Mux does NOT default to the first frame — with no
+                // thumbnailTime it serves one from the middle of the asset,
+                // which on these cuts means a poster showing a fragment of a
+                // burned-in caption. These videos are captioned throughout,
+                // so there is no text-free frame to find; frame 0 is simply
+                // the least cluttered and the one the viewer expects.
+                //
+                // Preview any other frame before changing this:
+                // https://image.mux.com/<playback id>/thumbnail.jpg?time=2
+                thumbnailTime={posterTime}
+                // A page's designed thumbnail wins over the frame (HeroProps.poster).
+                poster={poster}
+                metadata={{
+                  video_title: videoTitle || "Nexli Digital Rainmaker System",
+                }}
+                streamType="on-demand"
+                accentColor="#3b82f6"
+                // The captions are burned into every VSL. Mux's player turns
+                // a caption track ON by default the moment an asset has one
+                // (it sets media-chrome's `defaultsubtitles` unless told
+                // otherwise), which would stack a second set of captions over
+                // the first. None of the four VSLs carries a track today
+                // (checked: no TYPE=SUBTITLES in any manifest), but switching
+                // on Mux's auto-generated captions would add one silently.
+                // So: never on by default, and no CC button to turn them on.
+                defaultHiddenCaptions
+                className={`w-full block${started ? ' vsl-started' : ''}${poster ? ' vsl-designed-poster' : ''}`}
+                style={{
+                  aspectRatio: '16/9',
+                  ['--captions-button' as string]: 'none',
+                  ['--captions-menu-button' as string]: 'none',
+                  // lockSeek: every way to skip comes off the controls. The
+                  // time display stays, so they can see how long is left.
+                  ...(lockSeek ? NO_SEEK_CONTROLS : {}),
+                }}
+                // Arrow keys seek in Mux; space, M and F still work.
+                hotkeys={lockSeek ? 'noarrowleft noarrowright' : undefined}
+                // And no speeds to offer, should any menu still render.
+                playbackRates={lockSeek ? [1] : undefined}
+                onSeeking={handleSeeking}
+                onRateChange={handleRateChange}
+                onPlay={handlePlay}
+                onPause={handlePause}
+                onTimeUpdate={handleTimeUpdate}
+                onEnded={handleEnded}
+                onLoadedMetadata={handleLoadedMetadata}
+              />
+              <AnimatePresence>
+                {isMuted && (
+                  <motion.button
+                    initial={{ opacity: 0, scale: 0.8 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.8 }}
+                    onClick={handleUnmute}
+                    className="absolute top-2 right-2 sm:top-4 sm:right-4 z-10 flex items-center gap-1.5 sm:gap-2 bg-blue-600 hover:bg-blue-500 text-white px-3 py-2 sm:px-4 sm:py-2.5 rounded-full text-xs sm:text-sm font-semibold shadow-lg shadow-blue-600/30 cursor-pointer transition-colors"
+                  >
+                    <VolumeX size={16} className="sm:hidden" />
+                    <VolumeX size={18} className="hidden sm:block" />
+                    Unmute
+                  </motion.button>
+                )}
+              </AnimatePresence>
+            </div>
+            {sections && videoFit.panel && (
+              <VslSections chapters={sections} mediaRef={videoRef} fallbackDuration={videoDurationHint} layout="panel" />
+            )}
           </div>
           {chapters && <VslChapters chapters={chapters} current={chapterIdx} onPick={playChapter} />}
+          {sections && !videoFit.panel && (
+            <VslSections
+              chapters={sections}
+              mediaRef={videoRef}
+              fallbackDuration={videoDurationHint}
+              layout="bar"
+              // Phones and tablets always; a laptop only when the panel has no room.
+              className={videoFit.barOnDesktop ? '' : 'lg:hidden'}
+            />
+          )}
         </motion.div>
 
         {/* CTAs, under the video. */}
@@ -623,10 +867,20 @@ const HeroSection: React.FC<HeroProps> = ({ headline, subheadline, muxPlaybackId
             </a>
           )}
 
-          <BookCta />
+          <BookCta green={greenCta} />
 
-          <p className="mt-3 text-xs sm:text-sm font-medium" style={{ color: 'rgba(255,255,255,0.5)' }}>
-            Built for CPA firms doing {VSL_AUDIENCE_REVENUE} a year. No high-pressure pitch.
+          {audienceUnderCta && <div className="mt-4">{audienceLine}</div>}
+
+          {metaChip && metaChipUnderCta && <div className="mt-3">{metaChipEl}</div>}
+
+          {/* Just the promise about the call: the audience line is on the
+              same screen, over the headline or just above this
+              (audienceUnderCta) (Marcel, 2026-12-07). */}
+          <p
+            className="mx-auto mt-3 max-w-xl text-xs font-medium leading-relaxed sm:text-sm"
+            style={{ color: 'rgba(255,255,255,0.5)' }}
+          >
+            {ctaNote ?? 'Analysis first, no high-pressure pitch.'}
           </p>
         </motion.div>
       </div>
@@ -672,6 +926,16 @@ const GoHighLevelLogo: React.FC<{ className?: string }> = ({ className }) => (
  * two are meant to read as one statement. A second literal would drift.
  */
 export const CHIP_GREEN = '#A3E635';
+
+/**
+ * A true green for the money on the VSL hero: the audience line's revenue
+ * range and /better-clients' $15,000+ (Marcel, 2026-12-07: "make the green
+ * actually green"). The lime above read as yellow there. green-500.
+ */
+export const MONEY_GREEN = '#22c55e';
+
+/** Its pair: a true red for /better-clients' $800 ("RED RED", same day). red-500. */
+export const MONEY_RED = '#ef4444';
 
 const StripeLogo: React.FC<{ className?: string }> = ({ className }) => (
   <svg className={className} viewBox="0 0 468 222.5" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -986,7 +1250,9 @@ const GoogleReviewsSimpleAnimation = () => {
 };
 
 /**
- * "Campaigns built and run on Meta" — the chip, defined once.
+ * "Tax planning campaigns built and run on Meta" — the chip, defined once.
+ * "Tax planning" since 2026-12-08 (Marcel): says what the campaigns are
+ * for, not just where they run.
  *
  * It appears twice on the advisory page: leading the hero, and under the
  * Meta tile in "What You Actually Get". Those two had drifted into
@@ -1020,7 +1286,10 @@ const MetaCampaignChip: React.FC = () => (
     </span>
 
     <span
-      className="relative z-10 inline-flex items-center gap-2 rounded-full px-4 py-1.5"
+      // A step tighter under 375px: with "Tax planning" in it, a 360px
+      // phone wrapped "Meta" onto a line of its own. Balanced if it still
+      // has to wrap (320px).
+      className="relative z-10 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 min-[375px]:gap-2 min-[375px]:px-4"
       style={{
         background:
           'linear-gradient(rgba(163,230,53,0.12), rgba(163,230,53,0.12)), var(--bg-main)',
@@ -1028,10 +1297,10 @@ const MetaCampaignChip: React.FC = () => (
     >
       <MetaLogo className="w-[15px] h-auto" />
       <span
-        className="text-xs sm:text-sm font-semibold tracking-wide"
+        className="text-balance text-[11px] font-semibold tracking-wide min-[375px]:text-xs sm:text-sm"
         style={{ color: CHIP_GREEN }}
       >
-        Campaigns built and run on Meta
+        Tax planning campaigns built and run on Meta
       </span>
       {/* Solid-filled scalloped badge, the shape platforms use for verified
           accounts. Green rather than Meta's blue. */}
@@ -1046,6 +1315,70 @@ const MetaCampaignChip: React.FC = () => (
     </span>
   </>
 );
+
+// THE FIVE BOTTLENECKS (Marcel, 2026-12-07). This was "What You Actually
+// Get": the same five systems as a product list ("Premium trust asset",
+// "The centerpiece", "Expect 3-5 extra reviews a month"). With the call a
+// Bottleneck Analysis and the video a training, they are shown as the
+// framework instead: the five places a firm's growth gets stuck, what goes
+// wrong at each, and how we fix it. The prospect still sees everything we
+// do, and the button under it is the next step: find out which one is
+// theirs. Ads first and full width: they are what puts a client in front
+// of the firm at all, and the other four are what that client lands on.
+const GoogleColorMark: React.FC<{ className?: string }> = ({ className }) => (
+  <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
+    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
+    <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
+    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
+  </svg>
+);
+
+// The copy is lib/bottlenecks', shared with the library's carousel; the
+// look (colour, icon) is this page's.
+const BOTTLENECK_LOOK: Record<BottleneckKey, {
+  /** The card's colour: border, glow, labels. */
+  accent: string;
+  /** The icon tile's fill. */
+  tile: string;
+  /** The pill's shimmer. */
+  ring: string;
+  icon: React.ReactNode;
+  wide?: boolean;
+}> = {
+  attention: {
+    accent: '#A3E635',
+    tile: '#16200a',
+    ring: 'conic-gradient(from 0deg at 50% 50%, #bef264, #3f6212, #bef264, #3f6212, #bef264)',
+    icon: <MetaLogo className="w-9 h-9 md:w-14 md:h-14" />,
+    wide: true,
+  },
+  impression: {
+    accent: '#60a5fa',
+    tile: '#0a1628',
+    ring: 'conic-gradient(from 0deg at 50% 50%, #60a5fa, #3b82f6, #60a5fa)',
+    icon: <Monitor className="w-9 h-9 md:w-11 md:h-11 text-[#60a5fa]" strokeWidth={2} />,
+  },
+  response: {
+    accent: '#a78bfa',
+    tile: '#1a0a28',
+    ring: 'conic-gradient(from 0deg at 50% 50%, #a78bfa, #8b5cf6, #a78bfa)',
+    icon: <Bot className="w-9 h-9 md:w-11 md:h-11 text-[#a78bfa]" strokeWidth={2} />,
+  },
+  experience: {
+    accent: '#06B6D4',
+    tile: '#0a2832',
+    ring: 'conic-gradient(from 0deg at 50% 50%, #06B6D4, #3B82F6, #8B5CF6, #06B6D4)',
+    icon: <LayoutDashboard className="w-9 h-9 md:w-11 md:h-11 text-[#06B6D4]" strokeWidth={2} />,
+  },
+  reputation: {
+    accent: '#fbbf24',
+    tile: '#1a1400',
+    ring: 'conic-gradient(from 0deg at 50% 50%, #4285F4, #34A853, #FBBC05, #EA4335, #4285F4)',
+    icon: <GoogleColorMark className="w-9 h-9 md:w-14 md:h-14" />,
+  },
+};
+const BOTTLENECKS = BOTTLENECK_COPY.map((b) => ({ ...b, ...BOTTLENECK_LOOK[b.key] }));
 
 const TransformationSection: React.FC = () => {
   return (
@@ -1062,248 +1395,81 @@ const TransformationSection: React.FC = () => {
             className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-black leading-tight mb-4"
             style={{ fontFamily: "'Syne', sans-serif", color: '#ffffff' }}
           >
-            What You{' '}
+            The 5 Places a Firm’s Growth{' '}
             <span className="bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent">
-              Actually Get
+              Gets Stuck
             </span>
           </h2>
           <p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto" style={{ color: 'rgba(255,255,255,0.6)' }}>
-            Five integrated systems, built and installed for you — not software features, but business outcomes.
+            The framework behind every {VSL_CALL_NAME}. We look at all five, find the one holding
+            your firm back, and show you how to fix it.
           </p>
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
-          {/*
-            The ads, first and full width.
-
-            Marcel offered the bottom-centred slot or the top; the top wins
-            on argument. The other four are what a client lands ON — this is
-            what puts a client in front of them at all, and it is the first
-            link in the same chain the funnel diagram draws (ad -> funnel ->
-            qualifier). An orphan fifth card at the bottom would read as an
-            afterthought; leading with it reads as the engine, then the four
-            things it feeds.
-
-            Lime rather than a fifth cool tone, and the same line and
-            verified badge as the "Campaigns built and run on Meta" chip in
-            the hero — the two Meta statements on this page are the same
-            claim, so they look like it. The mark itself stays Meta blue in
-            both, the way the Google card carries Google's own colours.
-          */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, ease: 'circOut' }}
-            className="md:col-span-2 relative rounded-2xl md:rounded-3xl overflow-hidden bg-gradient-to-br from-slate-900 to-slate-950 border border-[#A3E635]/20 p-6 md:p-8"
-          >
-            <div className="flex flex-col items-center text-center">
-              <motion.div
-                initial={{ scale: 0 }}
-                whileInView={{ scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ type: "spring", stiffness: 200, delay: 0.2 }}
-                className="mb-4 md:mb-5"
-              >
-                <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl md:rounded-3xl flex items-center justify-center bg-[#16200a] border-2 border-[#A3E635]/30"
-                  style={{ filter: 'drop-shadow(0 0 24px rgba(163, 230, 53, 0.45))' }}
+          {BOTTLENECKS.map((b, i) => (
+            <motion.div
+              key={b.title}
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.7, ease: 'circOut', delay: b.wide ? 0 : ((i - 1) % 2) * 0.1 }}
+              className={`${b.wide ? 'md:col-span-2 ' : ''}relative rounded-2xl md:rounded-3xl overflow-hidden bg-gradient-to-br from-slate-900 to-slate-950 border p-6 md:p-8`}
+              style={{ borderColor: `${b.accent}33` }}
+            >
+              <div className="flex flex-col items-center text-center">
+                <motion.div
+                  initial={{ scale: 0 }}
+                  whileInView={{ scale: 1 }}
+                  viewport={{ once: true }}
+                  transition={{ type: 'spring', stiffness: 200, delay: 0.2 }}
+                  className="mb-4 md:mb-5"
                 >
-                  <MetaLogo className="w-9 h-9 md:w-14 md:h-14" />
+                  <div
+                    className="w-16 h-16 md:w-20 md:h-20 rounded-2xl md:rounded-3xl flex items-center justify-center border-2"
+                    style={{ backgroundColor: b.tile, borderColor: `${b.accent}4d`, filter: `drop-shadow(0 0 24px ${b.accent}73)` }}
+                  >
+                    {b.icon}
+                  </div>
+                </motion.div>
+
+                <div className="relative inline-flex items-center mb-3 md:mb-4 rounded-full overflow-hidden p-[1px]">
+                  <span
+                    className="absolute inset-[-100%] animate-[shimmer_4s_linear_infinite] opacity-70"
+                    style={{ background: b.ring }}
+                  />
+                  <span className="relative z-10 inline-flex items-center px-4 py-1.5 rounded-full bg-[var(--bg-main)]">
+                    <span className="text-[10px] font-black tracking-[0.15em] uppercase" style={{ color: b.accent }}>
+                      Bottleneck {i + 1}
+                    </span>
+                  </span>
                 </div>
-              </motion.div>
 
-              {/* The hero's chip, not a lookalike — same component. */}
-              <span className="relative inline-flex rounded-full p-[1px] mb-3 md:mb-4">
-                <MetaCampaignChip />
-              </span>
+                <h3 className="text-lg md:text-2xl font-black tracking-tight mb-4 text-white">{b.title}</h3>
 
-              <h3 className="text-lg md:text-2xl font-black tracking-tight mb-2 text-white">
-                Meta Ads, Run For You
-              </h3>
-              <p className="text-xs md:text-sm max-w-xl leading-relaxed text-neutral-300">
-                We run the Meta ads that bring tax planning prospects to your calendar — and we
-                make the creative, photo and video, so you never have to film anything or
-                turn yourself into a content creator.
-              </p>
-            </div>
-          </motion.div>
-
-          {/* Card 1: Custom Website */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, ease: 'circOut' }}
-            className="relative rounded-2xl md:rounded-3xl overflow-hidden bg-gradient-to-br from-slate-900 to-slate-950 border border-[#60a5fa]/20 p-6 md:p-8"
-          >
-            <div className="flex flex-col items-center text-center">
-              <motion.div
-                initial={{ scale: 0 }}
-                whileInView={{ scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ type: "spring", stiffness: 200, delay: 0.2 }}
-                className="mb-4 md:mb-5"
-              >
-                <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl md:rounded-3xl flex items-center justify-center bg-[#0a1628] border-2 border-[#60a5fa]/30"
-                  style={{ filter: 'drop-shadow(0 0 24px rgba(96, 165, 250, 0.5))' }}
-                >
-                  <Monitor className="w-9 h-9 md:w-11 md:h-11 text-[#60a5fa]" strokeWidth={2} />
+                {/* Spans, not <p>: globals.css colours paragraphs over any
+                    text-* class. */}
+                <div className={`grid w-full gap-3 text-left ${b.wide ? 'max-w-3xl md:grid-cols-2' : 'max-w-md'}`}>
+                  <div className="rounded-xl border px-4 py-3" style={{ borderColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.02)' }}>
+                    <span className="mb-1 block text-[10px] font-black uppercase tracking-[0.15em]" style={{ color: 'rgba(255,255,255,0.45)' }}>
+                      Where it gets stuck
+                    </span>
+                    <span className="block text-xs md:text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.72)' }}>
+                      {b.stuck}
+                    </span>
+                  </div>
+                  <div className="rounded-xl border px-4 py-3" style={{ borderColor: `${b.accent}40`, backgroundColor: `${b.accent}0d` }}>
+                    <span className="mb-1 block text-[10px] font-black uppercase tracking-[0.15em]" style={{ color: b.accent }}>
+                      How we fix it
+                    </span>
+                    <span className="block text-xs md:text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.9)' }}>
+                      {b.fix}
+                    </span>
+                  </div>
                 </div>
-              </motion.div>
-
-              <div className="relative inline-flex items-center mb-3 md:mb-4 rounded-full overflow-hidden p-[1px]">
-                <span
-                  className="absolute inset-[-100%] animate-[shimmer_4s_linear_infinite] opacity-70"
-                  style={{ background: 'conic-gradient(from 0deg at 50% 50%, #60a5fa, #3b82f6, #60a5fa)' }}
-                />
-                <span className="relative z-10 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[var(--bg-main)]">
-                  <Star size={12} className="text-blue-400 fill-blue-400" />
-                  <span className="text-[10px] font-black tracking-[0.15em] uppercase text-blue-300">Premium Trust Asset</span>
-                </span>
               </div>
-
-              <h3 className="text-lg md:text-2xl font-black tracking-tight mb-2 text-white">
-                Custom Website
-              </h3>
-              <p className="text-xs md:text-sm max-w-md leading-relaxed text-neutral-300">
-                A premium, mobile-optimized website that positions you as a modern, sophisticated firm — not a template, but a trust-building asset.
-              </p>
-            </div>
-          </motion.div>
-
-          {/* Card 2: Client Dashboard & Portal */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, ease: 'circOut', delay: 0.1 }}
-            className="relative rounded-2xl md:rounded-3xl overflow-hidden bg-gradient-to-br from-slate-900 to-slate-950 border border-[#06B6D4]/20 p-6 md:p-8"
-          >
-            <div className="flex flex-col items-center text-center">
-              <motion.div
-                initial={{ scale: 0 }}
-                whileInView={{ scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ type: "spring", stiffness: 200, delay: 0.2 }}
-                className="mb-4 md:mb-5"
-              >
-                <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl md:rounded-3xl flex items-center justify-center bg-[#0a2832] border-2 border-[#06B6D4]/30"
-                  style={{ filter: 'drop-shadow(0 0 24px rgba(6, 182, 212, 0.5))' }}
-                >
-                  <LayoutDashboard className="w-9 h-9 md:w-11 md:h-11 text-[#06B6D4]" strokeWidth={2} />
-                </div>
-              </motion.div>
-
-              <div className="relative inline-flex items-center mb-3 md:mb-4 rounded-full overflow-hidden p-[1px]">
-                <span
-                  className="absolute inset-[-100%] animate-[shimmer_4s_linear_infinite] opacity-70"
-                  style={{ background: 'conic-gradient(from 0deg at 50% 50%, #06B6D4, #3B82F6, #8B5CF6, #06B6D4)' }}
-                />
-                <span className="relative z-10 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[var(--bg-main)]">
-                  <Star size={12} className="text-cyan-400 fill-cyan-400" />
-                  <span className="text-[10px] font-black tracking-[0.15em] uppercase text-cyan-300">The Centerpiece</span>
-                </span>
-              </div>
-
-              <h3 className="text-lg md:text-2xl font-black tracking-tight mb-2 text-white">
-                Client Dashboard & Portal
-              </h3>
-              <p className="text-xs md:text-sm max-w-md leading-relaxed text-neutral-300">
-                The command center your firm deserves. Invoicing, engagement letters, document collection, and secure messaging — all in one branded portal.
-              </p>
-            </div>
-          </motion.div>
-
-          {/* Card 3: AI Automations */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, ease: 'circOut', delay: 0.2 }}
-            className="relative rounded-2xl md:rounded-3xl overflow-hidden bg-gradient-to-br from-slate-900 to-slate-950 border border-[#a78bfa]/20 p-6 md:p-8"
-          >
-            <div className="flex flex-col items-center text-center">
-              <motion.div
-                initial={{ scale: 0 }}
-                whileInView={{ scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ type: "spring", stiffness: 200, delay: 0.2 }}
-                className="mb-4 md:mb-5"
-              >
-                <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl md:rounded-3xl flex items-center justify-center bg-[#1a0a28] border-2 border-[#a78bfa]/30"
-                  style={{ filter: 'drop-shadow(0 0 24px rgba(167, 139, 250, 0.5))' }}
-                >
-                  <Bot className="w-9 h-9 md:w-11 md:h-11 text-[#a78bfa]" strokeWidth={2} />
-                </div>
-              </motion.div>
-
-              <div className="relative inline-flex items-center mb-3 md:mb-4 rounded-full overflow-hidden p-[1px]">
-                <span
-                  className="absolute inset-[-100%] animate-[shimmer_4s_linear_infinite] opacity-70"
-                  style={{ background: 'conic-gradient(from 0deg at 50% 50%, #a78bfa, #8b5cf6, #a78bfa)' }}
-                />
-                <span className="relative z-10 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[var(--bg-main)]">
-                  <Star size={12} className="text-purple-400 fill-purple-400" />
-                  <span className="text-[10px] font-black tracking-[0.15em] uppercase text-purple-300">24/7 Intake Engine</span>
-                </span>
-              </div>
-
-              <h3 className="text-lg md:text-2xl font-black tracking-tight mb-2 text-white">
-                AI Automations
-              </h3>
-              <p className="text-xs md:text-sm max-w-md leading-relaxed text-neutral-300">
-                Intelligent workflows that capture leads, qualify prospects, and nurture relationships while you sleep — no manual follow-up required.
-              </p>
-            </div>
-          </motion.div>
-
-          {/* Card 4: Google Reviews */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.7, ease: 'circOut', delay: 0.3 }}
-            className="relative rounded-2xl md:rounded-3xl overflow-hidden bg-gradient-to-br from-slate-900 to-slate-950 border border-[#fbbf24]/20 p-6 md:p-8"
-          >
-            <div className="flex flex-col items-center text-center">
-              <motion.div
-                initial={{ scale: 0 }}
-                whileInView={{ scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ type: "spring", stiffness: 200, delay: 0.2 }}
-                className="mb-4 md:mb-5"
-              >
-                <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl md:rounded-3xl flex items-center justify-center bg-[#1a1400] border-2 border-[#fbbf24]/30"
-                  style={{ filter: 'drop-shadow(0 0 24px rgba(251, 191, 36, 0.5))' }}
-                >
-                  <svg className="w-9 h-9 md:w-14 md:h-14" viewBox="0 0 24 24">
-                    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
-                    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-                    <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
-                    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
-                  </svg>
-                </div>
-              </motion.div>
-
-              <div className="relative inline-flex items-center mb-3 md:mb-4 rounded-full overflow-hidden p-[1px]">
-                <span
-                  className="absolute inset-[-100%] animate-[shimmer_4s_linear_infinite] opacity-70"
-                  style={{ background: 'conic-gradient(from 0deg at 50% 50%, #4285F4, #34A853, #FBBC05, #EA4335, #4285F4)' }}
-                />
-                <span className="relative z-10 inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[var(--bg-main)]">
-                  <Star size={12} className="text-yellow-400 fill-yellow-400" />
-                  <span className="text-[10px] font-black tracking-[0.15em] uppercase text-yellow-300">Reputation Multiplier</span>
-                </span>
-              </div>
-
-              <h3 className="text-lg md:text-2xl font-black tracking-tight mb-2 text-white">
-                Google Review Engine
-              </h3>
-              <p className="text-xs md:text-sm max-w-md leading-relaxed text-neutral-300">
-                Our automated review engine routes your happiest clients to Google. Expect 3-5 extra reviews a month, which steadily amplifies your visibility on Google and makes high-net-worth prospects choose you over competitors.
-              </p>
-            </div>
-          </motion.div>
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>
@@ -1311,7 +1477,11 @@ const TransformationSection: React.FC = () => {
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
-// SECTION 3: COST OF INACTION — Agitate the Pain
+// SECTION 3: WHERE THE GROWTH IS — the planning work already in their book.
+// It was "The Cost of Doing Nothing" in alarm red, with the year-end
+// countdown under it; since 2026-12-07 (Marcel: the video is a training,
+// the call an analysis) the same four points teach rather than agitate, in
+// the page's blue, and no VSL passes showDeadline.
 // ─────────────────────────────────────────────────────────────────────────────
 const CostOfInactionSection: React.FC<{ showDeadline?: boolean }> = ({
   showDeadline = false,
@@ -1340,7 +1510,7 @@ const CostOfInactionSection: React.FC<{ showDeadline?: boolean }> = ({
 
   return (
     <section className="relative py-14 sm:py-20 md:py-28 px-4 bg-[#1a2332]">
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] rounded-full blur-[100px] bg-red-500/6 pointer-events-none" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] rounded-full blur-[100px] bg-blue-500/6 pointer-events-none" />
 
       <div className="relative z-10 max-w-3xl mx-auto">
         <motion.div
@@ -1354,11 +1524,10 @@ const CostOfInactionSection: React.FC<{ showDeadline?: boolean }> = ({
             className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-black leading-tight mb-4 sm:mb-6"
             style={{ fontFamily: "'Syne', sans-serif", color: '#ffffff' }}
           >
-            The{' '}
-            <span style={{ color: '#ef4444', filter: 'drop-shadow(0 0 12px rgba(239,68,68,0.5))' }}>
-              Cost of Doing Nothing
-            </span>{' '}
-            Is Higher Than You Think
+            The Growth Is{' '}
+            <span className="bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent">
+              Already in Your Book
+            </span>
           </h2>
           <p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto" style={{ color: 'rgba(255,255,255,0.65)' }}>
               It is not the admin. It is the planning work sitting unsold in a book you
@@ -1378,15 +1547,15 @@ const CostOfInactionSection: React.FC<{ showDeadline?: boolean }> = ({
                 transition={{ duration: 0.5, delay: i * 0.1 }}
                 className="flex items-start gap-4 rounded-xl sm:rounded-2xl border p-5 sm:p-6"
                 style={{
-                  backgroundColor: 'rgba(239,68,68,0.05)',
-                  borderColor: 'rgba(239,68,68,0.15)',
+                  backgroundColor: 'rgba(59,130,246,0.05)',
+                  borderColor: 'rgba(59,130,246,0.15)',
                 }}
               >
                 <div
                   className="flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center"
-                  style={{ backgroundColor: 'rgba(239,68,68,0.15)' }}
+                  style={{ backgroundColor: 'rgba(59,130,246,0.15)' }}
                 >
-                  <Icon size={20} style={{ color: '#f87171' }} />
+                  <Icon size={20} style={{ color: '#60a5fa' }} />
                 </div>
                 <p className="text-sm sm:text-base md:text-lg font-medium leading-relaxed" style={{ color: 'rgba(255,255,255,0.85)' }}>
                   {point.text}
@@ -1421,14 +1590,15 @@ const CostOfInactionSection: React.FC<{ showDeadline?: boolean }> = ({
 // lives in the educational library, where every booking lands (Marcel:
 // "get rid of the pricing portion on the VSL. We want to show them the
 // pricing on the library page"), so a button here goes straight to the
-// calendar. The "2 advisory clients a month" section further down still
-// names the monthly minimum and the ad budget, by Marcel's choice.
+// calendar. The "2 advisory clients a month" section further down named
+// the monthly minimum and the ad budget until 2026-12-07; no fee is on the
+// VSL now.
 // ─────────────────────────────────────────────────────────────────────────────
 const BookSection: React.FC<{ angle: string }> = ({ angle }) => (
   <section
     id={BOOK_ANCHOR}
     // Clears the fixed logo and pill (desktop) when a button scrolls here.
-    className="relative scroll-mt-4 md:scroll-mt-20 pt-10 pb-14 sm:py-16 md:py-20 px-4"
+    className="relative scroll-mt-4 md:scroll-mt-20 pt-10 pb-14 sm:pt-12 sm:pb-16 md:pb-20 px-4"
     style={{ backgroundColor: 'var(--bg-main)' }}
   >
     <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[260px] rounded-full blur-[120px] bg-emerald-500/8 pointer-events-none" />
@@ -1441,12 +1611,76 @@ const BookSection: React.FC<{ angle: string }> = ({ angle }) => (
 // ─────────────────────────────────────────────────────────────────────────────
 // SECTION 4: ROI JUSTIFICATION — The Math
 // ─────────────────────────────────────────────────────────────────────────────
+// THE MATH OF 2 (Marcel, 2026-12-07: "maybe we can show some math of that
+// ... more in alignment with my actual colors and maybe a chart"). Two
+// figures in the brand's blue on navy, no fee anywhere:
+//
+//   - Same revenue, two ways: 2 planning engagements against the returns
+//     it takes to collect the same, at the founder story's "$500 returns".
+//     Blue is the planning work; the returns are deliberately gray, the
+//     commodity the page argues against. Every mark is labelled.
+//   - Working backwards from 2: the booked calls and the calls that happen
+//     it takes to sign 2, at the ROAS calculator's average VSL benchmarks
+//     for high-income earners (lib/roas-calc), the same inputs as the
+//     library's scenarios carousel. No ad spend: the budget and our fee
+//     are in the library, before the call.
+//
+// It was green (#00D632) with three stat cards, the last one our fee.
+const RETURN_FEE = 500;
+const PLANNING_PER_MONTH = 2;
+const VSL_AVERAGE = BENCHMARKS.b2c.find((b) => b.id === 'vsl')!.grid.average;
+const MATH_OF_2 = (() => {
+  const monthly = AGENCY_ENGAGEMENT_LOW * PLANNING_PER_MONTH;
+  const held = PLANNING_PER_MONTH / (VSL_AVERAGE.close / 100);
+  const booked = held / (VSL_AVERAGE.show / 100);
+  return {
+    monthly,
+    returns: Math.round(monthly / RETURN_FEE),
+    held,
+    booked,
+    heldShown: Math.ceil(held),
+    bookedShown: Math.ceil(booked),
+  };
+})();
+const BLUE = '#3b82f6';
+const BLUE_SOFT = '#60a5fa';
+const RETURN_GRAY = '#64748b';
+
+/** "About half", "3 in 10": a rate in words, for the funnel's steps. */
+function rateWords(pct: number): string {
+  if (pct === 50) return 'About half';
+  const tenths = Math.round(pct / 10);
+  return `About ${tenths} in 10`;
+}
+
+const MathCard: React.FC<{ kicker: string; title: string; children: React.ReactNode; delay?: number }> = ({ kicker, title, children, delay = 0 }) => (
+  <motion.div
+    initial={{ opacity: 0, y: 30 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    viewport={{ once: true }}
+    transition={{ duration: 0.6, delay, ease: 'circOut' }}
+    className="relative flex flex-col rounded-2xl md:rounded-3xl border bg-gradient-to-br from-slate-900 to-slate-950 p-6 md:p-8"
+    style={{ borderColor: 'rgba(59,130,246,0.22)' }}
+  >
+    <span className="block text-[10px] md:text-xs font-black uppercase tracking-[0.15em]" style={{ color: BLUE_SOFT }}>
+      {kicker}
+    </span>
+    <span className="mt-2 block text-lg md:text-2xl font-black leading-tight tracking-tight text-white">{title}</span>
+    {children}
+  </motion.div>
+);
+
 const ROISection: React.FC = () => {
+  const m = MATH_OF_2;
+  const steps = [
+    { label: 'Booked calls', value: m.booked, shown: `about ${m.bookedShown}` },
+    { label: 'Calls that happen', value: m.held, shown: `about ${m.heldShown}`, rate: `${rateWords(VSL_AVERAGE.show)} show up` },
+    { label: 'New planning clients', value: PLANNING_PER_MONTH, shown: String(PLANNING_PER_MONTH), rate: `${rateWords(VSL_AVERAGE.close)} sign` },
+  ];
   return (
     <section className="relative py-14 sm:py-20 md:py-28 px-4" style={{ backgroundColor: 'var(--bg-main)' }}>
-      {/* Ambient background glows */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] rounded-full blur-[120px] bg-emerald-500/8 pointer-events-none" />
-      <div className="absolute bottom-0 right-0 w-[400px] h-[300px] rounded-full blur-[100px] bg-blue-500/6 pointer-events-none" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[200px] rounded-full blur-[120px] bg-blue-500/8 pointer-events-none" />
+      <div className="absolute bottom-0 right-0 w-[400px] h-[300px] rounded-full blur-[100px] bg-cyan-500/6 pointer-events-none" />
 
       <div className="relative z-10 max-w-6xl mx-auto">
         <motion.div
@@ -1461,155 +1695,156 @@ const ROISection: React.FC = () => {
             style={{ fontFamily: "'Syne', sans-serif", color: '#ffffff' }}
           >
             You only need{' '}
-            <span style={{ color: '#00D632' }}>
+            <span className="bg-gradient-to-r from-blue-400 to-cyan-400 bg-clip-text text-transparent">
               2 advisory clients
             </span>{' '}
             a month.
           </h2>
-          {/* Every figure here reads from lib/agency-offer.ts (THE
-              RETAINER), so it cannot drift from the pricing in the library or on the
-              confirmation page. The cost side is the fee AND the minimum ad
-              budget the firm pays Meta, both: leaving the ads out would
-              flatter the multiple. */}
+          {/* An illustration, labelled as one (the pitch-deck brief,
+              2026-11-20): what an engagement is worth depends on the
+              firm's own offer, fit and scope. */}
           <p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto" style={{ color: 'rgba(255,255,255,0.65)' }}>
-            {/* An illustration, labelled as one (the pitch-deck brief,
-                2026-11-20): what an engagement is worth depends on the
-                firm's own offer, fit and scope. */}
-            Two engagements collected at {usd(AGENCY_ENGAGEMENT_LOW)} is{' '}
-            <strong style={{ color: '#ffffff' }}>{usd(AGENCY_ENGAGEMENT_LOW * 2)} a month</strong>{' '}
-            against a {usd(AGENCY_RETAINER_MONTHLY)} monthly minimum to us, plus at least{' '}
-            {usd(AGENCY_MIN_AD_BUDGET)} in ads you pay Meta directly. An illustration, not a
+            Here is the math, at {usd(AGENCY_ENGAGEMENT_LOW)} an engagement. An illustration, not a
             forecast: what an engagement is worth depends on your firm&apos;s offer, the
             client&apos;s fit and the scope.
           </p>
         </motion.div>
 
-        {/* Three numbers, and they are the same sentence as the headline:
-            how many clients, what they are worth, what it costs. Every
-            figure is computed from lib/agency-offer.ts rather than typed,
-            so this grid cannot disagree with the price on the page. */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 md:gap-8 mb-10 sm:mb-14">
-          {[
-            {
-              Icon: ContactRound,
-              value: '2',
-              label: 'Advisory clients a month',
-              note: 'An illustration, not a forecast.',
-            },
-            {
-              Icon: DollarSign,
-              value: usd(AGENCY_ENGAGEMENT_LOW * 2),
-              label: 'What those two would collect',
-              note: `At ${usd(AGENCY_ENGAGEMENT_LOW)} each. Your own fees and scope set the real number.`,
-            },
-            {
-              Icon: TrendingUp,
-              value: `${Math.floor((AGENCY_ENGAGEMENT_LOW * 2) / (AGENCY_RETAINER_MONTHLY + AGENCY_MIN_AD_BUDGET))}x`,
-              label: 'Collected ÷ base monthly outlay',
-              note: `${usd(AGENCY_RETAINER_MONTHLY)} to us plus at least ${usd(AGENCY_MIN_AD_BUDGET)} in ads, paid to Meta. Before commissions, delivery and other costs; not profit.`,
-            },
-          ].map(({ Icon, value, label, note }, i) => (
-            <motion.div
-              key={label}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6, delay: i * 0.12, ease: 'circOut' }}
-              className="relative flex flex-col items-center rounded-2xl md:rounded-3xl border border-[#00D632]/20 bg-gradient-to-br from-slate-900 to-slate-950 px-5 py-8 md:px-6 md:py-10 text-center"
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 mb-6 md:mb-8">
+          {/* SAME REVENUE, TWO WAYS. A unit chart: one mark per client. */}
+          <MathCard kicker="Same revenue, two ways" title={`2 planning clients bring in what ${m.returns} returns do.`}>
+            <div className="flex flex-1 flex-col justify-center">
+            <div
+              className="mt-6 flex items-start justify-center gap-4 sm:gap-6"
+              role="img"
+              aria-label={`${PLANNING_PER_MONTH} planning engagements at ${usd(AGENCY_ENGAGEMENT_LOW)} each, or ${m.returns} tax returns at ${usd(RETURN_FEE)} each: ${usd(m.monthly)} a month either way.`}
             >
-              <div
-                className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-[#00D632]/30 bg-[#001a0d] md:h-16 md:w-16"
-                style={{ filter: 'drop-shadow(0 0 24px rgba(0, 214, 50, 0.4))' }}
-              >
-                <Icon className="h-7 w-7 text-[#00D632] md:h-8 md:w-8" strokeWidth={2} />
+              <div className="flex flex-col items-center" title={`${PLANNING_PER_MONTH} planning engagements × ${usd(AGENCY_ENGAGEMENT_LOW)}`}>
+                <div className="flex h-[75px] sm:h-[92px] items-center gap-2">
+                  {Array.from({ length: PLANNING_PER_MONTH }, (_, i) => (
+                    <span
+                      key={i}
+                      className="block h-12 w-12 sm:h-16 sm:w-16 rounded-xl"
+                      style={{ backgroundColor: BLUE, boxShadow: '0 0 24px rgba(59,130,246,0.45)' }}
+                    />
+                  ))}
+                </div>
+                <span className="mt-3 block text-center text-xs sm:text-sm font-bold text-white">{PLANNING_PER_MONTH} planning clients</span>
+                <span className="block text-center text-[11px] sm:text-xs" style={{ color: 'rgba(255,255,255,0.55)' }}>
+                  at {usd(AGENCY_ENGAGEMENT_LOW)} each
+                </span>
               </div>
-              <p
-                className="text-4xl md:text-5xl font-black leading-none"
-                style={{
-                  color: '#00D632',
-                  fontFamily: "'Syne', sans-serif",
-                  filter: 'drop-shadow(0 0 20px rgba(0, 214, 50, 0.4))',
-                }}
+
+              <span className="flex h-[75px] sm:h-[92px] items-center text-xl sm:text-2xl font-black" style={{ color: 'rgba(255,255,255,0.4)' }} aria-hidden="true">=</span>
+
+              <div className="flex flex-col items-center" title={`${m.returns} tax returns × ${usd(RETURN_FEE)}`}>
+                <div className="grid h-[75px] sm:h-[92px] grid-cols-10 content-center gap-[3px] sm:gap-1">
+                  {Array.from({ length: m.returns }, (_, i) => (
+                    <span key={i} className="block h-2.5 w-2.5 sm:h-3 sm:w-3 rounded-full" style={{ backgroundColor: RETURN_GRAY }} />
+                  ))}
+                </div>
+                <span className="mt-3 block text-center text-xs sm:text-sm font-bold text-white">{m.returns} tax returns</span>
+                <span className="block text-center text-[11px] sm:text-xs" style={{ color: 'rgba(255,255,255,0.55)' }}>
+                  at {usd(RETURN_FEE)} each
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-center">
+              <span
+                className="inline-flex items-center rounded-full border px-4 py-1.5 text-sm sm:text-base font-bold text-white"
+                style={{ borderColor: 'rgba(59,130,246,0.35)', backgroundColor: 'rgba(59,130,246,0.1)' }}
               >
-                {value}
-              </p>
-              <p className="mt-3 text-sm md:text-base font-bold text-white">{label}</p>
-              <p className="mt-1.5 text-xs md:text-sm text-white/55">{note}</p>
-            </motion.div>
-          ))}
+                {usd(m.monthly)} a month either way
+              </span>
+            </div>
+            <span className="mt-5 block text-center text-xs sm:text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.6)' }}>
+              Over a year that is {usd(m.monthly * 12)}: {PLANNING_PER_MONTH * 12} planning clients,
+              or {(m.returns * 12).toLocaleString('en-US')} returns, each with its own documents and deadline.
+            </span>
+            </div>
+          </MathCard>
+
+          {/* WORKING BACKWARDS FROM 2. One series, so one colour; every bar
+              carries its own label. */}
+          <MathCard kicker="Working backwards" title="What it takes to sign 2 a month." delay={0.1}>
+            <div
+              className="mt-6 space-y-1"
+              role="img"
+              aria-label={`At the average benchmarks, about ${m.bookedShown} booked calls, about ${m.heldShown} of them happen, and ${PLANNING_PER_MONTH} sign.`}
+            >
+              {steps.map((s, i) => (
+                <div key={s.label}>
+                  {s.rate && (
+                    <span className="flex items-center gap-2 py-1.5 pl-1 text-[11px] sm:text-xs" style={{ color: 'rgba(255,255,255,0.55)' }}>
+                      <ArrowRight size={12} className="rotate-90 shrink-0" style={{ color: BLUE_SOFT }} aria-hidden="true" />
+                      {s.rate}
+                    </span>
+                  )}
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="text-xs sm:text-sm font-bold text-white">{s.label}</span>
+                    <span className="text-sm sm:text-base font-black tabular-nums text-white">{s.shown}</span>
+                  </div>
+                  <div className="mt-1.5 h-3 sm:h-3.5 w-full rounded-full" style={{ backgroundColor: 'rgba(255,255,255,0.06)' }} title={`${s.label}: ${s.shown}`}>
+                    <motion.div
+                      initial={{ width: 0 }}
+                      whileInView={{ width: `${Math.max(4, (s.value / m.booked) * 100)}%` }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.8, delay: 0.2 + i * 0.15, ease: 'easeOut' }}
+                      className="h-full rounded-full"
+                      style={{ backgroundColor: BLUE }}
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+            <span className="mt-4 block text-[11px] sm:text-xs" style={{ color: 'rgba(255,255,255,0.45)' }}>
+              The ROAS calculator&apos;s average benchmarks: {VSL_AVERAGE.show}% of booked calls happen,{' '}
+              {VSL_AVERAGE.close}% of those sign.
+            </span>
+            <span
+              className="mt-auto block rounded-xl border px-4 py-3 text-xs sm:text-sm leading-relaxed"
+              style={{ marginTop: '1.25rem', borderColor: 'rgba(59,130,246,0.3)', backgroundColor: 'rgba(59,130,246,0.07)', color: 'rgba(255,255,255,0.88)' }}
+            >
+              Not enough booked calls, calls that never happen, calls that don&apos;t sign: wherever
+              your firm loses people in this chain is the bottleneck. Finding it is what the{' '}
+              <span className="font-bold text-white">{VSL_CALL_NAME}</span> is for.
+            </span>
+          </MathCard>
         </div>
 
-        {/* Enhanced ROI Callout with shimmer border */}
+        {/* The caveat, in the brand's blue (it was green with a shimmer). */}
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7, ease: 'circOut' }}
-          className="relative rounded-2xl md:rounded-3xl overflow-hidden p-[1.5px]"
+          className="relative rounded-2xl md:rounded-3xl border p-6 md:p-8 bg-gradient-to-br from-slate-950 via-slate-900/80 to-slate-950"
+          style={{ borderColor: 'rgba(59,130,246,0.3)' }}
         >
-          {/* Cash App Green shimmer border */}
-          <span
-            className="absolute inset-[-200%] animate-[shimmer_8s_linear_infinite] opacity-70"
-            style={{
-              background: 'conic-gradient(from 0deg at 50% 50%, #00D632, #00ff3c, #00D632, #00ff3c, #00D632)'
-            }}
-          />
-          <span
-            className="absolute inset-[-200%] animate-[shimmer_8s_linear_infinite] blur-2xl opacity-20"
-            style={{
-              background: 'conic-gradient(from 0deg at 50% 50%, #00D632, #00ff3c, #00D632, #00ff3c, #00D632)'
-            }}
-          />
-
-          <div className="relative z-10 rounded-[14px] md:rounded-[22px] p-6 md:p-10 bg-gradient-to-br from-slate-950 via-slate-900/80 to-slate-950">
-            {/* Ambient glows */}
-            <div className="absolute top-0 left-0 w-48 h-48 blur-[80px] rounded-full pointer-events-none"
-              style={{ backgroundColor: 'rgba(0, 214, 50, 0.1)' }}
-            />
-            <div className="absolute bottom-0 right-0 w-48 h-48 blur-[80px] rounded-full pointer-events-none"
-              style={{ backgroundColor: 'rgba(0, 214, 50, 0.08)' }}
-            />
-
-            <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center gap-4 md:gap-6">
-              {/* Icon badge */}
-              <motion.div
-                initial={{ scale: 0, rotate: -180 }}
-                whileInView={{ scale: 1, rotate: 0 }}
-                viewport={{ once: true }}
-                transition={{ type: "spring", stiffness: 200, delay: 0.2 }}
-                className="flex-shrink-0"
+          <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center gap-4 md:gap-6">
+            <div className="flex-shrink-0">
+              <div
+                className="w-14 h-14 md:w-16 md:h-16 rounded-2xl flex items-center justify-center border-2 bg-[#0a1628]"
+                style={{ borderColor: 'rgba(59,130,246,0.35)', filter: 'drop-shadow(0 0 20px rgba(59,130,246,0.4))' }}
               >
-                <div className="w-16 h-16 md:w-20 md:h-20 rounded-2xl md:rounded-3xl flex items-center justify-center bg-[#001a0d] border-2 border-[#00D632]/30"
-                  style={{ filter: 'drop-shadow(0 0 24px rgba(0, 214, 50, 0.4))' }}
-                >
-                  <DollarSign className="w-9 h-9 md:w-11 md:h-11 text-[#00D632]" strokeWidth={2.5} />
-                </div>
-              </motion.div>
-
-              {/* Text content */}
-              <div className="flex-1">
-                <p className="text-xs md:text-sm font-black tracking-[0.1em] uppercase mb-2"
-                  style={{ color: '#00D632' }}
-                >
-                  ROI Reality Check
-                </p>
-                <p className="text-sm md:text-base lg:text-lg leading-relaxed text-neutral-200">
-                  Planning engagements are often priced from{' '}
-                  <span className="font-bold text-white">{usd(AGENCY_ENGAGEMENT_LOW)}</span>{' '}
-                  to{' '}
-                  <span className="font-bold text-white">{usd(AGENCY_ENGAGEMENT_HIGH)}</span>,
-                  depending on your firm&apos;s established offer, the client&apos;s fit and the
-                  scope. It is not a guaranteed value per appointment. If{' '}
-                  <span className="font-bold text-white">2 a month</span> are collected at{' '}
-                  {usd(AGENCY_ENGAGEMENT_LOW)}, the{' '}
-                  <span className="font-bold" style={{ color: '#00D632' }}>
-                    {usd(AGENCY_ENGAGEMENT_LOW * 2)}
-                  </span>{' '}
-                  covers the {usd(AGENCY_RETAINER_MONTHLY + AGENCY_MIN_AD_BUDGET)} base monthly outlay,
-                  before commissions, delivery and your other costs. Appointment volume, attendance,
-                  sales conversion and collection timing vary.
-                </p>
+                <DollarSign className="w-8 h-8 md:w-9 md:h-9" style={{ color: BLUE_SOFT }} strokeWidth={2.5} />
               </div>
+            </div>
+            <div className="flex-1">
+              <p className="text-xs md:text-sm font-black tracking-[0.1em] uppercase mb-2" style={{ color: BLUE_SOFT }}>
+                Run it with your own numbers
+              </p>
+              <p className="text-sm md:text-base lg:text-lg leading-relaxed" style={{ color: 'rgba(255,255,255,0.85)' }}>
+                Planning engagements are often priced from{' '}
+                <span className="font-bold text-white">{usd(AGENCY_ENGAGEMENT_LOW)}</span> to{' '}
+                <span className="font-bold text-white">{usd(AGENCY_ENGAGEMENT_HIGH)}</span>, depending on
+                your firm&apos;s established offer, the client&apos;s fit and the scope. It is not a
+                guaranteed value per appointment. On your{' '}
+                <span className="font-bold text-white">{VSL_CALL_NAME}</span> we run this with your own
+                fees and capacity, and what it would take to get there. Appointment volume,
+                attendance, sales conversion and collection timing vary.
+              </p>
             </div>
           </div>
         </motion.div>
@@ -1617,7 +1852,6 @@ const ROISection: React.FC = () => {
     </section>
   );
 };
-
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SECTION 6: FOUNDER STORY — Origin + Trust
@@ -1728,7 +1962,7 @@ const DEFAULT_FAQ = [
   },
   {
     q: 'Is there a high-pressure sales pitch on the call?',
-    a: 'Absolutely not. The strategy call is a genuine audit of your current systems. We\'ll identify gaps, show you what\'s possible, and give you a custom roadmap. If it\'s a fit, great. If not, you still walk away with actionable insights.',
+    a: `No. The call is a ${VSL_CALL_NAME}: we look at how new clients find your firm today, pinpoint what's holding growth back, and show you how to fix it. If we're the right people to help, we'll show you how we would. If not, you still leave knowing exactly where the bottleneck is.`,
   },
 ];
 
@@ -1818,7 +2052,8 @@ const FAQSection: React.FC<{ variant?: string }> = ({ variant = 'A' }) => {
         >
           <BookCta />
           <p className="mt-3 text-xs sm:text-sm font-medium" style={{ color: 'rgba(255,255,255,0.5)' }}>
-            Built for CPA firms doing {VSL_AUDIENCE_REVENUE} a year. No high-pressure pitch.
+            Built for CPA firms doing {VSL_AUDIENCE_REVENUE} a year.{' '}
+            <span className="inline-block">Analysis first, no high-pressure pitch.</span>
           </p>
         </motion.div>
       </div>
@@ -1996,7 +2231,7 @@ const StickyCTA: React.FC = () => {
               className="hidden sm:block text-sm md:text-base font-semibold"
               style={{ color: 'rgba(255,255,255,0.7)' }}
             >
-              Ready to modernize your firm?
+              What’s holding your firm’s growth back?
             </p>
             <BookCta size="bar" />
           </div>
@@ -2011,6 +2246,20 @@ const StickyCTA: React.FC = () => {
 // ─────────────────────────────────────────────────────────────────────────────
 interface VslFunnelProps {
   headline?: React.ReactNode;
+  /**
+   * A line over the headline, inside the h1 in a smaller face. Nothing
+   * unless a page passes it; /better-clients: "The last training you'll
+   * ever have to watch" (Marcel, 2026-12-08).
+   */
+  kicker?: React.ReactNode;
+  /** The headline a size smaller (Marcel, 2026-12-08: "not too large of a headline"). */
+  compactHeadline?: boolean;
+  /**
+   * The audience line ("For CPA firm owners doing $1M–$5M+ a year") under
+   * the Book button instead of over the headline. /better-clients (Marcel,
+   * 2026-12-08), where the kicker opens the page.
+   */
+  audienceUnderCta?: boolean;
   /**
    * ReactNode, not string, so a subheadline can colour a figure the way
    * the headline does. Every existing caller passes a plain string and
@@ -2039,6 +2288,8 @@ interface VslFunnelProps {
    * MuxPlayer for why this is not left to Mux.
    */
   posterTime?: number;
+  /** A designed thumbnail before play: see HeroProps.poster. */
+  poster?: string;
   /**
    * Which VSL this is ('agency', 'systems', 'acquisition', 'better-clients').
    * Rides on every booking from this page's calendar as Cal metadata, so the
@@ -2052,6 +2303,31 @@ interface VslFunnelProps {
    */
   showFaq?: boolean;
   /**
+   * The words before the revenue range in the audience line over the
+   * headline. "For CPA firm owners doing" unless a page says otherwise;
+   * /better-clients says it is a free training there (Marcel, 2026-12-07).
+   */
+  audienceLead?: string;
+  /**
+   * The red bar across the very top, with this as its sentence. Off unless
+   * a page passes it; /better-clients brings it back (Marcel, 2026-12-07).
+   */
+  urgencyBanner?: React.ReactNode;
+  /** The bar's colour: red (the default) or blue (DeadlineBanner's TONES). */
+  bannerTone?: 'red' | 'blue';
+  /** The bar's "N days to get built" chip; on unless a page turns it off. */
+  bannerCountdown?: boolean;
+  /** The video only plays forward: see HeroProps.lockSeek. */
+  lockSeek?: boolean;
+  /** The Book button in green: see HeroProps.greenCta. */
+  greenCta?: boolean;
+  /** The video's length in seconds (lockSeek's sections list). */
+  videoSeconds?: number;
+  /** The small print under the hero's Book button: see HeroProps.ctaNote. */
+  ctaNote?: React.ReactNode;
+  /** The Meta chip under the Book button: see HeroProps.metaChipUnderCta. */
+  metaChipUnderCta?: boolean;
+  /**
    * The December 31 deadline, explained inside "The Cost of Doing Nothing".
    * It used to put a bar above the hero too; that bar and the "spots left"
    * pill came off every VSL on 2026-11-19 (Marcel), and only this card in
@@ -2060,7 +2336,7 @@ interface VslFunnelProps {
   deadlineUrgency?: boolean;
 }
 
-const VslFunnel: React.FC<VslFunnelProps> = ({ headline, subheadline, variant = 'A', muxPlaybackId, videoTitle, eyebrowText, eyebrowIcon, eyebrowTone, showHiddenDrain, showExitIntent = true, angle, metaChip, showEyebrow = true, showFaq = true, deadlineUrgency = false, posterTime = 0 }) => {
+const VslFunnel: React.FC<VslFunnelProps> = ({ headline, kicker, compactHeadline, audienceUnderCta, subheadline, variant = 'A', muxPlaybackId, videoTitle, eyebrowText, eyebrowIcon, eyebrowTone, showHiddenDrain, showExitIntent = true, angle, metaChip, showEyebrow = true, showFaq = true, deadlineUrgency = false, posterTime = 0, poster, audienceLead, urgencyBanner, bannerTone, bannerCountdown = true, lockSeek, greenCta, videoSeconds, ctaNote, metaChipUnderCta }) => {
   useEffect(() => {
     trackMetaEvent('ViewContent', {
       content_name: `VSL Funnel Landing Page (Variant ${variant})`,
@@ -2069,10 +2345,11 @@ const VslFunnel: React.FC<VslFunnelProps> = ({ headline, subheadline, variant = 
   }, [variant]);
 
   return (
-    <div className="min-h-screen pb-[5.5rem] sm:pb-16">
+    <div className="min-h-screen">
       {/*
-        NO DEADLINE BAR AND NO "SPOTS LEFT" PILL (Marcel, 2026-11-19). Both
-        came off every VSL: the page leads with the headline. The deadline
+        NO DEADLINE BAR AND NO "SPOTS LEFT" PILL BY DEFAULT (Marcel,
+        2026-11-19): the page leads with the headline. /better-clients turns
+        the bar back on (urgencyBanner, 2026-12-07); the pill stays off. The deadline
         argument stays where it is explained, in "The Cost of Doing Nothing"
         (deadlineUrgency). UrgencyPill and DeadlineBanner still exist for
         the pages that use them (/accelerator/next mounts the pill).
@@ -2082,35 +2359,47 @@ const VslFunnel: React.FC<VslFunnelProps> = ({ headline, subheadline, variant = 
         than a conditional render: a width check in JS either flashes or
         mismatches on the first pixels after hydration.
       */}
-      <div className="hidden md:block">
-        <StaticLogo />
-      </div>
-      <HeroSection headline={headline} subheadline={subheadline} muxPlaybackId={muxPlaybackId} videoTitle={videoTitle} eyebrowText={eyebrowText} eyebrowIcon={eyebrowIcon} eyebrowTone={eyebrowTone} showHiddenDrain={showHiddenDrain} metaChip={metaChip} showEyebrow={showEyebrow} posterTime={posterTime} />
       {/*
-        THE ORDER (Marcel, 2026-11-19): the hero; a short proof and system
-        preview; then #book, the calendar (the price above it moved to the
-        educational library on 2026-12-01).
-        Everything after #book is for whoever keeps reading, and each part
-        ends on the same button back up to it.
+        The bar came back on /better-clients only (Marcel, 2026-12-07), as
+        a prop, so the other pages stay as they are. It is in flow at the
+        very top; the fixed logo drops below it. The spots pill was tried
+        with it the same day and dropped.
       */}
-      <TrustBar />
-      <TransformationSection />
-      <SectionCta className="pb-14 sm:pb-20" />
-      <BookSection angle={angle} />
-      <CostOfInactionSection showDeadline={deadlineUrgency} />
-      <ROISection />
-      <SectionCta className="pb-14 sm:pb-20" />
-      <FounderStorySection />
-      <SectionCta className="py-14 sm:py-20" />
-      {showFaq && <FAQSection variant={variant} />}
+      {urgencyBanner && (
+        <DeadlineBanner chipFromSm tone={bannerTone} countdown={bannerCountdown}>
+          {urgencyBanner}
+        </DeadlineBanner>
+      )}
+      <div className="hidden md:block">
+        <StaticLogo belowBanner={!!urgencyBanner} />
+      </div>
+      <HeroSection headline={headline} kicker={kicker} compactHeadline={compactHeadline} audienceUnderCta={audienceUnderCta} subheadline={subheadline} muxPlaybackId={muxPlaybackId} videoTitle={videoTitle} eyebrowText={eyebrowText} eyebrowIcon={eyebrowIcon} eyebrowTone={eyebrowTone} showHiddenDrain={showHiddenDrain} metaChip={metaChip} showEyebrow={showEyebrow} posterTime={posterTime} poster={poster} audienceLead={audienceLead} hasBanner={!!urgencyBanner} lockSeek={lockSeek} greenCta={greenCta} videoSeconds={videoSeconds} ctaNote={ctaNote} metaChipUnderCta={metaChipUnderCta} />
       {/*
-        Last thing on the page, above the sticky bar. These pages suppress
-        the site Footer, so without this there is no disclaimer, no privacy
-        link and no copyright anywhere on an ad destination that quotes
-        money figures.
+        THE TRAINING, THEN THE CALENDAR, AND NOTHING ELSE (Marcel,
+        2026-12-07: "It should only be the training and then the booking
+        for the calendar. On the educational content page they get
+        everything"). Every section that used to follow is in the
+        educational library every booking lands on, before the call:
+          - the five bottlenecks / What You Get -> the-system, website, portal
+          - "The Growth Is Already in Your Book" -> tax-planning-first,
+            ad-filers-not-planners
+          - "You only need 2 advisory clients" -> ad-spend-scenarios,
+            the-math, see-the-math
+          - the year-end deadline -> wait-for-tax-season, january
+        The founder story is the one piece the library does not have yet.
+        Their components (TransformationSection, CostOfInactionSection,
+        ROISection, FounderStorySection, SectionCta, StickyCTA, FAQSection)
+        stay in this file, unrendered, so any of them can come back or
+        move. No sticky bar either: with the calendar straight under the
+        video there is nothing for it to bring anyone back to.
+      */}
+      <BookSection angle={angle} />
+      {/*
+        Last thing on the page. These pages suppress the site Footer, so
+        without this there is no disclaimer, no privacy link and no
+        copyright anywhere on an ad destination that quotes money figures.
       */}
       <VslDisclaimer />
-      <StickyCTA />
       {showExitIntent && <ExitIntentPopup />}
     </div>
   );

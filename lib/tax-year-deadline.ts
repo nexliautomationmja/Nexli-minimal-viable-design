@@ -56,6 +56,19 @@ export function filingYear(now: Date = new Date()): number {
 }
 
 /**
+ * The weeks before filing season: 1 November to 14 January. The one stretch
+ * of the year when "watch this before tax season, or it waits until May" is
+ * true: near enough to be the reason to act today, still ahead of the
+ * January crush, after which a firm can't take on anything new until the
+ * April deadline has passed. /better-clients' top bar shows only then
+ * (Marcel, 2026-12-08), so it switches itself off instead of going stale.
+ */
+export function isBeforeFilingSeason(now: Date = new Date()): boolean {
+  const { month, day } = civilDate(now);
+  return month === 11 || month === 12 || (month === 1 && day < 15);
+}
+
+/**
  * Is the deadline close enough to be the reason to act today?
  *
  * 120 days puts the switch at about 2 September. Outside the window the
