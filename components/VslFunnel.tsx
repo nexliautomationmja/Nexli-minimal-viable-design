@@ -225,6 +225,8 @@ interface HeroProps {
    * who we are, 2026-12-08).
    */
   ctaNote?: React.ReactNode;
+  /** Right under the Book button (Better Clients' value stack, trial 2026-12-11). */
+  valueStack?: React.ReactNode;
   /**
    * The Meta chip under the audience line, below the Book button, instead
    * of over the headline (/better-clients, Marcel, 2026-12-08: seen, but
@@ -350,7 +352,7 @@ function useVideoFit(hasSections = false) {
   return { markerRef, ...fit };
 }
 
-const HeroSection: React.FC<HeroProps> = ({ headline, kicker, compactHeadline = false, audienceUnderCta = false, subheadline, muxPlaybackId, videoTitle, eyebrowText = 'Built Exclusively for Established CPA Firms', eyebrowIcon: EyebrowIcon = Shield, eyebrowTone = 'blue', showHiddenDrain = true, metaChip = false, showEyebrow = true, hasBanner = false, posterTime = 0, poster, audienceLead = 'For CPA firm owners doing', lockSeek = false, greenCta = false, videoSeconds, ctaNote, metaChipUnderCta = false }) => {
+const HeroSection: React.FC<HeroProps> = ({ headline, kicker, compactHeadline = false, audienceUnderCta = false, subheadline, muxPlaybackId, videoTitle, eyebrowText = 'Built Exclusively for Established CPA Firms', eyebrowIcon: EyebrowIcon = Shield, eyebrowTone = 'blue', showHiddenDrain = true, metaChip = false, showEyebrow = true, hasBanner = false, posterTime = 0, poster, audienceLead = 'For CPA firm owners doing', lockSeek = false, greenCta = false, videoSeconds, ctaNote, metaChipUnderCta = false, valueStack }) => {
   const eyebrow = EYEBROW_TONES[eyebrowTone] ?? EYEBROW_TONES.blue;
   // This cut's chapters, if it has any (VSL_CHAPTERS, by playback id).
   // A locked video shows them as sections it does not let you jump to
@@ -879,6 +881,8 @@ const HeroSection: React.FC<HeroProps> = ({ headline, kicker, compactHeadline = 
           )}
 
           <BookCta green={greenCta} />
+
+          {valueStack}
 
           {audienceUnderCta && <div className="mt-4">{audienceLine}</div>}
 
@@ -2222,6 +2226,8 @@ interface VslFunnelProps {
   videoSeconds?: number;
   /** The small print under the hero's Book button: see HeroProps.ctaNote. */
   ctaNote?: React.ReactNode;
+  /** Right under the Book button (Better Clients' value stack, trial 2026-12-11). */
+  valueStack?: React.ReactNode;
   /** The Meta chip under the Book button: see HeroProps.metaChipUnderCta. */
   metaChipUnderCta?: boolean;
   /**
@@ -2233,7 +2239,7 @@ interface VslFunnelProps {
   deadlineUrgency?: boolean;
 }
 
-const VslFunnel: React.FC<VslFunnelProps> = ({ headline, kicker, compactHeadline, audienceUnderCta, subheadline, variant = 'A', muxPlaybackId, videoTitle, eyebrowText, eyebrowIcon, eyebrowTone, showHiddenDrain, showExitIntent = true, angle, metaChip, showEyebrow = true, showFaq = true, deadlineUrgency = false, posterTime = 0, poster, audienceLead, urgencyBanner, bannerTone, bannerCountdown = true, lockSeek, greenCta, videoSeconds, ctaNote, metaChipUnderCta }) => {
+const VslFunnel: React.FC<VslFunnelProps> = ({ headline, kicker, compactHeadline, audienceUnderCta, subheadline, variant = 'A', muxPlaybackId, videoTitle, eyebrowText, eyebrowIcon, eyebrowTone, showHiddenDrain, showExitIntent = true, angle, metaChip, showEyebrow = true, showFaq = true, deadlineUrgency = false, posterTime = 0, poster, audienceLead, urgencyBanner, bannerTone, bannerCountdown = true, lockSeek, greenCta, videoSeconds, ctaNote, metaChipUnderCta, valueStack }) => {
   useEffect(() => {
     trackMetaEvent('ViewContent', {
       content_name: `VSL Funnel Landing Page (Variant ${variant})`,
@@ -2270,7 +2276,7 @@ const VslFunnel: React.FC<VslFunnelProps> = ({ headline, kicker, compactHeadline
       <div className="hidden md:block">
         <StaticLogo belowBanner={!!urgencyBanner} />
       </div>
-      <HeroSection headline={headline} kicker={kicker} compactHeadline={compactHeadline} audienceUnderCta={audienceUnderCta} subheadline={subheadline} muxPlaybackId={muxPlaybackId} videoTitle={videoTitle} eyebrowText={eyebrowText} eyebrowIcon={eyebrowIcon} eyebrowTone={eyebrowTone} showHiddenDrain={showHiddenDrain} metaChip={metaChip} showEyebrow={showEyebrow} posterTime={posterTime} poster={poster} audienceLead={audienceLead} hasBanner={!!urgencyBanner} lockSeek={lockSeek} greenCta={greenCta} videoSeconds={videoSeconds} ctaNote={ctaNote} metaChipUnderCta={metaChipUnderCta} />
+      <HeroSection headline={headline} kicker={kicker} compactHeadline={compactHeadline} audienceUnderCta={audienceUnderCta} subheadline={subheadline} muxPlaybackId={muxPlaybackId} videoTitle={videoTitle} eyebrowText={eyebrowText} eyebrowIcon={eyebrowIcon} eyebrowTone={eyebrowTone} showHiddenDrain={showHiddenDrain} metaChip={metaChip} showEyebrow={showEyebrow} posterTime={posterTime} poster={poster} audienceLead={audienceLead} hasBanner={!!urgencyBanner} lockSeek={lockSeek} greenCta={greenCta} videoSeconds={videoSeconds} ctaNote={ctaNote} metaChipUnderCta={metaChipUnderCta} valueStack={valueStack} />
       {/*
         THE TRAINING, THEN THE CALENDAR, AND NOTHING ELSE (Marcel,
         2026-12-07: "It should only be the training and then the booking
