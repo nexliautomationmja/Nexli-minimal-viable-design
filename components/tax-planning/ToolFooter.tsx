@@ -15,7 +15,7 @@ export const NEXLI_CREDIT_URL = 'https://www.nexli.net/?utm_source=tax-planning-
 
 function List({ title, items, icon }: { title: string; items: readonly string[]; icon: 'x' | 'check' | 'minus' }) {
   const Icon = icon === 'x' ? X : icon === 'check' ? Check : Minus;
-  const tone = icon === 'x' ? 'text-rose-300' : icon === 'check' ? 'text-cyan-300' : 'text-white/40';
+  const tone = icon === 'x' ? 'text-rose-300' : icon === 'check' ? 'text-cyan-300' : 'text-white/55';
   return (
     <div className="rounded-2xl border border-white/10 bg-white/[0.025] p-5">
       <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/70">{title}</div>
@@ -49,7 +49,7 @@ export default function ToolFooter({
         <List title="What it leaves out" items={NOT_CONSIDERED} icon="minus" />
       </div>
 
-      <div className="mt-6 max-w-4xl text-xs leading-relaxed text-white/45">
+      <div className="mt-6 max-w-4xl text-xs leading-relaxed text-white/55">
         An estimate for illustration. It is not tax advice, not a tax return and not a promise of any result. It uses
         {` ${year}`} federal tax figures (checked {CHECKED_ON}) and approximate state rates, and it can be wrong for your
         situation. Nothing you enter leaves this browser. {firm} confirms every number before anything is filed.
@@ -60,7 +60,7 @@ export default function ToolFooter({
           href={NEXLI_CREDIT_URL}
           target="_blank"
           rel="noopener"
-          className="text-xs font-semibold text-white/40 transition-colors hover:text-white/70"
+          className="text-xs font-semibold text-white/55 transition-colors hover:text-white/70"
         >
           Powered by <span className="font-black tracking-tight text-white/60">Nexli</span>
         </a>
@@ -68,7 +68,7 @@ export default function ToolFooter({
           <button
             type="button"
             onClick={onSettings}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/35 transition-colors hover:text-white/70"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/55 transition-colors hover:text-white/70"
           >
             <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />
             Firm settings

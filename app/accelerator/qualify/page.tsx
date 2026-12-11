@@ -38,7 +38,7 @@ const OUTFIT: CSSProperties = {
 
 export default function AcceleratorQualifyPage() {
   return (
-    <main className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#0a0f1c' }}>
+    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#0a0f1c' }}>
       <FunnelLogo />
 
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -102,6 +102,6 @@ export default function AcceleratorQualifyPage() {
           footnote="Five questions. About a minute. The guide is free either way."
         />
       </section>
-    </main>
+    </div>
   );
 }

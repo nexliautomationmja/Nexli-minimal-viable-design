@@ -87,7 +87,7 @@ export default async function AdvisoryOfferPage({
   // for a verdict nobody reached.
   const notAFit = lead?.funnelPath === 'not-a-fit' ? reasonFor(lead) : null;
 
-  // The client owns <main> and the ambient glow so it can run the benchmark's
+  // The client owns the page wrapper and the ambient glow so it can run the benchmark's
   // section rhythm; this is just the canvas. Note there is no overflow-hidden:
   // the old wrapper only had it to contain a blur blob, and an overflow
   // ancestor combined with globals.css's scroll-behavior: smooth breaks

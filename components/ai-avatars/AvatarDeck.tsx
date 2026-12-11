@@ -172,7 +172,7 @@ function ExplainerCard({ video }: { video: NonNullable<typeof DANIELA_PAGE_VIDEO
       </div>
       <p className="mt-3 text-center text-sm leading-snug" style={{ color: MUTED }}>
         <span className="font-bold text-white">Daniela</span>, Nexli&apos;s own AI avatar, on why your firm needs one
-        of its own. <span className="whitespace-nowrap text-white/45">{video.seconds} sec</span>
+        of its own. <span className="whitespace-nowrap text-white/55">{video.seconds} sec</span>
       </p>
     </div>
   );
@@ -214,7 +214,7 @@ function CoverSlide({
             <div className="flex flex-col gap-3">
               <a
                 href="#library"
-                className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 px-6 py-3 text-sm font-bold text-white no-underline shadow-xl shadow-blue-600/25 transition-transform hover:scale-[1.02] sm:text-base"
+                className="group inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-blue-600 to-cyan-700 px-6 py-3 text-sm font-bold text-white no-underline shadow-xl shadow-blue-600/25 transition-transform hover:scale-[1.02] sm:text-base"
               >
                 <Play className="h-4 w-4 fill-white" aria-hidden="true" />
                 Meet the cast
@@ -313,7 +313,7 @@ function RecycledAd({ firm, initials, you = false }: { firm: string; initials: s
           </span>
         )}
         <UserRound className="h-9 w-9 text-white/25 sm:h-12 sm:w-12" strokeWidth={1.2} aria-hidden="true" />
-        <span className="mt-1 px-1 text-center text-[7px] font-bold uppercase tracking-[0.14em] text-white/35 sm:text-[8px]">
+        <span className="mt-1 px-1 text-center text-[7px] font-bold uppercase tracking-[0.14em] text-white/55 sm:text-[8px]">
           Same stock video
         </span>
       </div>
@@ -696,7 +696,7 @@ function LibrarySection({ library }: { library: CardAvatar[] }) {
                           : 'border-white/10 bg-white/[0.03] text-white/60 hover:text-white'
                       }`}
                     >
-                      {t.label} <span className="opacity-60">{count(t.key)}</span>
+                      {t.label} <span className={active ? 'opacity-70' : ''}>{count(t.key)}</span>
                     </button>
                   );
                 })}
@@ -791,7 +791,7 @@ function CloseSlide({ ctaHref }: { ctaHref: string }) {
       <Reveal delay={0.08}>
         <Link
           href={ctaHref}
-          className="group mt-8 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 px-7 py-3.5 text-sm font-bold text-white no-underline shadow-xl shadow-blue-600/25 transition-transform hover:scale-[1.02] sm:text-base"
+          className="group mt-8 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-cyan-700 px-7 py-3.5 text-sm font-bold text-white no-underline shadow-xl shadow-blue-600/25 transition-transform hover:scale-[1.02] sm:text-base"
         >
           See how the system works
           <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
@@ -853,7 +853,7 @@ export default function AvatarDeck({ daniela, library, firmSpots, ctaHref }: Ava
   // room for the bar along the bottom (reading mode).
   const bookingState = useBookingState();
   const target = useRef(0);
-  const scroller = useRef<HTMLElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
 
   const goTo = useCallback((i: number, smooth = true) => {
     const els = slideEls(scroller.current);
@@ -961,7 +961,7 @@ export default function AvatarDeck({ daniela, library, firmSpots, ctaHref }: Ava
   return (
     <MotionConfig reducedMotion="user">
       <style>{DECK_CSS}</style>
-      <main
+      <div
         ref={scroller}
         className="deck-scroller relative overflow-x-hidden text-white"
         style={{
@@ -1021,7 +1021,7 @@ export default function AvatarDeck({ daniela, library, firmSpots, ctaHref }: Ava
                 </button>
               ))}
             </nav>
-            <div className="pointer-events-none fixed bottom-6 right-8 z-[100] text-xs font-semibold tabular-nums tracking-[0.12em] text-white/45">
+            <div className="pointer-events-none fixed bottom-6 right-8 z-[100] text-xs font-semibold tabular-nums tracking-[0.12em] text-white/55">
               <span className="text-white/85">{pad(current + 1)}</span> / {pad(slides.length)}
             </div>
           </>
@@ -1035,7 +1035,7 @@ export default function AvatarDeck({ daniela, library, firmSpots, ctaHref }: Ava
         ) : (
           <BookAgainCta variant="bar" />
         )}
-      </main>
+      </div>
     </MotionConfig>
   );
 }

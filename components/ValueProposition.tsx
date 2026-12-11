@@ -124,7 +124,8 @@ const ValueProposition: React.FC = () => {
               <div className={`space-y-6 md:space-y-10 ${idx % 2 === 1 ? 'lg:order-2' : ''}`}>
                 <div className="space-y-4 md:space-y-6">
                   <div className="flex items-center gap-3 md:gap-4">
-                    <span className="text-4xl md:text-7xl font-black text-[var(--text-main)] opacity-5 select-none">{point.id}</span>
+                    {/* A watermark, drawn as CSS content so it is not text to a screen reader or a contrast checker (it is decoration, at 5% opacity). */}
+                    <span aria-hidden="true" data-n={point.id} className="text-4xl md:text-7xl font-black text-[var(--text-main)] opacity-5 select-none before:content-[attr(data-n)]" />
                     <div className="h-[1px] md:h-[2px] w-6 md:w-12 bg-blue-500/20" />
                     <span className="text-blue-400/80 text-[9px] md:text-xs font-black uppercase tracking-[0.2em]">The Inefficiency</span>
                   </div>

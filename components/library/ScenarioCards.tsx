@@ -175,7 +175,7 @@ function Title({ text, size = '7.6cqw' }: { text: string; size?: string }) {
 
 function Foot({ children }: { children?: ReactNode }) {
   return (
-    <span className="flex items-center justify-between text-white/35" style={{ fontSize: '2.7cqw', gap: '3cqw' }}>
+    <span className="flex items-center justify-between text-white/55" style={{ fontSize: '2.7cqw', gap: '3cqw' }}>
       <span>nexli.net</span>
       {children}
     </span>
@@ -185,7 +185,7 @@ function Foot({ children }: { children?: ReactNode }) {
 function Picker({ card, spend, setSpend }: { card: ScenarioCard; spend: number; setSpend: (s: number) => void }) {
   return (
     <span className="block">
-      <span className="block font-bold uppercase text-white/45" style={{ fontSize: '2.5cqw', letterSpacing: '0.14em' }}>
+      <span className="block font-bold uppercase text-white/55" style={{ fontSize: '2.5cqw', letterSpacing: '0.14em' }}>
         Your ad spend a month
       </span>
       <span
@@ -282,7 +282,7 @@ function Step({ label, sub, value, pct, color, on }: { label: string; sub: strin
         <span className="block font-bold text-white/85" style={{ fontSize: '3.3cqw' }}>
           {label}
         </span>
-        <span className="block text-white/45" style={{ fontSize: '2.6cqw', marginTop: '0.5cqw' }}>
+        <span className="block text-white/55" style={{ fontSize: '2.6cqw', marginTop: '0.5cqw' }}>
           {sub}
         </span>
       </span>
@@ -450,7 +450,7 @@ function Ramp({ card, on }: ViewProps) {
             </span>
             <span className="mt-[1.4cqw] flex" style={{ padding: '0 2.4cqw', gap: '2.6cqw' }}>
               {RAMP.map((_, i) => (
-                <span key={i} className="flex-1 text-center tabular-nums text-white/45" style={{ fontSize: '2.5cqw' }}>
+                <span key={i} className="flex-1 text-center tabular-nums text-white/55" style={{ fontSize: '2.5cqw' }}>
                   {i + 1}
                 </span>
               ))}
@@ -496,7 +496,7 @@ function Compare({ card, spend, setSpend }: ViewProps) {
                   aria-label={`${usd(r.spend)} a month`}
                   onClick={() => setSpend(r.spend)}
                   className={`rounded-t-[2.6cqw] font-black tabular-nums transition-colors [-webkit-tap-highlight-color:transparent] focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-300 ${
-                    on ? 'bg-white/[0.1] text-white' : 'text-white/45 hover:text-white/80'
+                    on ? 'bg-white/[0.1] text-white' : 'text-white/55 hover:text-white/80'
                   }`}
                   style={{ fontSize: '3.8cqw', padding: '2cqw 0 1.6cqw', lineHeight: 1.1 }}
                 >
@@ -564,7 +564,7 @@ function Assumptions({ card }: ViewProps) {
           <span className="mt-[3.6cqw] grid rounded-[2.6cqw] border border-white/10 bg-white/[0.04]" style={{ gridTemplateColumns: '25cqw repeat(3, minmax(0, 1fr))', padding: '0.8cqw 2.4cqw' }}>
             <span />
             {cols.map((h) => (
-              <span key={h} className="text-center font-bold uppercase text-white/45" style={{ fontSize: '2.3cqw', letterSpacing: '0.08em', padding: '1.8cqw 0', lineHeight: 1.2 }}>
+              <span key={h} className="text-center font-bold uppercase text-white/55" style={{ fontSize: '2.3cqw', letterSpacing: '0.08em', padding: '1.8cqw 0', lineHeight: 1.2 }}>
                 {h}
               </span>
             ))}

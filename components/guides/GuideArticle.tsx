@@ -18,14 +18,21 @@ export const formatGuideDate = (iso: string) =>
 
 function Table({ table }: { table: GuideTable }) {
   return (
-    <div className="mt-6 overflow-x-auto rounded-xl border border-[var(--glass-border)]">
+    // Focusable so a keyboard user can scroll it sideways on a phone (WCAG 2.1.1).
+    <div
+      tabIndex={0}
+      role="region"
+      aria-label={table.caption ?? 'Table'}
+      className="mt-6 overflow-x-auto rounded-xl border border-[var(--glass-border)] outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+    >
       <table className="w-full text-sm text-left">
         {table.caption && <caption className="sr-only">{table.caption}</caption>}
         <thead className="bg-[var(--glass-bg)] text-[var(--text-main)]">
           <tr>
             {table.headers.map((h) => (
               <th key={h} scope="col" className="px-4 py-3 font-bold whitespace-nowrap">
-                {h}
+                {/* The corner cell over the row labels is blank on screen; a screen reader still needs a name. */}
+                {h || <span className="sr-only">Compared</span>}
               </th>
             ))}
           </tr>

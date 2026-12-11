@@ -114,7 +114,7 @@ export default function BrowserFrame({
         >
           <Lock size={11} aria-hidden="true" style={{ color: '#34d399' }} />
           <span className="truncate">
-            <span style={{ color: 'rgba(255,255,255,0.4)' }}>https://</span>
+            <span style={{ color: 'rgba(255,255,255,0.55)' }}>https://</span>
             {address}
           </span>
         </div>

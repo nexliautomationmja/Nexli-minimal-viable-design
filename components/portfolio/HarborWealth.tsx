@@ -58,7 +58,7 @@ const NetworkIllustration = () => (
 
 const PricingCardIllustration = () => (
   <div className="bg-white border border-gray-200 rounded-2xl p-8 shadow-sm max-w-xs mx-auto">
-    <div className="text-sm font-semibold text-gray-400 uppercase tracking-widest mb-2">Annual Fee</div>
+    <div className="text-sm font-semibold text-gray-500 uppercase tracking-widest mb-2">Annual Fee</div>
     <div className="text-6xl font-black text-black tracking-tight">0.25<span className="text-3xl">%</span></div>
     <div className="mt-4 space-y-2">
       <div className="flex items-center gap-2">
@@ -311,10 +311,10 @@ const HarborWealth: React.FC<HarborWealthProps> = ({ navigate: navigateProp }) =
                 variants={fadeUp}
                 transition={{ duration: 0.6 }}
               >
-                <div className="text-4xl md:text-5xl lg:text-6xl font-black text-[#84cc16] tracking-tight">
+                <div className="text-4xl md:text-5xl lg:text-6xl font-black text-[#4d7c0f] tracking-tight">
                   {stat.value}
                 </div>
-                <div className="mt-2 text-sm md:text-base text-gray-400 font-medium">
+                <div className="mt-2 text-sm md:text-base text-gray-500 font-medium">
                   {stat.label}
                 </div>
               </motion.div>
@@ -428,13 +428,13 @@ const HarborWealth: React.FC<HarborWealthProps> = ({ navigate: navigateProp }) =
               <a
                 key={link}
                 href="#"
-                className="text-sm text-gray-400 hover:text-black transition-colors"
+                className="text-sm text-gray-500 hover:text-black transition-colors"
               >
                 {link}
               </a>
             ))}
           </nav>
-          <div className="text-sm text-gray-400">
+          <div className="text-sm text-gray-500">
             &copy; {new Date().getFullYear()} Harbor Wealth. All rights reserved.
           </div>
         </div>

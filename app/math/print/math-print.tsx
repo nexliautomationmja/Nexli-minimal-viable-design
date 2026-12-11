@@ -126,7 +126,7 @@ export default function MathPrint({ format = 'desktop' }: { format?: PrintFormat
     <PrintContext.Provider value={true}>
       <MotionConfig reducedMotion="always">
         <style>{SHARED_CSS + (phone ? PHONE_CSS + namedPages : DESKTOP_CSS)}</style>
-        <main className="text-white" style={{ backgroundColor: '#020617', ...OUTFIT }}>
+        <div className="text-white" style={{ backgroundColor: '#020617', ...OUTFIT }}>
           {PAGES.map(({ key, node }, i) => (
             <div
               key={key}
@@ -196,7 +196,7 @@ export default function MathPrint({ format = 'desktop' }: { format?: PrintFormat
               )}
             </div>
           ))}
-        </main>
+        </div>
       </MotionConfig>
     </PrintContext.Provider>
   );

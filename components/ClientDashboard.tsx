@@ -287,7 +287,7 @@ const ClientDashboard: React.FC = () => {
                         <div className="flex flex-col sm:flex-row gap-3 sm:gap-5">
                             <button
                                 onClick={openBooking}
-                                className="flex items-center justify-center gap-2 bg-cyan-600 text-white px-6 md:px-8 py-3 md:py-4 rounded-full text-sm font-bold hover:bg-cyan-500 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-cyan-600/20 group"
+                                className="flex items-center justify-center gap-2 bg-cyan-700 text-white px-6 md:px-8 py-3 md:py-4 rounded-full text-sm font-bold hover:bg-cyan-600 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-cyan-600/20 group"
                             >
                                 See If You Qualify
                                 <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
@@ -430,7 +430,7 @@ const ClientDashboard: React.FC = () => {
                                                 <div className="w-full h-full flex items-center justify-center p-4 md:p-8">
                                                     <div className="relative w-full max-w-[280px]">
                                                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center mb-4">
-                                                            <span className="text-white/40 text-[10px] font-bold uppercase tracking-widest">Your current tech stack</span>
+                                                            <span className="text-white/55 text-[10px] font-bold uppercase tracking-widest">Your current tech stack</span>
                                                         </motion.div>
                                                         <div className="grid grid-cols-3 gap-2.5">
                                                             {[
@@ -452,8 +452,8 @@ const ClientDashboard: React.FC = () => {
                                                                     }}
                                                                     className="flex flex-col items-center gap-1.5 p-2.5 rounded-xl bg-white/5 border border-white/10"
                                                                 >
-                                                                    <app.icon size={16} className="text-white/40" />
-                                                                    <span className="text-white/30 text-[8px] font-bold">{app.name}</span>
+                                                                    <app.icon size={16} className="text-white/55" />
+                                                                    <span className="text-white/55 text-[8px] font-bold">{app.name}</span>
                                                                 </motion.div>
                                                             ))}
                                                         </div>
@@ -470,7 +470,7 @@ const ClientDashboard: React.FC = () => {
                                                 <div className="w-full h-full flex items-center justify-center p-4 md:p-8">
                                                     <div className="w-full max-w-[260px] space-y-3">
                                                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center mb-3">
-                                                            <span className="text-white/40 text-[10px] font-bold uppercase tracking-widest">Client experience today</span>
+                                                            <span className="text-white/55 text-[10px] font-bold uppercase tracking-widest">Client experience today</span>
                                                         </motion.div>
                                                         {[
                                                             { step: '1', action: 'Check email for invoice link', status: 'frustrated', icon: FileText },
@@ -483,13 +483,13 @@ const ClientDashboard: React.FC = () => {
                                                                     <span className="text-red-400 text-[9px] font-bold">{item.step}</span>
                                                                 </div>
                                                                 <div className="flex-1 flex items-center gap-2 rounded-lg bg-white/5 border border-white/10 px-3 py-2">
-                                                                    <item.icon size={10} className="text-white/30 flex-shrink-0" />
+                                                                    <item.icon size={10} className="text-white/55 flex-shrink-0" />
                                                                     <span className="text-white/50 text-[9px]">{item.action}</span>
                                                                 </div>
                                                             </motion.div>
                                                         ))}
                                                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }} className="text-center pt-2">
-                                                            <span className="text-white/30 text-[9px]">67% won&apos;t come back next year</span>
+                                                            <span className="text-white/55 text-[9px]">67% won&apos;t come back next year</span>
                                                         </motion.div>
                                                     </div>
                                                 </div>
@@ -500,7 +500,7 @@ const ClientDashboard: React.FC = () => {
                                                 <div className="w-full h-full flex items-center justify-center p-4 md:p-8">
                                                     <div className="w-full max-w-[260px] space-y-2.5">
                                                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center mb-3">
-                                                            <span className="text-white/40 text-[10px] font-bold uppercase tracking-widest">Client status: Unknown</span>
+                                                            <span className="text-white/55 text-[10px] font-bold uppercase tracking-widest">Client status: Unknown</span>
                                                         </motion.div>
                                                         {[
                                                             { client: 'Johnson LLC', item: 'Engagement Letter', status: '???' },
@@ -511,7 +511,7 @@ const ClientDashboard: React.FC = () => {
                                                             <motion.div key={i} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 + i * 0.12 }} className="flex items-center justify-between rounded-lg bg-white/5 border border-white/10 px-3 py-2.5">
                                                                 <div>
                                                                     <span className="text-white/60 text-[10px] font-bold block">{row.client}</span>
-                                                                    <span className="text-white/30 text-[8px]">{row.item}</span>
+                                                                    <span className="text-white/55 text-[8px]">{row.item}</span>
                                                                 </div>
                                                                 <motion.div
                                                                     animate={{ opacity: [0.3, 1, 0.3] }}
@@ -663,7 +663,7 @@ const ClientDashboard: React.FC = () => {
                                                                     {['Clients', 'Invoices', 'Documents'].map((label, j) => (
                                                                         <motion.div key={j} initial={{ x: -10, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.6 + j * 0.1 }} className="flex items-center gap-1.5">
                                                                             <div className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
-                                                                            <span className="text-white/40 text-[7px]">{label}</span>
+                                                                            <span className="text-white/55 text-[7px]">{label}</span>
                                                                         </motion.div>
                                                                     ))}
                                                                 </motion.div>
@@ -682,7 +682,7 @@ const ClientDashboard: React.FC = () => {
                                                         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="flex items-center gap-2 px-4 py-2 rounded-full bg-green-500/20 border border-green-500/30">
                                                             <span className="text-green-400 text-xs font-bold">Magic Link Sent</span>
                                                         </motion.div>
-                                                        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="text-white/40 text-[10px] text-center">No passwords. No sign-up.</motion.p>
+                                                        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="text-white/55 text-[10px] text-center">No passwords. No sign-up.</motion.p>
                                                         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.8 }} className="px-3 py-2 rounded-lg bg-cyan-500/20 border border-cyan-500/30">
                                                             <div className="flex items-center gap-1.5">
                                                                 <Shield size={10} className="text-cyan-300" />
@@ -716,7 +716,7 @@ const ClientDashboard: React.FC = () => {
                                                             <CheckCircle size={14} className="text-green-400" />
                                                             <span className="text-green-400 text-[11px] font-bold">Practice Running</span>
                                                         </motion.div>
-                                                        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="text-white/40 text-[10px] text-center max-w-[180px]">Track everything. Chase nothing. Focus on what matters.</motion.p>
+                                                        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="text-white/55 text-[10px] text-center max-w-[180px]">Track everything. Chase nothing. Focus on what matters.</motion.p>
                                                     </div>
                                                 )}
                                             </motion.div>
@@ -764,10 +764,10 @@ const ClientDashboard: React.FC = () => {
                                             <StepIcon size={18} className="text-white/80" />
                                         </div>
                                         <div className="flex-1">
-                                            <span className="text-white/30 text-[9px] font-black tracking-widest">STEP {item.step}</span>
+                                            <span className="text-white/55 text-[9px] font-black tracking-widest">STEP {item.step}</span>
                                             <h3 className="text-white text-sm font-bold">{item.title}</h3>
                                         </div>
-                                        <motion.div animate={{ rotate: isActive ? 180 : 0 }} transition={{ duration: 0.3 }} className="text-white/30">
+                                        <motion.div animate={{ rotate: isActive ? 180 : 0 }} transition={{ duration: 0.3 }} className="text-white/55">
                                             <ArrowRight size={16} className="rotate-90" />
                                         </motion.div>
                                     </div>
@@ -861,7 +861,7 @@ const ClientDashboard: React.FC = () => {
                         </p>
                         <button
                             onClick={openBooking}
-                            className="group inline-flex items-center gap-2 px-8 md:px-10 py-3 md:py-4 rounded-full bg-cyan-600 text-white font-bold text-sm hover:bg-cyan-500 transition-all shadow-xl shadow-cyan-600/20"
+                            className="group inline-flex items-center gap-2 px-8 md:px-10 py-3 md:py-4 rounded-full bg-cyan-700 text-white font-bold text-sm hover:bg-cyan-600 transition-all shadow-xl shadow-cyan-600/20"
                         >
                             See If You Qualify
                             <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />

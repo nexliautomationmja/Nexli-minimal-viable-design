@@ -457,7 +457,7 @@ const DocumentPortal: React.FC = () => {
                         <div className="flex flex-col sm:flex-row gap-3 sm:gap-5">
                             <button
                                 onClick={() => document.getElementById('document-portal-demo')?.scrollIntoView({ behavior: 'smooth' })}
-                                className="flex items-center justify-center gap-2 bg-cyan-600 text-white px-6 md:px-8 py-3 md:py-4 rounded-full text-sm font-bold hover:bg-cyan-500 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-cyan-600/20 group"
+                                className="flex items-center justify-center gap-2 bg-cyan-700 text-white px-6 md:px-8 py-3 md:py-4 rounded-full text-sm font-bold hover:bg-cyan-600 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-xl shadow-cyan-600/20 group"
                             >
                                 Try the Demo
                                 <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />
@@ -606,7 +606,7 @@ const DocumentPortal: React.FC = () => {
                                                                 </div>
                                                                 <div>
                                                                     <span className="text-white/60 text-[10px] font-semibold block">Inbox</span>
-                                                                    <span className="text-white/30 text-[8px]">3 attachments</span>
+                                                                    <span className="text-white/55 text-[8px]">3 attachments</span>
                                                                 </div>
                                                             </div>
                                                             {['W-2_2025.pdf', '1099_Chase.pdf', 'SSN_Copy.jpg'].map((file, i) => (
@@ -618,7 +618,7 @@ const DocumentPortal: React.FC = () => {
                                                                     className="flex items-center gap-2 py-1.5 border-b border-white/5 last:border-0"
                                                                 >
                                                                     <FileText size={10} className="text-red-400/60" />
-                                                                    <span className="text-white/40 text-[9px]">{file}</span>
+                                                                    <span className="text-white/55 text-[9px]">{file}</span>
                                                                 </motion.div>
                                                             ))}
                                                         </div>
@@ -648,7 +648,7 @@ const DocumentPortal: React.FC = () => {
                                                                 initial={{ opacity: 0, y: 10 }}
                                                                 animate={{ opacity: 1, y: 0 }}
                                                                 transition={{ delay: 0.4 + i * 0.1 }}
-                                                                className={`px-2 py-1 rounded-lg text-[8px] font-bold ${i === 3 ? 'bg-cyan-500/20 border border-cyan-500/30 text-cyan-400' : 'bg-white/5 border border-white/10 text-white/40'}`}
+                                                                className={`px-2 py-1 rounded-lg text-[8px] font-bold ${i === 3 ? 'bg-cyan-500/20 border border-cyan-500/30 text-cyan-400' : 'bg-white/5 border border-white/10 text-white/55'}`}
                                                             >
                                                                 {firm}
                                                             </motion.div>
@@ -689,7 +689,7 @@ const DocumentPortal: React.FC = () => {
                                                             transition={{ delay: 0.9 }}
                                                             className="w-full py-1.5 rounded-lg bg-white/10 flex items-center justify-center mt-2"
                                                         >
-                                                            <span className="text-white/30 text-[8px] font-bold">Step 1 of 3...</span>
+                                                            <span className="text-white/55 text-[8px] font-bold">Step 1 of 3...</span>
                                                         </motion.div>
                                                     </div>
                                                     <motion.div
@@ -778,9 +778,9 @@ const DocumentPortal: React.FC = () => {
                                             className={`relative flex flex-col items-center gap-1 px-2 md:px-4 py-2 rounded-xl transition-all ${isActive ? 'bg-cyan-500/10' : ''}`}
                                         >
                                             <div className={`w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center transition-all ${
-                                                isActive ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-500/20' :
+                                                isActive ? 'bg-cyan-700 text-white shadow-lg shadow-cyan-500/20' :
                                                 isPast ? 'bg-emerald-500/20 text-emerald-400' :
-                                                theme === 'dark' ? 'bg-white/10 text-white/40' : 'bg-slate-100 text-slate-400'
+                                                theme === 'dark' ? 'bg-white/10 text-white/55' : 'bg-slate-100 text-slate-400'
                                             }`}>
                                                 {isPast ? <CheckCircle size={14} /> : <s.Icon size={14} />}
                                             </div>
@@ -829,7 +829,7 @@ const DocumentPortal: React.FC = () => {
                                             </div>
                                             <div>
                                                 <span className={`text-sm md:text-base font-bold ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`}>Document Requests</span>
-                                                <span className={`text-[10px] md:text-xs block ${theme === 'dark' ? 'text-white/40' : 'text-slate-500'}`}>Summit Tax Group — CPA Dashboard</span>
+                                                <span className={`text-[10px] md:text-xs block ${theme === 'dark' ? 'text-white/55' : 'text-slate-500'}`}>Summit Tax Group — CPA Dashboard</span>
                                             </div>
                                         </div>
 
@@ -860,13 +860,13 @@ const DocumentPortal: React.FC = () => {
                                                                 </div>
                                                                 <div>
                                                                     <span className={`text-sm font-semibold block ${theme === 'dark' ? 'text-white/80' : 'text-slate-700'}`}>{client.name}</span>
-                                                                    <span className={`text-[10px] ${theme === 'dark' ? 'text-white/30' : 'text-slate-400'}`}>{client.email}</span>
+                                                                    <span className={`text-[10px] ${theme === 'dark' ? 'text-white/55' : 'text-slate-400'}`}>{client.email}</span>
                                                                 </div>
                                                             </div>
                                                             {i === 0 ? (
                                                                 <button
                                                                     onClick={handleGenerateLink}
-                                                                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-600 text-white text-xs font-bold hover:bg-cyan-500 transition-all hover:scale-[1.02] active:scale-[0.98]"
+                                                                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-700 text-white text-xs font-bold hover:bg-cyan-600 transition-all hover:scale-[1.02] active:scale-[0.98]"
                                                                 >
                                                                     <Send size={12} />
                                                                     Request Docs
@@ -892,24 +892,24 @@ const DocumentPortal: React.FC = () => {
 
                                                 {/* Generated link display */}
                                                 <div className={`rounded-xl p-4 mb-5 border ${theme === 'dark' ? 'bg-white/[0.03] border-white/10' : 'bg-slate-50 border-slate-200'}`}>
-                                                    <span className={`text-[10px] font-bold block mb-2 ${theme === 'dark' ? 'text-white/40' : 'text-slate-500'}`}>SECURE UPLOAD URL</span>
+                                                    <span className={`text-[10px] font-bold block mb-2 ${theme === 'dark' ? 'text-white/55' : 'text-slate-500'}`}>SECURE UPLOAD URL</span>
                                                     <div className="flex items-center gap-2">
                                                         <div className={`flex-1 flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-mono ${theme === 'dark' ? 'bg-black/50 text-cyan-400/80' : 'bg-white text-cyan-600 border border-slate-200'}`}>
                                                             <Lock size={12} className="shrink-0" />
                                                             <span className="truncate">summittax.nexli.net/u/a7f2e9b1-4d8c</span>
                                                         </div>
-                                                        <button className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-white/10 text-white/40' : 'hover:bg-slate-100 text-slate-400'}`}>
+                                                        <button className={`p-2 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-white/10 text-white/55' : 'hover:bg-slate-100 text-slate-400'}`}>
                                                             <Copy size={14} />
                                                         </button>
                                                     </div>
                                                     <div className="flex items-center gap-4 mt-3">
                                                         <div className="flex items-center gap-1.5">
                                                             <Lock size={10} className="text-emerald-500" />
-                                                            <span className={`text-[9px] font-semibold ${theme === 'dark' ? 'text-white/30' : 'text-slate-400'}`}>AES-256 Encrypted</span>
+                                                            <span className={`text-[9px] font-semibold ${theme === 'dark' ? 'text-white/55' : 'text-slate-400'}`}>AES-256 Encrypted</span>
                                                         </div>
                                                         <div className="flex items-center gap-1.5">
                                                             <Clock size={10} className="text-amber-500" />
-                                                            <span className={`text-[9px] font-semibold ${theme === 'dark' ? 'text-white/30' : 'text-slate-400'}`}>Expires in 7 days</span>
+                                                            <span className={`text-[9px] font-semibold ${theme === 'dark' ? 'text-white/55' : 'text-slate-400'}`}>Expires in 7 days</span>
                                                         </div>
                                                     </div>
                                                 </div>
@@ -931,7 +931,7 @@ const DocumentPortal: React.FC = () => {
                                                             <Upload size={14} className="text-cyan-500" />
                                                             <span className={`text-xs font-bold ${theme === 'dark' ? 'text-white/80' : 'text-slate-700'}`}>Standard Upload</span>
                                                         </div>
-                                                        <p className={`text-[9px] leading-relaxed ${theme === 'dark' ? 'text-white/30' : 'text-slate-400'}`}>
+                                                        <p className={`text-[9px] leading-relaxed ${theme === 'dark' ? 'text-white/55' : 'text-slate-400'}`}>
                                                             Drag-and-drop files. For tech-savvy clients with digital docs ready.
                                                         </p>
                                                     </button>
@@ -947,7 +947,7 @@ const DocumentPortal: React.FC = () => {
                                                             <Camera size={14} className="text-emerald-500" />
                                                             <span className={`text-xs font-bold ${theme === 'dark' ? 'text-white/80' : 'text-slate-700'}`}>Guided Camera</span>
                                                         </div>
-                                                        <p className={`text-[9px] leading-relaxed ${theme === 'dark' ? 'text-white/30' : 'text-slate-400'}`}>
+                                                        <p className={`text-[9px] leading-relaxed ${theme === 'dark' ? 'text-white/55' : 'text-slate-400'}`}>
                                                             Step-by-step photo capture. For clients who prefer snapping paper docs.
                                                         </p>
                                                     </button>
@@ -1035,7 +1035,7 @@ const DocumentPortal: React.FC = () => {
                                                             <Shield size={16} className="text-cyan-500" />
                                                         </div>
                                                         <span className={`text-xs font-bold ${theme === 'dark' ? 'text-white/60' : 'text-slate-600'}`}>Summit Tax Group</span>
-                                                        <span className={`text-[9px] block ${theme === 'dark' ? 'text-white/30' : 'text-slate-400'}`}>
+                                                        <span className={`text-[9px] block ${theme === 'dark' ? 'text-white/55' : 'text-slate-400'}`}>
                                                             {deliveryMethod === 'email' ? 'noreply@summittax.com' : '+1 (555) 012-3456'}
                                                         </span>
                                                     </div>
@@ -1094,12 +1094,12 @@ const DocumentPortal: React.FC = () => {
                                                 transition={{ delay: 1 }}
                                                 className="mt-6 text-center"
                                             >
-                                                <p className={`text-xs mb-3 ${theme === 'dark' ? 'text-white/40' : 'text-slate-500'}`}>
+                                                <p className={`text-xs mb-3 ${theme === 'dark' ? 'text-white/55' : 'text-slate-500'}`}>
                                                     Sarah taps the link — no login, no password, no app to download.
                                                 </p>
                                                 <button
                                                     onClick={() => setDemoView('client')}
-                                                    className="inline-flex items-center gap-2 bg-cyan-600 text-white px-5 py-2.5 rounded-full text-sm font-bold hover:bg-cyan-500 transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-cyan-500/20"
+                                                    className="inline-flex items-center gap-2 bg-cyan-700 text-white px-5 py-2.5 rounded-full text-sm font-bold hover:bg-cyan-600 transition-all hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-cyan-500/20"
                                                 >
                                                     See Upload Experience
                                                     <ArrowRight size={14} />
@@ -1124,7 +1124,7 @@ const DocumentPortal: React.FC = () => {
                                             </div>
                                             <div>
                                                 <span className={`text-sm md:text-base font-bold ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`}>Summit Tax Group</span>
-                                                <span className={`text-[10px] md:text-xs block ${theme === 'dark' ? 'text-white/40' : 'text-slate-500'}`}>Secure Document Portal</span>
+                                                <span className={`text-[10px] md:text-xs block ${theme === 'dark' ? 'text-white/55' : 'text-slate-500'}`}>Secure Document Portal</span>
                                             </div>
                                             <div className="ml-auto flex items-center gap-1.5">
                                                 <Lock size={12} className="text-emerald-500" />
@@ -1153,7 +1153,7 @@ const DocumentPortal: React.FC = () => {
                                                             />
                                                         </div>
                                                     </div>
-                                                    <span className={`text-[10px] font-bold ${theme === 'dark' ? 'text-white/40' : 'text-slate-500'}`}>
+                                                    <span className={`text-[10px] font-bold ${theme === 'dark' ? 'text-white/55' : 'text-slate-500'}`}>
                                                         {capturedDocs.length === guidedDocuments.length ? 'All done!' : 'Documents captured'}
                                                     </span>
                                                 </div>
@@ -1191,7 +1191,7 @@ const DocumentPortal: React.FC = () => {
                                                                                 <Camera size={18} className="text-cyan-500" />
                                                                             </motion.div>
                                                                         ) : (
-                                                                            <Camera size={18} className={theme === 'dark' ? 'text-white/30' : 'text-slate-400'} />
+                                                                            <Camera size={18} className={theme === 'dark' ? 'text-white/55' : 'text-slate-400'} />
                                                                         )}
                                                                     </div>
                                                                     {/* Doc info */}
@@ -1203,7 +1203,7 @@ const DocumentPortal: React.FC = () => {
                                                                         }`}>{doc.label}</span>
                                                                         <span className={`text-[10px] md:text-xs ${
                                                                             isCaptured ? 'text-emerald-500/50' :
-                                                                            theme === 'dark' ? 'text-white/30' : 'text-slate-400'
+                                                                            theme === 'dark' ? 'text-white/55' : 'text-slate-400'
                                                                         }`}>
                                                                             {isCaptured ? 'Captured & encrypted' : isCapturing ? 'Scanning...' : doc.description}
                                                                         </span>
@@ -1246,7 +1246,7 @@ const DocumentPortal: React.FC = () => {
                                                                                 {/* Mock document in frame */}
                                                                                 <div className="absolute inset-4 rounded-lg bg-white/5 border border-white/10 flex flex-col items-center justify-center gap-2">
                                                                                     <FileText size={32} className="text-white/20" />
-                                                                                    <span className="text-white/30 text-[10px] font-bold">{guidedDocuments.find(d => d.id === capturingDoc)?.label}</span>
+                                                                                    <span className="text-white/55 text-[10px] font-bold">{guidedDocuments.find(d => d.id === capturingDoc)?.label}</span>
                                                                                 </div>
                                                                             </div>
                                                                             <motion.p
@@ -1268,8 +1268,8 @@ const DocumentPortal: React.FC = () => {
                                                                             <div className="relative w-[200px] h-[260px] border-2 border-cyan-500/40 rounded-xl overflow-hidden">
                                                                                 {/* Document captured image */}
                                                                                 <div className="absolute inset-2 rounded-lg bg-white/10 flex flex-col items-center justify-center gap-2">
-                                                                                    <FileText size={32} className="text-white/30" />
-                                                                                    <span className="text-white/40 text-[10px] font-bold">{guidedDocuments.find(d => d.id === capturingDoc)?.label}</span>
+                                                                                    <FileText size={32} className="text-white/55" />
+                                                                                    <span className="text-white/55 text-[10px] font-bold">{guidedDocuments.find(d => d.id === capturingDoc)?.label}</span>
                                                                                 </div>
                                                                                 {/* Scanning line */}
                                                                                 <motion.div
@@ -1337,7 +1337,7 @@ const DocumentPortal: React.FC = () => {
                                                         <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-white/60' : 'text-slate-600'}`}>
                                                             {guidedDocuments.length} documents captured, encrypted & delivered
                                                         </p>
-                                                        <p className={`text-xs mb-6 ${theme === 'dark' ? 'text-white/40' : 'text-slate-500'}`}>
+                                                        <p className={`text-xs mb-6 ${theme === 'dark' ? 'text-white/55' : 'text-slate-500'}`}>
                                                             Your CPA has been notified. You're all set for tax season.
                                                         </p>
                                                         <button
@@ -1371,13 +1371,13 @@ const DocumentPortal: React.FC = () => {
                                                             <p className={`text-sm font-semibold mb-1 ${theme === 'dark' ? 'text-white/50' : 'text-slate-500'}`}>
                                                                 Drag and drop files here
                                                             </p>
-                                                            <p className={`text-xs ${theme === 'dark' ? 'text-white/30' : 'text-slate-400'}`}>
+                                                            <p className={`text-xs ${theme === 'dark' ? 'text-white/55' : 'text-slate-400'}`}>
                                                                 PDF, JPG, PNG, XLSX up to 25MB
                                                             </p>
                                                         </div>
 
                                                         {/* File type pills */}
-                                                        <p className={`text-xs font-bold mb-3 ${theme === 'dark' ? 'text-white/40' : 'text-slate-500'}`}>
+                                                        <p className={`text-xs font-bold mb-3 ${theme === 'dark' ? 'text-white/55' : 'text-slate-500'}`}>
                                                             Or click a document type to simulate upload:
                                                         </p>
                                                         <div className="flex flex-wrap gap-2">
@@ -1416,7 +1416,7 @@ const DocumentPortal: React.FC = () => {
                                                         <p className={`text-sm font-semibold mb-2 ${theme === 'dark' ? 'text-white/70' : 'text-slate-700'}`}>
                                                             Encrypting & uploading...
                                                         </p>
-                                                        <p className={`text-xs mb-4 ${theme === 'dark' ? 'text-white/40' : 'text-slate-500'}`}>
+                                                        <p className={`text-xs mb-4 ${theme === 'dark' ? 'text-white/55' : 'text-slate-500'}`}>
                                                             {uploadingFileName}
                                                         </p>
                                                         <div className={`w-full max-w-xs mx-auto h-2 rounded-full overflow-hidden ${theme === 'dark' ? 'bg-white/10' : 'bg-slate-200'}`}>
@@ -1425,7 +1425,7 @@ const DocumentPortal: React.FC = () => {
                                                                 style={{ width: `${uploadProgress}%` }}
                                                             />
                                                         </div>
-                                                        <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-white/30' : 'text-slate-400'}`}>
+                                                        <p className={`text-xs mt-2 ${theme === 'dark' ? 'text-white/55' : 'text-slate-400'}`}>
                                                             {uploadProgress}%
                                                         </p>
                                                     </motion.div>
@@ -1452,7 +1452,7 @@ const DocumentPortal: React.FC = () => {
                                                         <p className={`text-sm mb-1 ${theme === 'dark' ? 'text-white/60' : 'text-slate-600'}`}>
                                                             {uploadingFileName}
                                                         </p>
-                                                        <p className={`text-xs mb-6 ${theme === 'dark' ? 'text-white/40' : 'text-slate-500'}`}>
+                                                        <p className={`text-xs mb-6 ${theme === 'dark' ? 'text-white/55' : 'text-slate-500'}`}>
                                                             Your CPA has been notified and can access this document securely.
                                                         </p>
                                                         <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -1493,11 +1493,11 @@ const DocumentPortal: React.FC = () => {
                                                 </div>
                                                 <div>
                                                     <span className={`text-sm md:text-base font-bold ${theme === 'dark' ? 'text-white' : 'text-slate-900'}`}>Document Dashboard</span>
-                                                    <span className={`text-[10px] md:text-xs block ${theme === 'dark' ? 'text-white/40' : 'text-slate-500'}`}>Summit Tax Group</span>
+                                                    <span className={`text-[10px] md:text-xs block ${theme === 'dark' ? 'text-white/55' : 'text-slate-500'}`}>Summit Tax Group</span>
                                                 </div>
                                             </div>
                                             <div className="relative">
-                                                <Bell size={20} className={theme === 'dark' ? 'text-white/40' : 'text-slate-400'} />
+                                                <Bell size={20} className={theme === 'dark' ? 'text-white/55' : 'text-slate-400'} />
                                                 {newUploadAlert && (
                                                     <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse" />
                                                 )}
@@ -1512,8 +1512,8 @@ const DocumentPortal: React.FC = () => {
                                                     onClick={() => { setAdminTab(tab); setSelectedForm(null); }}
                                                     className={`flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-bold transition-all ${
                                                         adminTab === tab
-                                                            ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-500/20'
-                                                            : theme === 'dark' ? 'text-white/40 hover:text-white/60' : 'text-slate-500 hover:text-slate-700'
+                                                            ? 'bg-cyan-700 text-white shadow-lg shadow-cyan-500/20'
+                                                            : theme === 'dark' ? 'text-white/55 hover:text-white/90' : 'text-slate-500 hover:text-slate-700'
                                                     }`}
                                                 >
                                                     {tab === 'documents' ? <><FileText size={12} /> Documents</> : <><PenLine size={12} /> Forms Library</>}
@@ -1539,7 +1539,7 @@ const DocumentPortal: React.FC = () => {
                                                         }`}
                                                 >
                                                     <span className={`text-xl md:text-2xl font-black text-${stat.color}-500`}>{stat.value}</span>
-                                                    <span className={`text-[9px] md:text-xs block font-semibold ${theme === 'dark' ? 'text-white/40' : 'text-slate-500'}`}>{stat.label}</span>
+                                                    <span className={`text-[9px] md:text-xs block font-semibold ${theme === 'dark' ? 'text-white/55' : 'text-slate-500'}`}>{stat.label}</span>
                                                 </div>
                                             ))}
                                         </div>
@@ -1547,7 +1547,7 @@ const DocumentPortal: React.FC = () => {
                                         {/* File table */}
                                         <div className={`rounded-xl border overflow-hidden ${theme === 'dark' ? 'border-white/10' : 'border-slate-200'}`}>
                                             {/* Table header */}
-                                            <div className={`grid grid-cols-12 gap-2 px-4 py-2.5 text-[9px] md:text-xs font-bold tracking-wider uppercase ${theme === 'dark' ? 'bg-white/5 text-white/40' : 'bg-slate-50 text-slate-500'}`}>
+                                            <div className={`grid grid-cols-12 gap-2 px-4 py-2.5 text-[9px] md:text-xs font-bold tracking-wider uppercase ${theme === 'dark' ? 'bg-white/5 text-white/55' : 'bg-slate-50 text-slate-500'}`}>
                                                 <span className="col-span-3">Client</span>
                                                 <span className="col-span-4">Document</span>
                                                 <span className="col-span-2 hidden sm:block">Date</span>
@@ -1568,20 +1568,20 @@ const DocumentPortal: React.FC = () => {
                                                         <FileText size={12} className="text-cyan-500 shrink-0" />
                                                         {file.name}
                                                     </span>
-                                                    <span className={`col-span-2 hidden sm:block ${theme === 'dark' ? 'text-white/30' : 'text-slate-400'}`}>{file.date}</span>
+                                                    <span className={`col-span-2 hidden sm:block ${theme === 'dark' ? 'text-white/55' : 'text-slate-400'}`}>{file.date}</span>
                                                     <span className="col-span-2 sm:col-span-1">
                                                         <span className={`px-1.5 py-0.5 rounded-full text-[8px] md:text-[10px] font-bold ${file.status === 'New' ? 'bg-cyan-500/20 text-cyan-400' :
                                                                 file.status === 'Reviewed' ? 'bg-emerald-500/20 text-emerald-400' :
-                                                                    'bg-white/10 text-white/40'
+                                                                    'bg-white/10 text-white/55'
                                                             }`}>
                                                             {file.status}
                                                         </span>
                                                     </span>
                                                     <div className="col-span-2 flex items-center justify-end gap-2">
-                                                        <button className={`p-1.5 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-white/10 text-white/30 hover:text-white/60' : 'hover:bg-slate-100 text-slate-400 hover:text-slate-600'}`}>
+                                                        <button className={`p-1.5 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-white/10 text-white/55 hover:text-white/90' : 'hover:bg-slate-100 text-slate-400 hover:text-slate-600'}`}>
                                                             <Eye size={14} />
                                                         </button>
-                                                        <button className={`p-1.5 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-white/10 text-white/30 hover:text-white/60' : 'hover:bg-slate-100 text-slate-400 hover:text-slate-600'}`}>
+                                                        <button className={`p-1.5 rounded-lg transition-colors ${theme === 'dark' ? 'hover:bg-white/10 text-white/55 hover:text-white/90' : 'hover:bg-slate-100 text-slate-400 hover:text-slate-600'}`}>
                                                             <Download size={14} />
                                                         </button>
                                                     </div>
@@ -1591,7 +1591,7 @@ const DocumentPortal: React.FC = () => {
 
                                         {/* Audit log */}
                                         <div className="mt-6">
-                                            <p className={`text-xs font-bold mb-3 ${theme === 'dark' ? 'text-white/40' : 'text-slate-500'}`}>
+                                            <p className={`text-xs font-bold mb-3 ${theme === 'dark' ? 'text-white/55' : 'text-slate-500'}`}>
                                                 Recent Activity
                                             </p>
                                             <div className="space-y-2">
@@ -1609,7 +1609,7 @@ const DocumentPortal: React.FC = () => {
                                                         initial={entry.time === 'Just now' ? { opacity: 0, x: -10 } : {}}
                                                         animate={{ opacity: 1, x: 0 }}
                                                         transition={{ delay: i * 0.1 }}
-                                                        className={`flex items-center gap-2 text-[10px] md:text-xs ${theme === 'dark' ? 'text-white/30' : 'text-slate-400'}`}
+                                                        className={`flex items-center gap-2 text-[10px] md:text-xs ${theme === 'dark' ? 'text-white/55' : 'text-slate-400'}`}
                                                     >
                                                         <div className={`w-1.5 h-1.5 rounded-full shrink-0 ${entry.type === 'upload' ? 'bg-cyan-500' :
                                                                 entry.type === 'system' ? 'bg-emerald-500' : 'bg-blue-500'
@@ -1647,7 +1647,7 @@ const DocumentPortal: React.FC = () => {
                                                     <PenLine size={12} />
                                                     Edit
                                                 </button>
-                                                <button className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-cyan-600 text-white text-xs font-bold hover:bg-cyan-500 transition-all hover:scale-[1.01] active:scale-[0.99] shadow-lg shadow-cyan-500/20">
+                                                <button className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-cyan-700 text-white text-xs font-bold hover:bg-cyan-600 transition-all hover:scale-[1.01] active:scale-[0.99] shadow-lg shadow-cyan-500/20">
                                                     <Send size={12} />
                                                     Send to Client for Signature
                                                 </button>
@@ -1739,7 +1739,7 @@ const DocumentPortal: React.FC = () => {
                                             <div className="mt-4 pt-3 border-t border-slate-200 flex items-center gap-2">
                                                 <button
                                                     onClick={() => setFormView('preview')}
-                                                    className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-cyan-600 text-white text-xs font-bold hover:bg-cyan-500 transition-all hover:scale-[1.01] active:scale-[0.99] shadow-lg shadow-cyan-500/20"
+                                                    className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl bg-cyan-700 text-white text-xs font-bold hover:bg-cyan-600 transition-all hover:scale-[1.01] active:scale-[0.99] shadow-lg shadow-cyan-500/20"
                                                 >
                                                     <Eye size={12} />
                                                     Preview Form
@@ -1754,7 +1754,7 @@ const DocumentPortal: React.FC = () => {
                                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
                                             {/* Search bar */}
                                             <div className="relative mb-4">
-                                                <Search size={14} className={`absolute left-3 top-1/2 -translate-y-1/2 ${theme === 'dark' ? 'text-white/30' : 'text-slate-400'}`} />
+                                                <Search size={14} className={`absolute left-3 top-1/2 -translate-y-1/2 ${theme === 'dark' ? 'text-white/55' : 'text-slate-400'}`} />
                                                 <input
                                                     type="text"
                                                     value={formSearch}
@@ -1767,7 +1767,7 @@ const DocumentPortal: React.FC = () => {
                                                     }`}
                                                 />
                                                 {formSearch && (
-                                                    <button onClick={() => setFormSearch('')} className={`absolute right-3 top-1/2 -translate-y-1/2 ${theme === 'dark' ? 'text-white/30 hover:text-white/60' : 'text-slate-400 hover:text-slate-600'}`}>
+                                                    <button onClick={() => setFormSearch('')} className={`absolute right-3 top-1/2 -translate-y-1/2 ${theme === 'dark' ? 'text-white/55 hover:text-white/90' : 'text-slate-400 hover:text-slate-600'}`}>
                                                         <X size={14} />
                                                     </button>
                                                 )}
@@ -1781,7 +1781,7 @@ const DocumentPortal: React.FC = () => {
                                                 }`}>
                                                     {/* Federal / State toggle */}
                                                     <div>
-                                                        <p className={`text-[9px] font-black uppercase tracking-wider mb-2 ${theme === 'dark' ? 'text-white/30' : 'text-slate-400'}`}>Scope</p>
+                                                        <p className={`text-[9px] font-black uppercase tracking-wider mb-2 ${theme === 'dark' ? 'text-white/55' : 'text-slate-400'}`}>Scope</p>
                                                         <div className="space-y-1">
                                                             {(['federal', 'state'] as const).map(scope => (
                                                                 <button
@@ -1789,7 +1789,7 @@ const DocumentPortal: React.FC = () => {
                                                                     onClick={() => { setFormScope(scope); setFormCategory('All'); setFormState('All'); }}
                                                                     className={`w-full text-left flex items-center gap-2 px-2 py-1.5 rounded-lg text-[10px] font-bold transition-all ${
                                                                         formScope === scope
-                                                                            ? 'bg-cyan-600 text-white'
+                                                                            ? 'bg-cyan-700 text-white'
                                                                             : theme === 'dark' ? 'text-white/50 hover:bg-white/5' : 'text-slate-600 hover:bg-slate-100'
                                                                     }`}
                                                                 >
@@ -1803,7 +1803,7 @@ const DocumentPortal: React.FC = () => {
                                                     {/* State dropdown (only when state scope) */}
                                                     {formScope === 'state' && (
                                                         <div>
-                                                            <p className={`text-[9px] font-black uppercase tracking-wider mb-2 ${theme === 'dark' ? 'text-white/30' : 'text-slate-400'}`}>State</p>
+                                                            <p className={`text-[9px] font-black uppercase tracking-wider mb-2 ${theme === 'dark' ? 'text-white/55' : 'text-slate-400'}`}>State</p>
                                                             <select
                                                                 value={formState}
                                                                 onChange={e => setFormState(e.target.value)}
@@ -1822,14 +1822,14 @@ const DocumentPortal: React.FC = () => {
                                                     {/* Category filters (only for federal scope) */}
                                                     {formScope === 'federal' && (
                                                         <div>
-                                                            <p className={`text-[9px] font-black uppercase tracking-wider mb-2 ${theme === 'dark' ? 'text-white/30' : 'text-slate-400'}`}>Category</p>
+                                                            <p className={`text-[9px] font-black uppercase tracking-wider mb-2 ${theme === 'dark' ? 'text-white/55' : 'text-slate-400'}`}>Category</p>
                                                             <div className="space-y-0.5 max-h-[200px] overflow-y-auto" style={{ scrollbarWidth: 'thin' }}>
                                                                 <button
                                                                     onClick={() => setFormCategory('All')}
                                                                     className={`w-full text-left px-2 py-1 rounded-md text-[9px] font-bold transition-all ${
                                                                         formCategory === 'All'
                                                                             ? theme === 'dark' ? 'bg-cyan-500/20 text-cyan-400' : 'bg-cyan-50 text-cyan-700'
-                                                                            : theme === 'dark' ? 'text-white/40 hover:text-white/60 hover:bg-white/5' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'
+                                                                            : theme === 'dark' ? 'text-white/55 hover:text-white/90 hover:bg-white/5' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'
                                                                     }`}
                                                                 >All Categories</button>
                                                                 {visibleCategories.map(cat => (
@@ -1839,7 +1839,7 @@ const DocumentPortal: React.FC = () => {
                                                                         className={`w-full text-left px-2 py-1 rounded-md text-[9px] font-bold transition-all truncate ${
                                                                             formCategory === cat
                                                                                 ? theme === 'dark' ? 'bg-cyan-500/20 text-cyan-400' : 'bg-cyan-50 text-cyan-700'
-                                                                                : theme === 'dark' ? 'text-white/40 hover:text-white/60 hover:bg-white/5' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'
+                                                                                : theme === 'dark' ? 'text-white/55 hover:text-white/90 hover:bg-white/5' : 'text-slate-500 hover:text-slate-700 hover:bg-slate-100'
                                                                         }`}
                                                                     >{cat}</button>
                                                                 ))}
@@ -1851,7 +1851,7 @@ const DocumentPortal: React.FC = () => {
                                                 {/* ── Right: Form Results ── */}
                                                 <div className="flex-1 min-w-0">
                                                     {/* Results count */}
-                                                    <p className={`text-[9px] font-bold mb-2 ${theme === 'dark' ? 'text-white/30' : 'text-slate-400'}`}>
+                                                    <p className={`text-[9px] font-bold mb-2 ${theme === 'dark' ? 'text-white/55' : 'text-slate-400'}`}>
                                                         {filteredForms.length} form{filteredForms.length !== 1 ? 's' : ''} found
                                                     </p>
 
@@ -1874,7 +1874,7 @@ const DocumentPortal: React.FC = () => {
                                                                 </div>
                                                                 <div className="flex-1 min-w-0">
                                                                     <span className={`text-[11px] font-bold block truncate ${theme === 'dark' ? 'text-white/80' : 'text-slate-700'}`}>{form.name}</span>
-                                                                    <span className={`text-[9px] block truncate ${theme === 'dark' ? 'text-white/30' : 'text-slate-400'}`}>
+                                                                    <span className={`text-[9px] block truncate ${theme === 'dark' ? 'text-white/55' : 'text-slate-400'}`}>
                                                                         {form.state ? `${form.state} · ` : ''}{form.description}
                                                                     </span>
                                                                 </div>
@@ -1889,7 +1889,7 @@ const DocumentPortal: React.FC = () => {
                                                         {filteredForms.length === 0 && (
                                                             <div className="text-center py-8">
                                                                 <Search size={24} className={theme === 'dark' ? 'text-white/10 mx-auto mb-2' : 'text-slate-200 mx-auto mb-2'} />
-                                                                <p className={`text-xs ${theme === 'dark' ? 'text-white/30' : 'text-slate-400'}`}>No forms match your search</p>
+                                                                <p className={`text-xs ${theme === 'dark' ? 'text-white/55' : 'text-slate-400'}`}>No forms match your search</p>
                                                             </div>
                                                         )}
                                                     </div>
@@ -1961,14 +1961,14 @@ const DocumentPortal: React.FC = () => {
                                                                         <Send size={10} className="text-cyan-400" />
                                                                         <span className="text-white/70 text-[9px] font-semibold">SMS</span>
                                                                     </div>
-                                                                    <p className="text-white/40 text-[8px] leading-relaxed">Hi Sarah, please upload your tax docs here: summittax.com/upload</p>
+                                                                    <p className="text-white/55 text-[8px] leading-relaxed">Hi Sarah, please upload your tax docs here: summittax.com/upload</p>
                                                                 </motion.div>
                                                                 <motion.div initial={{ x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.5 }} className="rounded-xl bg-blue-500/20 border border-blue-500/30 p-2.5">
                                                                     <div className="flex items-center gap-1.5 mb-1">
                                                                         <Lock size={10} className="text-blue-400" />
                                                                         <span className="text-white/70 text-[9px] font-semibold">Secure Link</span>
                                                                     </div>
-                                                                    <p className="text-white/40 text-[8px] leading-relaxed">No account needed. Just click and upload.</p>
+                                                                    <p className="text-white/55 text-[8px] leading-relaxed">No account needed. Just click and upload.</p>
                                                                 </motion.div>
                                                             </div>
                                                         </div>
@@ -1984,7 +1984,7 @@ const DocumentPortal: React.FC = () => {
                                                                 <div className="w-2 h-2 rounded-full bg-yellow-400/60" />
                                                                 <div className="w-2 h-2 rounded-full bg-green-400/60" />
                                                                 <div className="flex-1 mx-2 h-5 rounded-md bg-white/10 flex items-center px-2">
-                                                                    <span className="text-white/30 text-[8px]">summittax.com/upload</span>
+                                                                    <span className="text-white/55 text-[8px]">summittax.com/upload</span>
                                                                 </div>
                                                             </div>
                                                             <div className="p-5 text-center">
@@ -1996,7 +1996,7 @@ const DocumentPortal: React.FC = () => {
                                                                     className="border-2 border-dashed border-cyan-500/30 rounded-xl p-4 bg-cyan-500/5"
                                                                 >
                                                                     <Upload size={20} className="text-cyan-400/60 mx-auto mb-2" />
-                                                                    <p className="text-white/30 text-[8px]">W-2, 1099, Bank Statements</p>
+                                                                    <p className="text-white/55 text-[8px]">W-2, 1099, Bank Statements</p>
                                                                 </motion.div>
                                                             </div>
                                                         </div>
@@ -2017,7 +2017,7 @@ const DocumentPortal: React.FC = () => {
                                                         </motion.div>
                                                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }} className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10">
                                                             <FolderLock size={12} className="text-cyan-400" />
-                                                            <span className="text-white/40 text-[9px] font-bold">Isolated Vault</span>
+                                                            <span className="text-white/55 text-[9px] font-bold">Isolated Vault</span>
                                                         </motion.div>
                                                     </div>
                                                 )}
@@ -2108,10 +2108,10 @@ const DocumentPortal: React.FC = () => {
                                             <StepIcon size={18} className="text-white/80" />
                                         </div>
                                         <div className="flex-1">
-                                            <span className="text-white/30 text-[9px] font-black tracking-widest">STEP {item.step}</span>
+                                            <span className="text-white/55 text-[9px] font-black tracking-widest">STEP {item.step}</span>
                                             <h3 className="text-white text-sm font-bold">{item.title}</h3>
                                         </div>
-                                        <motion.div animate={{ rotate: isActive ? 180 : 0 }} transition={{ duration: 0.3 }} className="text-white/30">
+                                        <motion.div animate={{ rotate: isActive ? 180 : 0 }} transition={{ duration: 0.3 }} className="text-white/55">
                                             <ArrowRight size={16} className="rotate-90" />
                                         </motion.div>
                                     </div>
@@ -2192,7 +2192,7 @@ const DocumentPortal: React.FC = () => {
                             </p>
                             <button
                                 onClick={openBooking}
-                                className="inline-flex items-center gap-2 md:gap-3 bg-cyan-600 text-white px-6 md:px-10 py-3 md:py-5 rounded-full text-sm md:text-lg font-bold hover:bg-cyan-500 hover:scale-105 transition-all shadow-xl shadow-cyan-600/25 active:scale-95 group"
+                                className="inline-flex items-center gap-2 md:gap-3 bg-cyan-700 text-white px-6 md:px-10 py-3 md:py-5 rounded-full text-sm md:text-lg font-bold hover:bg-cyan-600 hover:scale-105 transition-all shadow-xl shadow-cyan-600/25 active:scale-95 group"
                             >
                                 See If You Qualify
                                 <ArrowRight size={16} className="md:w-5 md:h-5 group-hover:translate-x-1 transition-transform" />

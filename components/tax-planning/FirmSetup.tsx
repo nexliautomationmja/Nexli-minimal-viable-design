@@ -167,7 +167,7 @@ export default function FirmSetup({
                 className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-semibold transition-colors ${
                   on
                     ? 'border-cyan-400/50 bg-cyan-400/[0.1] text-cyan-100'
-                    : 'border-white/10 bg-white/[0.03] text-white/40 line-through decoration-white/30'
+                    : 'border-white/10 bg-white/[0.03] text-white/55 line-through decoration-white/30'
                 }`}
               >
                 {on && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -194,7 +194,7 @@ export default function FirmSetup({
           type="button"
           onClick={copy}
           disabled={!hasName}
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-blue-500/25 transition-[filter,opacity] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-cyan-700 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-blue-500/25 transition-[filter,opacity] hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
           {copied ? 'Copied' : hasName ? 'Copy your link' : 'Add your name first'}

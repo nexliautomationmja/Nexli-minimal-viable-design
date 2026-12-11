@@ -78,7 +78,7 @@ const rise = {
 };
 
 const MUTED = 'rgba(255,255,255,0.62)';
-const FAINT = 'rgba(255,255,255,0.38)';
+const FAINT = 'rgba(255,255,255,0.55)';
 
 /**
  * Blank-line-separated paragraphs. Mid-stream the final paragraph is a
@@ -515,7 +515,7 @@ export default function CandorClient({
         // the field. A separate footer row under the textarea cost a phone
         // ~56px of composer height to hold one button and a keyboard hint
         // that touch screens cannot use anyway.
-        className="block w-full resize-none appearance-none bg-transparent pb-3.5 pl-5 pr-16 pt-4 text-[16px] leading-relaxed text-white shadow-none outline-none placeholder:text-white/35 sm:pt-5"
+        className="block w-full resize-none appearance-none bg-transparent pb-3.5 pl-5 pr-16 pt-4 text-[16px] leading-relaxed text-white shadow-none outline-none placeholder:text-white/55 sm:pt-5"
       />
       <button
           type="button"
@@ -592,12 +592,12 @@ export default function CandorClient({
     //
     // It has to be the page, not the thread. Excluding only the thread made
     // Chrome anchor on the next visible thing, the background glow at
-    // top-1/3 of <main>; as the answer lengthened the page, that glow slid
+    // top-1/3 of the page wrapper; as the answer lengthened the page, that glow slid
     // down a third as far and the page followed it. Measured exactly: +96px
     // of content, +32px of scroll, every time. Nothing above the reading
     // point changes height on its own here (the video box is a fixed size),
     // so there is nothing for anchoring to protect.
-    <main
+    <div
       className="relative min-h-screen overflow-x-hidden [overflow-anchor:none]"
       style={{ backgroundColor: '#020617' }}
     >
@@ -951,6 +951,6 @@ export default function CandorClient({
         onDelete={deleteConversation}
         onNew={newChat}
       />
-    </main>
+    </div>
   );
 }

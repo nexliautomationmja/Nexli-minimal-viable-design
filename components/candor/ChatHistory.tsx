@@ -19,7 +19,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { SquarePen, Trash2, X } from 'lucide-react';
 import { type Conversation, relativeTime } from '@/lib/candor-history';
 
-const FAINT = 'rgba(255,255,255,0.4)';
+const FAINT = 'rgba(255,255,255,0.55)';
 
 export default function ChatHistory({
   open,
@@ -141,7 +141,7 @@ export default function ChatHistory({
                       className={`absolute right-2 top-1/2 flex h-10 -translate-y-1/2 touch-manipulation items-center justify-center rounded-lg transition-colors ${
                         confirming
                           ? 'bg-red-500/15 px-3 text-xs font-bold text-red-300'
-                          : 'w-10 text-white/35 hover:bg-white/10 hover:text-white/80'
+                          : 'w-10 text-white/55 hover:bg-white/10 hover:text-white/80'
                       }`}
                     >
                       {confirming ? 'Delete' : <Trash2 size={15} />}

@@ -146,7 +146,7 @@ export function TextCardView({ card }: { card: TextCard }) {
             </span>
           )}
         </div>
-        <span className="block text-white/35" style={{ fontSize: '2.8cqw' }}>
+        <span className="block text-white/55" style={{ fontSize: '2.8cqw' }}>
           nexli.net
         </span>
       </div>

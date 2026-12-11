@@ -729,7 +729,7 @@ export function StoryViewer({
             maxLength={1000}
             // 16px or iOS zooms the page on focus; appearance-none or
             // Safari paints its own grey field underneath.
-            className="h-12 min-w-0 flex-1 appearance-none rounded-full border border-white/20 bg-white/[0.05] px-5 text-[16px] text-white shadow-none outline-none transition-colors placeholder:text-white/45 focus:border-cyan-300/60"
+            className="h-12 min-w-0 flex-1 appearance-none rounded-full border border-white/20 bg-white/[0.05] px-5 text-[16px] text-white shadow-none outline-none transition-colors placeholder:text-white/55 focus:border-cyan-300/60"
           />
           <button
             type="submit"

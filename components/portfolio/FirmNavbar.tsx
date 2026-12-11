@@ -103,7 +103,7 @@ const FirmNavbar: React.FC<FirmNavbarProps> = ({ config, navigate }) => {
                 onClick={() => handleNavigate('portfolio')}
                 className="hidden md:flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-wider transition-all border cursor-pointer"
                 style={{
-                  color: colors.accent,
+                  color: colors.accentText ?? colors.accent,
                   borderColor: colors.accent,
                   backgroundColor: 'transparent',
                 }}
@@ -113,7 +113,7 @@ const FirmNavbar: React.FC<FirmNavbarProps> = ({ config, navigate }) => {
                 }}
                 onMouseLeave={(e) => {
                   e.currentTarget.style.backgroundColor = 'transparent';
-                  e.currentTarget.style.color = colors.accent;
+                  e.currentTarget.style.color = colors.accentText ?? colors.accent;
                 }}
               >
                 <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
@@ -125,6 +125,8 @@ const FirmNavbar: React.FC<FirmNavbarProps> = ({ config, navigate }) => {
               {/* Mobile hamburger */}
               <button
                 onClick={() => setIsOpen(!isOpen)}
+                aria-label={isOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={isOpen}
                 className="md:hidden p-2 transition-colors border-none bg-transparent"
                 style={{ color: colors.textMuted }}
                 onMouseEnter={(e) => { e.currentTarget.style.color = colors.text; }}
@@ -192,7 +194,8 @@ const FirmNavbar: React.FC<FirmNavbarProps> = ({ config, navigate }) => {
         onClick={() => handleNavigate('home')}
         className="fixed top-[4.25rem] md:top-[5rem] left-3 md:left-6 z-[101] flex items-center gap-2 px-3 py-1.5 md:px-4 md:py-2 rounded-full backdrop-blur-md border no-underline cursor-pointer transition-all duration-300 shadow-lg hover:scale-[1.03] active:scale-[0.97]"
         style={{
-          background: 'rgba(0,0,0,0.25)',
+          // Dark enough for the white text over a light firm site (WCAG 1.4.3).
+          background: 'rgba(0,0,0,0.6)',
           borderColor: 'rgba(255,255,255,0.1)',
         }}
         title="Back to Nexli"
@@ -211,7 +214,8 @@ const FirmNavbar: React.FC<FirmNavbarProps> = ({ config, navigate }) => {
         onClick={() => handleNavigate('portfolio')}
         className="md:hidden fixed top-[6.75rem] left-3 z-[101] flex items-center gap-1.5 px-3 py-1.5 rounded-full backdrop-blur-md border no-underline cursor-pointer transition-all duration-300 shadow-lg hover:scale-[1.03] active:scale-[0.97]"
         style={{
-          background: 'rgba(0,0,0,0.25)',
+          // Dark enough for the white text over a light firm site (WCAG 1.4.3).
+          background: 'rgba(0,0,0,0.6)',
           borderColor: 'rgba(255,255,255,0.1)',
         }}
       >

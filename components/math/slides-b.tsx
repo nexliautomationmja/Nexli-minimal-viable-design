@@ -509,7 +509,7 @@ export function YearTwoSlide({ scenario }: { scenario?: ScenarioId } = {}) {
           {print ? (
             // Solid, not the toggle's gradient: Preview drew a seam through a
             // gradient this small.
-            <span className="inline-flex rounded-full bg-blue-500 px-5 py-2 text-sm font-semibold text-white">
+            <span className="inline-flex rounded-full bg-blue-600 px-5 py-2 text-sm font-semibold text-white">
               {s.label} scenario
             </span>
           ) : (

@@ -107,16 +107,18 @@ export const Carousel = ({ items, initialScroll = 0 }: CarouselProps) => {
           <button
             className="relative z-40 h-10 w-10 rounded-full bg-[var(--glass-bg)] border border-[var(--glass-border)] flex items-center justify-center disabled:opacity-50 hover:bg-blue-500/10 transition-colors"
             onClick={scrollLeft}
+            aria-label="Scroll left"
             disabled={!canScrollLeft}
           >
-            <ChevronLeft className="h-6 w-6 text-[var(--text-muted)]" />
+            <ChevronLeft className="h-6 w-6 text-[var(--text-muted)]" aria-hidden="true" />
           </button>
           <button
             className="relative z-40 h-10 w-10 rounded-full bg-[var(--glass-bg)] border border-[var(--glass-border)] flex items-center justify-center disabled:opacity-50 hover:bg-blue-500/10 transition-colors"
             onClick={scrollRight}
+            aria-label="Scroll right"
             disabled={!canScrollRight}
           >
-            <ChevronRight className="h-6 w-6 text-[var(--text-muted)]" />
+            <ChevronRight className="h-6 w-6 text-[var(--text-muted)]" aria-hidden="true" />
           </button>
         </div>
       </div>

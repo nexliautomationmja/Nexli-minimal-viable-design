@@ -1,6 +1,7 @@
 'use client';
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useDialog } from '../lib/use-dialog';
 import { ArrowRight, CheckCircle, XCircle, Building2, Target, DollarSign, Crown, X, User, Wallet } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTheme } from './ThemeProvider';
@@ -845,6 +846,9 @@ export default function QualificationProvider({ children }: { children: React.Re
     }
   }, [qualificationStatus]);
 
+  // Keyboard and screen readers: focus in, Tab kept inside, Escape closes, focus back to the button that opened it.
+  const dialogRef = useDialog<HTMLDivElement>(isOpen, closeModal);
+
   return (
     <QualificationContext.Provider value={{ openBooking, qualificationStatus }}>
       {children}
@@ -861,24 +865,32 @@ export default function QualificationProvider({ children }: { children: React.Re
           >
             {/* Backdrop */}
             <div
+              aria-hidden="true"
               className="absolute inset-0 bg-black/70 backdrop-blur-sm"
               onClick={closeModal}
             />
 
             {/* Modal Content */}
             <motion.div
+              ref={dialogRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="See if you qualify"
+              tabIndex={-1}
               initial={{ opacity: 0, scale: 0.95, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 20 }}
               transition={{ duration: 0.3 }}
-              className="relative z-10 w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto glass-card rounded-2xl md:rounded-[48px] border border-[var(--glass-border)] shadow-3xl p-6 md:p-12"
+              className="relative z-10 w-full max-w-2xl mx-4 max-h-[90vh] overflow-y-auto glass-card rounded-2xl md:rounded-[48px] border border-[var(--glass-border)] shadow-3xl p-6 md:p-12 outline-none"
             >
               {/* Close button */}
               <button
+                type="button"
+                aria-label="Close"
                 onClick={closeModal}
                 className="absolute top-4 right-4 md:top-6 md:right-6 w-8 h-8 rounded-full bg-[var(--glass-bg)] border border-[var(--glass-border)] flex items-center justify-center text-[var(--text-muted)] hover:text-[var(--text-main)] hover:border-blue-500/30 transition-all z-20"
               >
-                <X size={16} />
+                <X size={16} aria-hidden="true" />
               </button>
 
               {qualificationStatus !== 'not-qualified' ? (

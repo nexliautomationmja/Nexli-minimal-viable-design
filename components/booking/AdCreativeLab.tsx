@@ -69,11 +69,11 @@ function Chrome() {
       {/* Inline colour, not a Tailwind class. globals.css:62 sets
           `p { color: var(--text-muted) }` OUTSIDE any @layer, and in
           Tailwind v4 unlayered rules beat layered utilities whatever the
-          specificity — so text-white/45 here would silently render dark
+          specificity — so text-white/55 here would silently render dark
           slate in light mode, on a panel that stays dark in both. */}
       <p
         className="truncate text-[11px] sm:text-xs font-semibold"
-        style={{ color: 'rgba(255,255,255,0.45)' }}
+        style={{ color: 'rgba(255,255,255,0.55)' }}
       >
         Ads Manager — {DEMO_FIRM_NAME}
       </p>
@@ -225,7 +225,7 @@ function CreativeCard({ ad, onOpen }: { ad: AdCreative; onOpen: () => void }) {
     >
       {/* Angle + status. The row that makes this a test rather than a brochure. */}
       <div className="flex items-center gap-2 px-3 pt-3">
-        <span className="truncate text-[10px] font-black uppercase tracking-[0.14em] text-white/45">
+        <span className="truncate text-[10px] font-black uppercase tracking-[0.14em] text-white/55">
           {ad.angle}
         </span>
         <span
@@ -249,12 +249,12 @@ function CreativeCard({ ad, onOpen }: { ad: AdCreative; onOpen: () => void }) {
           <span className="block truncate text-[11px] font-bold leading-tight text-white/85">
             {DEMO_FIRM_NAME}
           </span>
-          <span className="block text-[10px] leading-tight text-white/35">Sponsored</span>
+          <span className="block text-[10px] leading-tight text-white/55">Sponsored</span>
         </span>
         {/* Where it runs. The Ads Library lists platforms on every ad, and
             it is also just true: one creative, both feeds plus Reels. */}
         <span
-          className="ml-auto flex shrink-0 items-center gap-1.5 text-white/30"
+          className="ml-auto flex shrink-0 items-center gap-1.5 text-white/55"
           title="Runs on Facebook and Instagram"
         >
           <Facebook size={12} aria-hidden="true" />
@@ -388,7 +388,7 @@ function CreativeCard({ ad, onOpen }: { ad: AdCreative; onOpen: () => void }) {
         style={{ background: 'rgba(255,255,255,0.04)' }}
       >
         <span className="min-w-0 flex-1">
-          <span className="block text-[9px] uppercase tracking-[0.1em] text-white/30">
+          <span className="block text-[9px] uppercase tracking-[0.1em] text-white/55">
             yourfirm.com
           </span>
           <span className="block truncate text-[11px] font-bold leading-tight text-white/85">
@@ -412,7 +412,7 @@ function CreativeCard({ ad, onOpen }: { ad: AdCreative; onOpen: () => void }) {
           { k: 'CTR', v: <AnimatedNumber value={ad.ctr} format={(n) => `${n.toFixed(1)}%`} animateOnView duration={900} /> },
         ].map((cell) => (
           <div key={cell.k} className="px-1 py-2">
-            <dt className="text-[9px] font-black uppercase tracking-[0.1em] text-white/30">{cell.k}</dt>
+            <dt className="text-[9px] font-black uppercase tracking-[0.1em] text-white/55">{cell.k}</dt>
             <dd className="mt-0.5 text-xs font-black text-white/80">{cell.v}</dd>
           </div>
         ))}
@@ -485,7 +485,7 @@ export default function AdCreativeLab() {
                   onClick={() => setFilter(f.id)}
                   aria-pressed={filter === f.id}
                   className="relative rounded-full px-3 py-1 text-[11px] font-bold transition-colors"
-                  style={{ color: filter === f.id ? '#ffffff' : 'rgba(255,255,255,0.45)' }}
+                  style={{ color: filter === f.id ? '#ffffff' : 'rgba(255,255,255,0.6)' }}
                 >
                   {filter === f.id && (
                     <motion.span
@@ -563,7 +563,7 @@ export default function AdCreativeLab() {
             ))}
           </motion.ul>
 
-          <p className="mt-4 text-[11px] leading-relaxed" style={{ color: 'rgba(255,255,255,0.4)' }}>
+          <p className="mt-4 text-[11px] leading-relaxed" style={{ color: 'rgba(255,255,255,0.55)' }}>
             Several angles run at once. The ones that do not earn their spend get paused, and the
             budget moves to the ones that do. That is the job — not guessing the perfect ad up
             front.

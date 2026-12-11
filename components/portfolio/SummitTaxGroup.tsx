@@ -563,7 +563,7 @@ const SummitTaxGroup: React.FC<SummitTaxGroupProps> = ({ navigate }) => {
             >
               Smart tools. Smarter results.
             </h2>
-            <p className="mt-3 text-gray-500 max-w-lg mx-auto">
+            <p className="mt-3 text-gray-500 max-w-lg mx-auto" style={{ color: GRAY_TEXT }}>
               Our intelligent dashboard gives you real-time visibility into your
               tax position so you can act with confidence.
             </p>
@@ -638,7 +638,7 @@ const SummitTaxGroup: React.FC<SummitTaxGroupProps> = ({ navigate }) => {
                 >
                   {m.value}
                 </p>
-                <p className="mt-1 text-sm text-gray-500">{m.label}</p>
+                <p className="mt-1 text-sm text-gray-500" style={{ color: GRAY_TEXT }}>{m.label}</p>
               </motion.div>
             ))}
           </motion.div>
@@ -667,7 +667,7 @@ const SummitTaxGroup: React.FC<SummitTaxGroupProps> = ({ navigate }) => {
             >
               What We Do
             </h2>
-            <p className="mt-3 text-gray-500 max-w-lg mx-auto">
+            <p className="mt-3 text-gray-500 max-w-lg mx-auto" style={{ color: GRAY_TEXT }}>
               Comprehensive tax and advisory services designed to protect and
               grow your wealth.
             </p>
@@ -700,7 +700,7 @@ const SummitTaxGroup: React.FC<SummitTaxGroupProps> = ({ navigate }) => {
                 >
                   {svc.title}
                 </h3>
-                <p className="text-gray-500 leading-relaxed text-sm">
+                <p className="text-gray-500 leading-relaxed text-sm" style={{ color: GRAY_TEXT }}>
                   {svc.description}
                 </p>
               </motion.div>
@@ -759,7 +759,7 @@ const SummitTaxGroup: React.FC<SummitTaxGroupProps> = ({ navigate }) => {
             Strategic tax planning &amp; advisory
           </p>
           <div className="mt-8 border-t border-white/10 pt-6">
-            <p className="text-xs text-white/30">
+            <p className="text-xs text-white/55">
               &copy; {new Date().getFullYear()} Summit Tax Group. All rights
               reserved. This is a demo site.
             </p>
@@ -769,5 +769,10 @@ const SummitTaxGroup: React.FC<SummitTaxGroupProps> = ({ navigate }) => {
     </div>
   );
 };
+
+// Paragraph grey on this demo's light sections. Inline, because the global
+// p rule in app/globals.css (unlayered, so it beats Tailwind's colour
+// classes) would otherwise paint every <p> in 70% white: invisible on white.
+const GRAY_TEXT = '#4b5563';
 
 export default SummitTaxGroup;

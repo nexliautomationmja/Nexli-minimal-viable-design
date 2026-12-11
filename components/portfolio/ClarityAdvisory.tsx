@@ -678,7 +678,7 @@ const ClarityAdvisory: React.FC<ClarityAdvisoryProps> = ({ navigate: navigatePro
         </div>
         <div
           className="text-xs tracking-wide"
-          style={{ fontFamily: sans, color: `${creamDark}60` }}
+          style={{ fontFamily: sans, color: `${creamDark}cc` }}
         >
           &copy; {new Date().getFullYear()} Clarity Advisory. All rights
           reserved.

@@ -6,6 +6,8 @@ import ThemeProvider from '../components/ThemeProvider';
 import QualificationProvider from '../components/QualificationProvider';
 import ConditionalNavbar from '../components/ConditionalNavbar';
 import Footer from '../components/Footer';
+import SiteMain from '../components/SiteMain';
+import SkipLink from '../components/SkipLink';
 import AttributionCapture from '../components/AttributionCapture';
 import NexliEntitySchema from '../components/NexliEntitySchema';
 import { SITE_NAME, SITE_URL, TWITTER_HANDLE } from '../lib/site';
@@ -109,8 +111,13 @@ export default function RootLayout({
         <ThemeProvider>
           <QualificationProvider>
             <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-main)] transition-colors duration-300">
-              {children}
+              {/* Accessibility (WCAG 2.1 AA, see /accessibility): the navbar
+                  comes first in reading and Tab order, as it is on screen
+                  (it is fixed, so where it sits in the DOM doesn't move it),
+                  and the skip link before it lets keyboard users past it. */}
+              <SkipLink />
               <ConditionalNavbar />
+              <SiteMain>{children}</SiteMain>
               <Footer />
             </div>
           </QualificationProvider>

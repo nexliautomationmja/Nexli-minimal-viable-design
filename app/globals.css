@@ -21,7 +21,8 @@
   --text-muted: rgba(255, 255, 255, 0.7);
   --glass-bg: rgba(255, 255, 255, 0.03);
   --glass-border: rgba(255, 255, 255, 0.1);
-  --nav-bg: rgba(2, 6, 23, 0.7);
+  /* 0.85, not 0.7: the navbar's text has to read over a light page too (WCAG 1.4.3, 2026-12-11). */
+  --nav-bg: rgba(2, 6, 23, 0.85);
   --footer-bg: #020617;
 }
 
@@ -59,6 +60,9 @@ h2 {
   line-height: 1.1;
 }
 
+/* Unlayered, so it BEATS Tailwind's colour utilities on any <p>: a
+   <p className="text-gray-500"> still renders var(--text-muted). On a light
+   section (the portfolio demos) give the <p> an inline colour. */
 p {
   line-height: 1.6;
   color: var(--text-muted);

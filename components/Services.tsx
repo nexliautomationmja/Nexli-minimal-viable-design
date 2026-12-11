@@ -256,7 +256,7 @@ const Services: React.FC = () => {
                             <div className="relative z-10 flex justify-center">
                                 <button
                                     onClick={() => router.push('/client-dashboard')}
-                                    className="inline-flex items-center gap-2 bg-cyan-500 text-white px-5 md:px-8 py-2.5 md:py-4 rounded-full text-xs md:text-sm font-bold hover:bg-cyan-400 hover:scale-[1.03] active:scale-[0.98] transition-all shadow-xl shadow-cyan-500/25 group"
+                                    className="inline-flex items-center gap-2 bg-cyan-700 text-white px-5 md:px-8 py-2.5 md:py-4 rounded-full text-xs md:text-sm font-bold hover:bg-cyan-600 hover:scale-[1.03] active:scale-[0.98] transition-all shadow-xl shadow-cyan-500/25 group"
                                 >
                                     <LayoutDashboard size={16} />
                                     See the Dashboard

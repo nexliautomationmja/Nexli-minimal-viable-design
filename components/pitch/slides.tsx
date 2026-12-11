@@ -620,8 +620,9 @@ function FollowUpSlide() {
             {FOLLOW_UP.map((s, i) => {
               const Icon = icon(s.channel);
               return (
-                <Reveal key={s.title} delay={0.18 + i * 0.06}>
-                  <li className="relative">
+                // The li sits directly in the ol (a list may only hold list items), the animation inside it.
+                <li key={s.title} className="relative">
+                  <Reveal delay={0.18 + i * 0.06}>
                     <span className="absolute -left-[1.72rem] top-3 flex h-4 w-4 items-center justify-center rounded-full border border-cyan-400/60 bg-[#020617]">
                       <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
                     </span>
@@ -637,8 +638,8 @@ function FollowUpSlide() {
                         {s.body}
                       </p>
                     </div>
-                  </li>
-                </Reveal>
+                  </Reveal>
+                </li>
               );
             })}
           </ol>

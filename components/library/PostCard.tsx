@@ -90,10 +90,20 @@ function Carousel({
           const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
           if (i !== index) setIndex(i);
         }}
-        className="flex h-full w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        // Keyboard users (WCAG 2.1.1): the track takes focus and the arrow
+        // keys page through it, the same as the buttons below.
+        tabIndex={0}
+        role="region"
+        aria-roledescription="carousel"
+        aria-label={`${slides.length} slides. Use the arrow keys to move between them.`}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight' && index < slides.length - 1) { e.preventDefault(); go(index + 1); }
+          if (e.key === 'ArrowLeft' && index > 0) { e.preventDefault(); go(index - 1); }
+        }}
+        className="flex h-full w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain outline-none [scrollbar-width:none] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cyan-300 [&::-webkit-scrollbar]:hidden"
       >
         {slides.map((s, i) => (
-          <div key={i} className="relative h-full w-full shrink-0 snap-center snap-always" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`}>
+          <div key={i} className="relative h-full w-full shrink-0 snap-center snap-always" role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`}>
             <SlideView slide={s} videoKey={`${post.id}-${i}`} enabled={i === index} onSeen={onSeen} onExpand={onWatch && (() => onWatch(i))} />
           </div>
         ))}
@@ -245,12 +255,12 @@ export default function PostCard({
           <div className="flex items-center gap-1.5">
             <span className="truncate text-[14px] font-bold text-white">{author.handle}</span>
             {author.ai && <span className="rounded bg-white/10 px-1 py-px text-[10px] font-bold uppercase tracking-wide text-white/70">AI</span>}
-            <span className="text-white/35">·</span>
+            <span className="text-white/55">·</span>
             <button type="button" onClick={onTopic} className="truncate text-[13px] font-semibold text-cyan-300/90 hover:text-cyan-200">
               {topic.label}
             </button>
           </div>
-          <span className="block truncate text-[12px] text-white/45">{author.sub ?? (length ? (m.kind === 'video' ? `Video · ${length}` : length) : 'Nexli Automation')}</span>
+          <span className="block truncate text-[12px] text-white/55">{author.sub ?? (length ? (m.kind === 'video' ? `Video · ${length}` : length) : 'Nexli Automation')}</span>
         </div>
         {state.seen ? (
           <span className="inline-flex items-center gap-1 text-[12px] font-semibold text-emerald-400/90">
@@ -258,7 +268,7 @@ export default function PostCard({
             Seen
           </span>
         ) : (
-          length && author.sub && <span className="text-[12px] font-medium tabular-nums text-white/45">{length}</span>
+          length && author.sub && <span className="text-[12px] font-medium tabular-nums text-white/55">{length}</span>
         )}
       </div>
 

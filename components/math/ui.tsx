@@ -22,7 +22,7 @@ import { OUTFIT } from '@/components/funnel/primitives';
 import { usePrint } from './print';
 
 export const MUTED = 'rgba(255,255,255,0.62)';
-export const FAINT = 'rgba(255,255,255,0.4)';
+export const FAINT = 'rgba(255,255,255,0.55)';
 
 /** Chart and accent colours. Validated for colour-blind separation on the
  *  card surface with the dataviz skill's validator (see the README there). */
@@ -35,7 +35,7 @@ export const C = {
   invest: '#F59E0B',
   surface: '#0d1526',
   grid: 'rgba(255,255,255,0.08)',
-  axis: 'rgba(255,255,255,0.45)',
+  axis: 'rgba(255,255,255,0.55)',
 } as const;
 
 /** The gradient half of every headline. Never split across lines on a

@@ -120,14 +120,14 @@ export default function VslSections({ chapters, mediaRef, fallbackDuration, layo
       >
         <span
           className={`w-12 shrink-0 rounded-md px-1.5 py-0.5 text-center text-xs font-semibold tabular-nums ${
-            active ? 'bg-blue-500 text-white' : done ? 'bg-white/[0.04] text-white/35' : 'bg-white/[0.06] text-blue-300'
+            active ? 'bg-blue-600 text-white' : done ? 'bg-white/[0.04] text-white/55' : 'bg-white/[0.06] text-blue-300'
           }`}
         >
           {c.at}
         </span>
         <span
           className={`min-w-0 flex-1 ${layout === 'panel' ? 'text-[13px] leading-snug' : 'text-sm'} ${
-            active ? 'font-semibold text-white' : done ? 'text-white/45' : 'text-white/80'
+            active ? 'font-semibold text-white' : done ? 'text-white/55' : 'text-white/80'
           }`}
         >
           {c.title}
@@ -135,7 +135,7 @@ export default function VslSections({ chapters, mediaRef, fallbackDuration, layo
         {active ? (
           <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-blue-300">Playing</span>
         ) : done ? (
-          <Check size={14} className="shrink-0 text-white/35" aria-label="Watched" />
+          <Check size={14} className="shrink-0 text-white/55" aria-label="Watched" />
         ) : null}
       </li>
     );
@@ -148,7 +148,7 @@ export default function VslSections({ chapters, mediaRef, fallbackDuration, layo
         className="absolute left-full top-0 bottom-0 ml-5 flex w-60 flex-col overflow-hidden rounded-2xl border border-[var(--glass-border)] bg-white/[0.03] text-left"
       >
         <span className="block shrink-0 border-b border-white/[0.06] px-4 pb-3 pt-3">
-          <span className="block text-[11px] font-bold uppercase tracking-wider text-white/45">
+          <span className="block text-[11px] font-bold uppercase tracking-wider text-white/55">
             {current !== null ? `Section ${current + 1} of ${chapters.length}` : `${chapters.length} sections · ${minutes} min`}
           </span>
           <span className="mt-2 block">{strip}</span>
@@ -172,7 +172,7 @@ export default function VslSections({ chapters, mediaRef, fallbackDuration, layo
         <span className="flex items-center gap-3">
           <ListVideo size={18} className="shrink-0 text-blue-400" aria-hidden="true" />
           <span className="flex min-w-0 flex-1 items-baseline gap-2">
-            <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-white/45 sm:text-xs">
+            <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-white/55 sm:text-xs">
               {current !== null ? `Section ${current + 1} of ${chapters.length}` : `${chapters.length} sections`}
             </span>
             <span className="truncate text-sm font-semibold text-white/90">

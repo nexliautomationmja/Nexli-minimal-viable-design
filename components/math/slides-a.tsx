@@ -214,7 +214,7 @@ export function HowSlide() {
               {!last && (
                 <ArrowRight
                   aria-hidden="true"
-                  className="mx-1.5 hidden h-4 w-4 shrink-0 self-center text-white/30 lg:block"
+                  className="mx-1.5 hidden h-4 w-4 shrink-0 self-center text-white/55 lg:block"
                 />
               )}
             </div>

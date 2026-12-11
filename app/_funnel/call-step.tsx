@@ -78,7 +78,7 @@ export default async function CallStep({ angle }: { angle: VslAngle }) {
   const phone = toE164(lead.phone || '');
 
   return (
-    <main className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#0a0f1c' }}>
+    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#0a0f1c' }}>
       <FunnelLogo />
 
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -119,6 +119,6 @@ export default async function CallStep({ angle }: { angle: VslAngle }) {
         notes={buildNotes(lead)}
         angle={angle}
       />
-    </main>
+    </div>
   );
 }

@@ -62,7 +62,7 @@ export default async function AcceleratorSendingPage() {
   const firstName = (lead.firstName || '').trim();
 
   return (
-    <main className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#0a0f1c' }}>
+    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#0a0f1c' }}>
       <FunnelLogo />
 
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -111,6 +111,6 @@ export default async function AcceleratorSendingPage() {
           &mdash; Marcel
         </p>
       </section>
-    </main>
+    </div>
   );
 }

@@ -152,7 +152,7 @@ export default function BookingConfirmedB() {
     <div className="min-h-screen" style={{ backgroundColor: 'var(--bg-main)' }}>
       <FunnelLogo />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-24 md:pt-28 pb-20 space-y-16 md:space-y-24">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-24 md:pt-28 pb-20 space-y-16 md:space-y-24">
         {/* ── 1. Confirmed ──────────────────────────────────────────── */}
         <motion.section
           initial={{ opacity: 0, y: 20 }}
@@ -627,7 +627,7 @@ export default function BookingConfirmedB() {
               </p>
               <a
                 href="mailto:mail@nexli.net"
-                className="inline-flex items-center gap-2 rounded-full bg-green-600 px-6 py-3 text-sm font-bold text-white shadow-xl shadow-green-600/25 transition-all hover:scale-105 hover:bg-green-500 active:scale-95 md:gap-3 md:px-10 md:py-5 md:text-lg"
+                className="inline-flex items-center gap-2 rounded-full bg-green-700 px-6 py-3 text-sm font-bold text-white shadow-xl shadow-green-600/25 transition-all hover:scale-105 hover:bg-green-600 active:scale-95 md:gap-3 md:px-10 md:py-5 md:text-lg"
               >
                 <Mail size={16} className="md:h-5 md:w-5" />
                 mail@nexli.net
@@ -635,7 +635,7 @@ export default function BookingConfirmedB() {
             </div>
           </div>
         </motion.section>
-      </main>
+      </div>
     </div>
   );
 }

@@ -15,7 +15,7 @@ import React from 'react';
  * phone width the way there is on desktop.
  *
  * Absolute puts it at the top of the page, where it scrolls away after the
- * hero. The pages that use it all give <main> enough top padding (pt-24)
+ * hero. The pages that use it all give their page wrapper enough top padding (pt-24)
  * that it never overlaps their own first element.
  *
  * `belowBanner` drops it clear of a DeadlineBanner, which is a full-width

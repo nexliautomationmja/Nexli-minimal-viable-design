@@ -31,7 +31,7 @@ export default function RoasCalculatorButton({ className = '' }: { className?: s
         className="rim-spin pointer-events-none absolute inset-[-200%] opacity-50 blur-md"
         style={{ background: RAINMAKER_CONIC }}
       />
-      <span className="relative z-10 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 px-5 py-2.5 text-sm font-bold text-white [text-shadow:0_1px_2px_rgba(2,6,23,0.35)] sm:px-6 sm:py-3 sm:text-[15px]">
+      <span className="relative z-10 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-cyan-700 px-5 py-2.5 text-sm font-bold text-white [text-shadow:0_1px_2px_rgba(2,6,23,0.35)] sm:px-6 sm:py-3 sm:text-[15px]">
         <Calculator size={17} className="shrink-0" aria-hidden="true" />
         Open the ROAS calculator
         <ArrowRight size={16} className="shrink-0 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />

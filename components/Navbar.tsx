@@ -76,8 +76,11 @@ const Navbar: React.FC = () => {
       </Link>
     );
 
+  // The current page's link: readable on the navbar in either theme (WCAG 1.4.3).
+  const activeText = theme === 'dark' ? 'text-blue-400' : 'text-blue-700';
   const logoClass = `flex items-center gap-2 group cursor-pointer backdrop-blur-md rounded-full border no-underline transition-colors duration-300 ${theme === 'dark'
-    ? 'bg-black/20 border-white/5'
+    // Dark enough that the white wordmark reads over a light page too (WCAG 1.4.3).
+    ? 'bg-[#020617]/70 border-white/5'
     : 'bg-[var(--glass-bg)] border-[var(--glass-border)]'
     }`;
 
@@ -99,7 +102,7 @@ const Navbar: React.FC = () => {
     );
 
   return (
-    <>
+    <header>
       {/* Desktop Logo - Top Left */}
       <div className="fixed top-8 left-8 z-[110] hidden md:block">
         <Link href="/" aria-label="Nexli home" className={`${logoClass} px-4 py-2`}>
@@ -111,6 +114,7 @@ const Navbar: React.FC = () => {
       {/* Floating Center Nav - Combined for Desktop and Mobile Expansion */}
       <div className="fixed top-6 md:top-8 left-1/2 -translate-x-1/2 z-[100] w-[90%] md:w-max">
         <motion.nav
+          aria-label="Main"
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, ease: "circOut" }}
@@ -131,7 +135,7 @@ const Navbar: React.FC = () => {
                 renderNavLink(
                   link,
                   `text-sm tracking-tight transition-all bg-transparent border-none p-0 px-3 py-1 rounded-full flex items-center gap-1.5 no-underline ${isActive(link)
-                    ? 'text-blue-500 bg-blue-500/10 font-bold'
+                    ? `${activeText} bg-blue-500/10 font-bold`
                     : 'text-[var(--text-muted)] font-semibold hover:text-[var(--text-main)]'
                   }`,
                   <>
@@ -173,8 +177,10 @@ const Navbar: React.FC = () => {
               {/* Mobile Menu Toggle */}
               <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="md:hidden p-2 text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors focus:outline-none"
+                className="md:hidden p-2 rounded-full text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
                 aria-label={isOpen ? 'Close menu' : 'Open menu'}
+                aria-expanded={isOpen}
+                aria-controls="site-mobile-menu"
               >
                 {isOpen ? <X size={20} /> : <Menu size={20} />}
               </button>
@@ -185,6 +191,7 @@ const Navbar: React.FC = () => {
           <AnimatePresence>
             {isOpen && (
               <motion.div
+                id="site-mobile-menu"
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
@@ -194,7 +201,7 @@ const Navbar: React.FC = () => {
                   renderNavLink(
                     link,
                     `flex items-center justify-between py-3.5 px-2 rounded-xl text-left transition-colors no-underline ${isActive(link)
-                      ? 'bg-blue-500/10 text-blue-500 font-bold text-lg'
+                      ? `bg-blue-500/10 ${activeText} font-bold text-lg`
                       : 'text-[var(--text-main)] text-base font-semibold'
                     }`,
                     <>
@@ -227,7 +234,7 @@ const Navbar: React.FC = () => {
           </AnimatePresence>
         </motion.nav>
       </div>
-    </>
+    </header>
   );
 };
 

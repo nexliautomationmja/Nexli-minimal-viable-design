@@ -139,7 +139,7 @@ export default function TaxTool({
   return (
     <MotionConfig reducedMotion="user">
       <style>{PRINT_CSS}</style>
-      <main
+      <div
         className="relative min-h-screen overflow-x-clip text-white print:hidden"
         style={{ backgroundColor: '#020617', ...OUTFIT }}
       >
@@ -232,7 +232,7 @@ export default function TaxTool({
                     aside={<span className="rounded-full bg-cyan-400/10 px-2 py-0.5 text-[10px] font-bold text-cyan-300">AUTO</span>}
                   />
                 </div>
-                <div className="-mt-3 text-xs leading-snug text-white/45">
+                <div className="-mt-3 text-xs leading-snug text-white/55">
                   Revenue × margin, your share before paying yourself. Type your own profit if you know it.
                   {answers.revenueLastYear > 0 && answers.margin > 0 && (
                     <> Last year at the same margin: about {money(answers.revenueLastYear * answers.margin)}.</>
@@ -423,14 +423,14 @@ export default function TaxTool({
                     href={firm.bookUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 px-7 py-3.5 text-[15px] font-bold text-white no-underline shadow-xl shadow-blue-500/25 transition-[filter] hover:brightness-110"
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-cyan-700 px-7 py-3.5 text-[15px] font-bold text-white no-underline shadow-xl shadow-blue-500/25 transition-[filter] hover:brightness-110"
                   >
                     <CalendarCheck className="h-4 w-4" aria-hidden="true" />
                     Book your planning call
                   </a>
                 ) : (
                   showSetup && (
-                    <div className="max-w-xs text-sm text-white/45">
+                    <div className="max-w-xs text-sm text-white/55">
                       Add your booking link above and a “Book your planning call” button appears here.
                     </div>
                   )
@@ -462,7 +462,7 @@ export default function TaxTool({
         </div>
 
         {r.supported && liability > 0 && <PhoneBar liability={liability} fee={firm.fee} />}
-      </main>
+      </div>
 
       <PrintSummary
         firm={name}
@@ -612,7 +612,7 @@ function PhoneBar({ liability, fee }: { liability: number; fee: number }) {
         <button
           type="button"
           onClick={() => document.getElementById('results')?.scrollIntoView({ behavior: 'smooth' })}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-500/25"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-600 to-cyan-700 px-5 py-2.5 text-sm font-bold text-white shadow-lg shadow-blue-500/25"
         >
           See results
           <ArrowDown className="h-4 w-4" aria-hidden="true" />

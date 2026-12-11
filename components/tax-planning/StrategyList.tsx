@@ -91,7 +91,7 @@ function Row({
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span className={`text-[15px] font-bold leading-tight sm:text-base ${on ? 'text-white' : 'text-white/45'}`}>
+            <span className={`text-[15px] font-bold leading-tight sm:text-base ${on ? 'text-white' : 'text-white/55'}`}>
               {step.title}
             </span>
             <span
@@ -109,16 +109,16 @@ function Row({
           {applied ? (
             <AnimatedNumber value={Math.round(step.savings / 100) * 100} format={money} className="text-lg font-black text-emerald-300 sm:text-xl" />
           ) : (
-            <span className="text-sm font-semibold text-white/30">{step.status === 'off' ? 'Off' : '$0'}</span>
+            <span className="text-sm font-semibold text-white/55">{step.status === 'off' ? 'Off' : '$0'}</span>
           )}
         </div>
       </div>
 
-      <div className={`mt-2 text-[13px] leading-relaxed sm:text-sm ${on ? 'text-white/60' : 'text-white/35'}`}>{step.how}</div>
+      <div className={`mt-2 text-[13px] leading-relaxed sm:text-sm ${on ? 'text-white/85' : 'text-white/55'}`}>{step.how}</div>
 
       {children && <div className="mt-4">{children}</div>}
 
-      {on && applied && step.detail && <div className="mt-3 text-xs leading-snug text-white/45">{step.detail}</div>}
+      {on && applied && step.detail && <div className="mt-3 text-xs leading-snug text-white/55">{step.detail}</div>}
       {on && step.status === 'skipped' && step.reason && (
         <div className="mt-3 rounded-lg border border-amber-300/20 bg-amber-300/[0.06] px-3 py-2 text-xs leading-snug text-amber-100/85">
           {step.reason}

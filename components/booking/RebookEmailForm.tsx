@@ -71,12 +71,12 @@ export default function RebookEmailForm() {
             setEmail(e.target.value);
             if (status !== 'sending') setStatus('idle');
           }}
-          className="h-12 w-full min-w-0 rounded-full border sm:flex-1 border-white/12 bg-white/[0.05] px-5 text-[15px] text-white placeholder:text-white/35 outline-none transition-colors focus:border-cyan-400/60 focus:bg-white/[0.07]"
+          className="h-12 w-full min-w-0 rounded-full border sm:flex-1 border-white/12 bg-white/[0.05] px-5 text-[15px] text-white placeholder:text-white/55 outline-none transition-colors focus:border-cyan-400/60 focus:bg-white/[0.07]"
         />
         <button
           type="submit"
           disabled={status === 'sending' || !email.trim()}
-          className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 px-6 text-sm font-bold text-white shadow-xl shadow-blue-600/25 transition-opacity disabled:opacity-50"
+          className="inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-cyan-700 px-6 text-sm font-bold text-white shadow-xl shadow-blue-600/25 transition-opacity disabled:opacity-50"
         >
           {status === 'sending' ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -99,7 +99,7 @@ export default function RebookEmailForm() {
             </p>
             <Link
               href={ADVISORY_QUALIFY_PATH}
-              className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 px-6 py-3 text-sm font-bold text-white no-underline shadow-xl shadow-blue-600/25"
+              className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-cyan-700 px-6 py-3 text-sm font-bold text-white no-underline shadow-xl shadow-blue-600/25"
             >
               See if you qualify
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

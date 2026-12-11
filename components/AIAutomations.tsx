@@ -403,7 +403,7 @@ const AIAutomations: React.FC = () => {
                                                 <div className="w-full h-full flex items-center justify-center p-4 md:p-8">
                                                     <div className="w-full max-w-sm space-y-3">
                                                         <motion.div initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-4">
-                                                            <span className="text-white/40 text-[10px] font-bold uppercase tracking-widest">Time since lead inquiry</span>
+                                                            <span className="text-white/55 text-[10px] font-bold uppercase tracking-widest">Time since lead inquiry</span>
                                                         </motion.div>
                                                         {/* Your firm — fast response */}
                                                         <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.2 }} className="rounded-xl bg-violet-500/10 border border-violet-500/30 p-3 md:p-4">
@@ -434,7 +434,7 @@ const AIAutomations: React.FC = () => {
                                                             </div>
                                                         </motion.div>
                                                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }} className="text-center pt-2">
-                                                            <span className="text-white/30 text-[9px]">78% of clients choose the first responder</span>
+                                                            <span className="text-white/55 text-[9px]">78% of clients choose the first responder</span>
                                                         </motion.div>
                                                     </div>
                                                 </div>
@@ -457,7 +457,7 @@ const AIAutomations: React.FC = () => {
                                                             {['John P. — 9:14 AM', 'Maria S. — 11:30 AM', 'Robert K. — 2:45 PM'].map((call, i) => (
                                                                 <motion.div key={i} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.6 + i * 0.2 }} className="flex items-center gap-2 rounded-lg bg-white/5 border border-white/10 px-3 py-2">
                                                                     <PhoneMissed size={12} className="text-red-400" />
-                                                                    <span className="text-white/40 text-[10px]">{call}</span>
+                                                                    <span className="text-white/55 text-[10px]">{call}</span>
                                                                     <span className="ml-auto text-red-400/60 text-[9px]">No reply</span>
                                                                 </motion.div>
                                                             ))}
@@ -474,7 +474,7 @@ const AIAutomations: React.FC = () => {
                                                 <div className="w-full h-full flex items-center justify-center p-4 md:p-8">
                                                     <div className="w-full max-w-[280px] space-y-3">
                                                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center mb-2">
-                                                            <span className="text-white/40 text-[10px] font-bold uppercase tracking-widest">Lead follow-up timeline</span>
+                                                            <span className="text-white/55 text-[10px] font-bold uppercase tracking-widest">Lead follow-up timeline</span>
                                                         </motion.div>
                                                         {[
                                                             { day: 'Day 1', action: 'Initial response', status: 'sent', color: 'violet' },
@@ -488,7 +488,7 @@ const AIAutomations: React.FC = () => {
                                                                 <div className="flex-1 flex items-center justify-between rounded-lg bg-white/5 border border-white/10 px-3 py-2">
                                                                     <div>
                                                                         <span className="text-white/60 text-[10px] font-bold block">{item.day}</span>
-                                                                        <span className="text-white/30 text-[9px]">{item.action}</span>
+                                                                        <span className="text-white/55 text-[9px]">{item.action}</span>
                                                                     </div>
                                                                     {item.status === 'booked' ? (
                                                                         <CheckCircle size={14} className="text-green-400" />
@@ -499,7 +499,7 @@ const AIAutomations: React.FC = () => {
                                                             </motion.div>
                                                         ))}
                                                         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} className="text-center pt-1">
-                                                            <span className="text-white/30 text-[9px]">100% automated. Zero manual effort.</span>
+                                                            <span className="text-white/55 text-[9px]">100% automated. Zero manual effort.</span>
                                                         </motion.div>
                                                     </div>
                                                 </div>
@@ -640,7 +640,7 @@ const AIAutomations: React.FC = () => {
                                                     </div>
                                                     {/* Phone mockup */}
                                                     <div className="w-[260px] md:w-[300px] rounded-[2rem] border border-white/20 bg-black/60 backdrop-blur p-5 space-y-3">
-                                                        <div className="flex justify-between text-white/30 text-[10px] px-1">
+                                                        <div className="flex justify-between text-white/55 text-[10px] px-1">
                                                             <span>7:42 PM</span>
                                                             <Smartphone size={10} />
                                                         </div>
@@ -651,7 +651,7 @@ const AIAutomations: React.FC = () => {
                                                                 </div>
                                                                 <div>
                                                                     <div className="text-white text-[11px] font-semibold">Your Firm</div>
-                                                                    <div className="text-white/30 text-[9px]">Just now</div>
+                                                                    <div className="text-white/55 text-[9px]">Just now</div>
                                                                 </div>
                                                             </div>
                                                             <p className="text-white/60 text-[10px] md:text-[11px] leading-relaxed">
@@ -725,19 +725,19 @@ const AIAutomations: React.FC = () => {
                                                             <div className="w-2 h-2 rounded-full bg-yellow-400/60" />
                                                             <div className="w-2 h-2 rounded-full bg-green-400/60" />
                                                             <div className="flex-1 mx-2 h-5 rounded-md bg-white/10 flex items-center px-2">
-                                                                <span className="text-white/30 text-[8px]">yourfirm.com/contact</span>
+                                                                <span className="text-white/55 text-[8px]">yourfirm.com/contact</span>
                                                             </div>
                                                         </div>
                                                         <div className="p-5 space-y-3">
                                                             <p className="text-white/70 text-xs font-bold">Contact Us</p>
                                                             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} className="h-8 rounded-lg bg-white/10 border border-white/15 flex items-center px-3">
-                                                                <span className="text-white/40 text-[10px]">James K.</span>
+                                                                <span className="text-white/55 text-[10px]">James K.</span>
                                                             </motion.div>
                                                             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }} className="h-8 rounded-lg bg-white/10 border border-white/15 flex items-center px-3">
-                                                                <span className="text-white/40 text-[10px]">james.k@email.com</span>
+                                                                <span className="text-white/55 text-[10px]">james.k@email.com</span>
                                                             </motion.div>
                                                             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="h-8 rounded-lg bg-white/10 border border-white/15 flex items-center px-3">
-                                                                <span className="text-white/40 text-[10px]">I need help with my business taxes...</span>
+                                                                <span className="text-white/55 text-[10px]">I need help with my business taxes...</span>
                                                             </motion.div>
                                                             <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.8 }} className="rounded-lg bg-violet-500 py-2.5 text-center text-white text-xs font-bold">
                                                                 Submit
@@ -764,7 +764,7 @@ const AIAutomations: React.FC = () => {
                                                                 <Mail size={14} className="text-violet-400" />
                                                                 <span className="text-white/60 text-[10px] font-bold">Email Sent</span>
                                                             </div>
-                                                            <p className="text-white/40 text-[9px] leading-relaxed">Hi James, thank you for reaching out! We specialize in business tax services and would love to help. I&apos;ve included a link below to book a free consultation...</p>
+                                                            <p className="text-white/55 text-[9px] leading-relaxed">Hi James, thank you for reaching out! We specialize in business tax services and would love to help. I&apos;ve included a link below to book a free consultation...</p>
                                                         </div>
                                                         {/* SMS */}
                                                         <div className="flex-1 rounded-xl border border-white/15 bg-black/40 backdrop-blur p-4 space-y-2">
@@ -772,7 +772,7 @@ const AIAutomations: React.FC = () => {
                                                                 <Smartphone size={14} className="text-violet-400" />
                                                                 <span className="text-white/60 text-[10px] font-bold">SMS Sent</span>
                                                             </div>
-                                                            <p className="text-white/40 text-[9px] leading-relaxed">Hi James! Thanks for contacting us. We&apos;d love to discuss your business tax needs. Book a time here: yourfirm.com/book</p>
+                                                            <p className="text-white/55 text-[9px] leading-relaxed">Hi James! Thanks for contacting us. We&apos;d love to discuss your business tax needs. Book a time here: yourfirm.com/book</p>
                                                         </div>
                                                     </div>
                                                 </motion.div>
@@ -793,7 +793,7 @@ const AIAutomations: React.FC = () => {
                                                                     {item.done ? <CheckCircle size={14} className="text-green-400" /> : <Send size={14} className="text-violet-400" />}
                                                                 </div>
                                                                 <div className="flex-1">
-                                                                    <span className="text-white/30 text-[9px] font-bold block">{item.time}</span>
+                                                                    <span className="text-white/55 text-[9px] font-bold block">{item.time}</span>
                                                                     <span className="text-white/60 text-[10px]">{item.msg}</span>
                                                                 </div>
                                                             </motion.div>
@@ -898,14 +898,14 @@ const AIAutomations: React.FC = () => {
                                                                         <PhoneIncoming size={10} className="text-violet-400" />
                                                                         <span className="text-white/70 text-[9px] font-semibold">Missed Call</span>
                                                                     </div>
-                                                                    <p className="text-white/40 text-[8px]">Sarah M. — 7:42 PM</p>
+                                                                    <p className="text-white/55 text-[8px]">Sarah M. — 7:42 PM</p>
                                                                 </motion.div>
                                                                 <motion.div initial={{ x: -20, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.5 }} className="rounded-xl bg-blue-500/20 border border-blue-500/30 p-2.5">
                                                                     <div className="flex items-center gap-1.5 mb-1">
                                                                         <Globe size={10} className="text-blue-400" />
                                                                         <span className="text-white/70 text-[9px] font-semibold">Web Form</span>
                                                                     </div>
-                                                                    <p className="text-white/40 text-[8px]">James K. — 11:08 PM</p>
+                                                                    <p className="text-white/55 text-[8px]">James K. — 11:08 PM</p>
                                                                 </motion.div>
                                                             </div>
                                                         </div>
@@ -920,7 +920,7 @@ const AIAutomations: React.FC = () => {
                                                         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.4 }} className="flex items-center gap-2 px-4 py-2 rounded-full bg-green-500/20 border border-green-500/30">
                                                             <span className="text-green-400 text-lg font-black">0:05</span>
                                                         </motion.div>
-                                                        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="text-white/40 text-[10px] text-center">Response time</motion.p>
+                                                        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="text-white/55 text-[10px] text-center">Response time</motion.p>
                                                         <div className="flex gap-2">
                                                             <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.7 }} className="px-3 py-1.5 rounded-lg bg-violet-500/20 border border-violet-500/30">
                                                                 <div className="flex items-center gap-1.5">
@@ -956,7 +956,7 @@ const AIAutomations: React.FC = () => {
                                                             <CheckCircle size={14} className="text-green-400" />
                                                             <span className="text-green-400 text-[11px] font-bold">Consultation Booked</span>
                                                         </motion.div>
-                                                        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="text-white/40 text-[10px] text-center max-w-[180px]">Zero manual work. Client shows up ready to sign.</motion.p>
+                                                        <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.6 }} className="text-white/55 text-[10px] text-center max-w-[180px]">Zero manual work. Client shows up ready to sign.</motion.p>
                                                     </div>
                                                 )}
                                             </motion.div>
@@ -1004,10 +1004,10 @@ const AIAutomations: React.FC = () => {
                                             <StepIcon size={18} className="text-white/80" />
                                         </div>
                                         <div className="flex-1">
-                                            <span className="text-white/30 text-[9px] font-black tracking-widest">STEP {item.step}</span>
+                                            <span className="text-white/55 text-[9px] font-black tracking-widest">STEP {item.step}</span>
                                             <h3 className="text-white text-sm font-bold">{item.title}</h3>
                                         </div>
-                                        <motion.div animate={{ rotate: isActive ? 180 : 0 }} transition={{ duration: 0.3 }} className="text-white/30">
+                                        <motion.div animate={{ rotate: isActive ? 180 : 0 }} transition={{ duration: 0.3 }} className="text-white/55">
                                             <ArrowRight size={16} className="rotate-90" />
                                         </motion.div>
                                     </div>
