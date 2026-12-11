@@ -107,7 +107,7 @@ const rise = {
 
 export default function AcceleratorLandingBody() {
   return (
-    <main className="relative min-h-screen overflow-hidden" style={{ backgroundColor: CANVAS }}>
+    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: CANVAS }}>
       <FunnelLogo />
       <AmbientGlow />
 
@@ -191,7 +191,7 @@ export default function AcceleratorLandingBody() {
             </FunnelCta>
           </motion.div>
 
-          <p className="mt-4 text-xs" style={{ color: 'rgba(255,255,255,0.45)' }}>
+          <p className="mt-4 text-xs" style={{ color: 'rgba(255,255,255,0.55)' }}>
             Five questions, about a minute. It arrives by email.
           </p>
         </motion.div>
@@ -201,7 +201,7 @@ export default function AcceleratorLandingBody() {
       <section className="relative z-10 px-4 sm:px-6 pb-14 md:pb-20">
         <motion.div {...rise}>
           <RimCard className="mx-auto max-w-2xl" innerClassName="p-6 sm:p-9">
-            <p className="text-[11px] font-black uppercase tracking-[0.2em] text-white/45">
+            <p className="text-[11px] font-black uppercase tracking-[0.2em] text-white/55">
               What it shows you
             </p>
 
@@ -302,11 +302,11 @@ export default function AcceleratorLandingBody() {
             </FunnelCta>
           </motion.div>
 
-          <p className="mt-4 text-center text-xs" style={{ color: 'rgba(255,255,255,0.45)' }}>
+          <p className="mt-4 text-center text-xs" style={{ color: 'rgba(255,255,255,0.55)' }}>
             Free. We do not ask for a card, because there is nothing to pay for.
           </p>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

@@ -228,7 +228,7 @@ const QualifyFlow: React.FC<QualifyFlowProps> = ({
         <div className="flex items-center justify-between mb-2">
           <span
             className="text-[11px] font-bold tracking-[0.15em] uppercase"
-            style={{ color: 'rgba(255,255,255,0.45)' }}
+            style={{ color: 'rgba(255,255,255,0.55)' }}
           >
             {submitting
               ? 'Complete'
@@ -295,7 +295,7 @@ const QualifyFlow: React.FC<QualifyFlowProps> = ({
 
       <p
         className="mt-5 px-4 text-center text-xs"
-        style={{ color: 'rgba(255,255,255,0.4)' }}
+        style={{ color: 'rgba(255,255,255,0.55)' }}
       >
         {footnote}
       </p>

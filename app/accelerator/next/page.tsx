@@ -90,7 +90,7 @@ export default async function AcceleratorNextPage() {
   const fullName = [firstName, lastName].filter(Boolean).join(' ') || firstName || 'there';
 
   return (
-    <main className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#0a0f1c' }}>
+    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#0a0f1c' }}>
       {/* The same bar the advisory VSL carries, and the same component -
           not a copy of the sentence. December 31 is the one real deadline
           in this business and it applies to a firm reading this page for
@@ -166,6 +166,6 @@ export default async function AcceleratorNextPage() {
         leadToken={leadToken}
         notes={buildNotes(lead)}
       />
-    </main>
+    </div>
   );
 }

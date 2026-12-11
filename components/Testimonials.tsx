@@ -113,7 +113,7 @@ const Testimonials: React.FC = () => {
                   </div>
                 </div>
                 <div className="sm:text-right">
-                  <div className="text-[var(--text-muted)] opacity-50 text-[8px] md:text-[10px] font-black uppercase tracking-widest mb-0.5 md:mb-1">Portfolio</div>
+                  <div className="text-[var(--text-muted)] opacity-80 text-[8px] md:text-[10px] font-black uppercase tracking-widest mb-0.5 md:mb-1">Portfolio</div>
                   <div className="text-blue-400 font-black text-sm md:text-lg">{item.revenue}</div>
                 </div>
               </div>

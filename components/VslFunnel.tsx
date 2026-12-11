@@ -2,6 +2,7 @@
 
 import React, { useRef, useEffect, useState, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useDialog } from '../lib/use-dialog';
 import {
   ArrowRight, Shield, Clock, TrendingUp, Droplets, BadgeCheck,
   VolumeX, X, ChevronDown,
@@ -87,7 +88,7 @@ const GreenBookCta: React.FC = () => (
         style={{ background: 'conic-gradient(from 0deg at 50% 50%, #bbf7d0, #14532d, #bbf7d0, #14532d, #bbf7d0)' }}
       />
     </span>
-    <span className="relative z-10 inline-flex items-center justify-center gap-2 sm:gap-3 rounded-full bg-green-600 group-hover:bg-green-500 px-7 py-[14px] sm:px-10 sm:py-[18px] text-base sm:text-lg md:text-xl font-bold text-white transition-colors">
+    <span className="relative z-10 inline-flex items-center justify-center gap-2 sm:gap-3 rounded-full bg-green-700 group-hover:bg-green-600 px-7 py-[14px] sm:px-10 sm:py-[18px] text-base sm:text-lg md:text-xl font-bold text-white transition-colors">
       {CTA_LABEL}
       <ArrowRight size={22} className="group-hover:translate-x-1 transition-transform" />
     </span>
@@ -363,6 +364,17 @@ const HeroSection: React.FC<HeroProps> = ({ headline, kicker, compactHeadline = 
   // past the last section's start.
   const videoDurationHint = videoSeconds ?? (sections ? chapterSeconds(sections[sections.length - 1].at) + 60 : 0);
   const videoRef = useRef<any>(null);
+  // With the seek lock, the arrow keys don't seek (space, M and F still
+  // work). Set as an ATTRIBUTE, never a prop: this mux-player version exposes
+  // `hotkeys` as a read-only property, and passing it as a prop threw the
+  // moment React mounted the player on a client-side navigation (the
+  // navbar's "See If You Qualify" -> /better-clients), taking the page down
+  // with "Application error" (found 2026-12-11). handleSeeking enforces the
+  // lock either way.
+  useEffect(() => {
+    const el = videoRef.current;
+    if (lockSeek && el?.setAttribute) el.setAttribute('hotkeys', 'noarrowleft noarrowright');
+  }, [lockSeek]);
   const videoBoxRef = useRef<HTMLDivElement>(null);
   const [isMuted, setIsMuted] = useState(true);
   // Played at least once: moves play/pause from mid-video to the bottom bar
@@ -804,8 +816,7 @@ const HeroSection: React.FC<HeroProps> = ({ headline, kicker, compactHeadline = 
                   // time display stays, so they can see how long is left.
                   ...(lockSeek ? NO_SEEK_CONTROLS : {}),
                 }}
-                // Arrow keys seek in Mux; space, M and F still work.
-                hotkeys={lockSeek ? 'noarrowleft noarrowright' : undefined}
+                // No hotkeys prop (it threw): see the effect on videoRef above.
                 // And no speeds to offer, should any menu still render.
                 playbackRates={lockSeek ? [1] : undefined}
                 onSeeking={handleSeeking}
@@ -1014,7 +1025,7 @@ const TrustBar: React.FC = () => (
       viewport={{ once: true }}
       transition={{ duration: 0.6 }}
       className="text-[10px] sm:text-xs font-semibold tracking-[0.2em] uppercase text-center mb-6 sm:mb-8 px-4"
-      style={{ color: 'rgba(255,255,255,0.35)' }}
+      style={{ color: 'rgba(255,255,255,0.55)' }}
     >
       Built on enterprise-grade infrastructure trusted by:
     </motion.p>
@@ -1327,7 +1338,7 @@ const TransformationSection: React.FC = () => {
                     text-* class. */}
                 <div className={`grid w-full gap-3 text-left ${b.wide ? 'max-w-3xl md:grid-cols-2' : 'max-w-md'}`}>
                   <div className="rounded-xl border px-4 py-3" style={{ borderColor: 'rgba(255,255,255,0.08)', backgroundColor: 'rgba(255,255,255,0.02)' }}>
-                    <span className="mb-1 block text-[10px] font-black uppercase tracking-[0.15em]" style={{ color: 'rgba(255,255,255,0.45)' }}>
+                    <span className="mb-1 block text-[10px] font-black uppercase tracking-[0.15em]" style={{ color: 'rgba(255,255,255,0.55)' }}>
                       Where it gets stuck
                     </span>
                     <span className="block text-xs md:text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.72)' }}>
@@ -1611,7 +1622,7 @@ const ROISection: React.FC = () => {
                 </span>
               </div>
 
-              <span className="flex h-[75px] sm:h-[92px] items-center text-xl sm:text-2xl font-black" style={{ color: 'rgba(255,255,255,0.4)' }} aria-hidden="true">=</span>
+              <span className="flex h-[75px] sm:h-[92px] items-center text-xl sm:text-2xl font-black" style={{ color: 'rgba(255,255,255,0.55)' }} aria-hidden="true">=</span>
 
               <div className="flex flex-col items-center" title={`${m.returns} tax returns × ${usd(RETURN_FEE)}`}>
                 <div className="grid h-[75px] sm:h-[92px] grid-cols-10 content-center gap-[3px] sm:gap-1">
@@ -1674,7 +1685,7 @@ const ROISection: React.FC = () => {
                 </div>
               ))}
             </div>
-            <span className="mt-4 block text-[11px] sm:text-xs" style={{ color: 'rgba(255,255,255,0.45)' }}>
+            <span className="mt-4 block text-[11px] sm:text-xs" style={{ color: 'rgba(255,255,255,0.55)' }}>
               The ROAS calculator&apos;s average benchmarks: {VSL_AVERAGE.show}% of booked calls happen,{' '}
               {VSL_AVERAGE.close}% of those sign.
             </span>
@@ -1987,6 +1998,8 @@ const ExitIntentPopup: React.FC = () => {
     sessionStorage.setItem('nexli-exit-dismissed', '1');
   }, []);
 
+  const dialogRef = useDialog<HTMLDivElement>(show, handleDismiss);
+
   return (
     <AnimatePresence>
       {show && (
@@ -2004,7 +2017,12 @@ const ExitIntentPopup: React.FC = () => {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.9, y: 20 }}
             transition={{ duration: 0.3, delay: 0.05 }}
-            className="relative w-full max-w-md rounded-2xl sm:rounded-3xl border p-6 sm:p-8 md:p-10"
+            ref={dialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="exit-intent-title"
+            tabIndex={-1}
+            className="relative w-full max-w-md rounded-2xl sm:rounded-3xl border p-6 sm:p-8 md:p-10 outline-none"
             style={{
               backgroundColor: '#0c1425',
               borderColor: 'rgba(59,130,246,0.25)',
@@ -2014,14 +2032,17 @@ const ExitIntentPopup: React.FC = () => {
           >
             {/* Close button */}
             <button
+              type="button"
+              aria-label="Close"
               onClick={handleDismiss}
               className="absolute top-3 right-3 sm:top-4 sm:right-4 w-8 h-8 rounded-full flex items-center justify-center cursor-pointer transition-colors"
               style={{ backgroundColor: 'rgba(255,255,255,0.08)' }}
             >
-              <X size={16} style={{ color: 'rgba(255,255,255,0.5)' }} />
+              <X size={16} style={{ color: 'rgba(255,255,255,0.5)' }} aria-hidden="true" />
             </button>
 
             <h3
+              id="exit-intent-title"
               className="text-xl sm:text-2xl font-black mb-3"
               style={{ fontFamily: "'Syne', sans-serif", color: '#ffffff' }}
             >
@@ -2040,7 +2061,7 @@ const ExitIntentPopup: React.FC = () => {
               Calculate My Revenue Leak
             </a>
 
-            <p className="mt-3 text-xs text-center" style={{ color: 'rgba(255,255,255,0.35)' }}>
+            <p className="mt-3 text-xs text-center" style={{ color: 'rgba(255,255,255,0.55)' }}>
               Free. No email required. Takes 60 seconds.
             </p>
           </motion.div>

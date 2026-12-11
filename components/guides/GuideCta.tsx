@@ -16,7 +16,7 @@ export default function GuideCta({ heading, body, href, label }: Props) {
   const { openBooking } = useBooking();
 
   return (
-    <aside className="mt-16 p-8 md:p-12 rounded-3xl bg-[var(--glass-bg)] border border-[var(--glass-border)] text-center">
+    <section aria-label="Next step" className="mt-16 p-8 md:p-12 rounded-3xl bg-[var(--glass-bg)] border border-[var(--glass-border)] text-center">
       <h2 className="text-xl md:text-2xl font-bold text-[var(--text-main)] mb-4">{heading}</h2>
       <p className="text-[var(--text-muted)] mb-8 max-w-xl mx-auto leading-relaxed">{body}</p>
       <div className="flex flex-col sm:flex-row gap-3 justify-center">
@@ -38,6 +38,6 @@ export default function GuideCta({ heading, body, href, label }: Props) {
       <p className="mt-6 text-xs text-[var(--text-muted)]">
         Built for established CPA firms doing {AUDIENCE_REVENUE} a year. Six-month initial term.
       </p>
-    </aside>
+    </section>
   );
 }

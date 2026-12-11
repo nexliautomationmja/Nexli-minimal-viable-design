@@ -15,7 +15,7 @@ import { motion } from 'framer-motion';
 import { Minus, Plus, ChevronDown } from 'lucide-react';
 
 const LABEL = 'block text-[10px] font-bold uppercase tracking-[0.16em] text-white/55 sm:text-[11px]';
-const HINT = 'mt-1.5 text-xs leading-snug text-white/45';
+const HINT = 'mt-1.5 text-xs leading-snug text-white/55';
 export const INPUT =
   'w-full rounded-xl border border-white/10 bg-white/[0.04] py-2.5 text-base font-bold text-white tabular-nums outline-none transition-colors placeholder:font-semibold placeholder:text-white/25 hover:border-white/20 focus:border-cyan-400/60 focus:bg-white/[0.06] sm:text-[17px]';
 
@@ -74,7 +74,7 @@ export function MoneyField({
   return (
     <Field label={label} hint={hint} htmlFor={id} aside={aside} className={className}>
       <div className="relative">
-        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-white/40">
+        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-white/55">
           $
         </span>
         <input
@@ -227,7 +227,7 @@ export function Select({
           ))}
         </select>
         <ChevronDown
-          className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/45"
+          className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/55"
           aria-hidden="true"
         />
       </div>
@@ -357,7 +357,7 @@ export function PercentField({
           }}
           className={`${INPUT} pl-3.5 pr-8`}
         />
-        <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-white/40">%</span>
+        <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-bold text-white/55">%</span>
       </div>
     </Field>
   );

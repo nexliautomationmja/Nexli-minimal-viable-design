@@ -172,9 +172,9 @@ export default function SaveSheet({
                   placeholder="(555) 123-4567"
                   aria-invalid={!!error}
                   aria-describedby="lib-save-help"
-                  className="mt-1.5 block h-12 w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-[16px] text-white placeholder:text-white/30 focus:border-cyan-300/60 focus:outline-none"
+                  className="mt-1.5 block h-12 w-full rounded-xl border border-white/15 bg-white/[0.04] px-3.5 text-[16px] text-white placeholder:text-white/55 focus:border-cyan-300/60 focus:outline-none"
                 />
-                <span id="lib-save-help" className="mt-1.5 block text-[12.5px] text-white/45">
+                <span id="lib-save-help" className="mt-1.5 block text-[12.5px] text-white/55">
                   The number you booked your call with.
                 </span>
               </label>
@@ -215,7 +215,7 @@ export default function SaveSheet({
             <span className={`block text-[14px] font-bold ${savedCount ? 'text-white' : 'text-white/55'}`}>
               {savedCount ? `Your saved posts (${savedCount})` : 'No saved posts yet'}
             </span>
-            <span className="block text-[12.5px] text-white/45">
+            <span className="block text-[12.5px] text-white/55">
               {savedCount ? 'In this browser' : 'Tap the bookmark on any post to keep it for the call.'}
             </span>
           </span>

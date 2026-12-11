@@ -59,7 +59,7 @@ const BookingSection: React.FC = () => {
               </div>
               <div>
                 <div className="text-[var(--text-main)] font-bold text-xs md:text-base">{item.title}</div>
-                <div className="text-[var(--text-muted)] opacity-50 text-[8px] md:text-[10px] font-black uppercase tracking-widest">{item.sub}</div>
+                <div className="text-[var(--text-muted)] opacity-80 text-[8px] md:text-[10px] font-black uppercase tracking-widest">{item.sub}</div>
               </div>
             </div>
           ))}

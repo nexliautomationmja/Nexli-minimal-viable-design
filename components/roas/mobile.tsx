@@ -151,7 +151,7 @@ function RowLabel({ children, sub }: { children: React.ReactNode; sub?: string }
   return (
     <div className="flex min-w-0 flex-col justify-center">
       <span className="text-[13px] font-bold leading-tight text-white">{children}</span>
-      {sub && <span className="text-[10px] font-medium leading-tight text-white/40">{sub}</span>}
+      {sub && <span className="text-[10px] font-medium leading-tight text-white/55">{sub}</span>}
     </div>
   );
 }
@@ -250,7 +250,7 @@ export function MobileBenchmarks({ onLoad, initialSide, ...props }: MobileCellPr
               {/* What the funnel is, and whether it is our estimate or rare
                   for CPA firms (2026-11-29). */}
               {bench?.blurb && (
-                <div className={`-mt-1 mb-2.5 text-[12px] leading-snug ${bench.lessCommon ? 'text-white/40' : 'text-white/55'}`}>
+                <div className={`-mt-1 mb-2.5 text-[12px] leading-snug text-white/55`}>
                   {bench.blurb}
                 </div>
               )}
@@ -378,7 +378,7 @@ export function EditorSheet({
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="rounded-md bg-cyan-400/15 px-1.5 py-0.5 font-mono text-[11px] font-bold text-cyan-200">{address}</span>
-                  <span className="text-[11px] font-semibold text-white/40">{position}</span>
+                  <span className="text-[11px] font-semibold text-white/55">{position}</span>
                 </div>
                 <div className="mt-1 truncate text-[16px] font-extrabold text-white">{title}</div>
                 {explain && <div className="text-[12px] leading-snug text-white/50">{explain}</div>}
@@ -405,7 +405,7 @@ export function EditorSheet({
                 <Minus className="h-5 w-5" aria-hidden="true" />
               </button>
               <div className="relative min-w-0 flex-1">
-                {isMoney && <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg font-bold text-white/40">$</span>}
+                {isMoney && <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg font-bold text-white/55">$</span>}
                 <input
                   autoFocus
                   aria-label={`Value for ${address}`}
@@ -427,7 +427,7 @@ export function EditorSheet({
                     isMoney ? 'pl-8 pr-4' : 'pl-4 pr-9'
                   }`}
                 />
-                {!isMoney && <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-lg font-bold text-white/40">%</span>}
+                {!isMoney && <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-lg font-bold text-white/55">%</span>}
               </div>
               <button
                 type="button"
@@ -439,7 +439,7 @@ export function EditorSheet({
                 <Plus className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
-            <div className="mt-1.5 text-center text-[11px] text-white/35">Arithmetic works too: =200*1.1</div>
+            <div className="mt-1.5 text-center text-[11px] text-white/55">Arithmetic works too: =200*1.1</div>
 
             <div className="mt-3 grid grid-cols-[1fr_1fr_1.3fr] gap-2">
               <button
@@ -462,7 +462,7 @@ export function EditorSheet({
                 type="button"
                 onMouseDown={keep}
                 onClick={onDone}
-                className="inline-flex h-12 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-400 text-[15px] font-bold text-white shadow-lg shadow-blue-500/25"
+                className="inline-flex h-12 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-700 text-[15px] font-bold text-white shadow-lg shadow-blue-500/25"
               >
                 <Check className="h-4 w-4" aria-hidden="true" /> Done
               </button>

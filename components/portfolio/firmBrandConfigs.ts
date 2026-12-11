@@ -5,6 +5,8 @@ export interface FirmBrandConfig {
     text: string;
     textMuted: string;
     accent: string;
+    /** The accent as TEXT on navBg, where the accent itself is too light to read (WCAG 1.4.3). Defaults to accent. */
+    accentText?: string;
     border: string;
   };
   fonts: {
@@ -71,8 +73,10 @@ export const harborConfig: FirmBrandConfig = {
   colors: {
     navBg: '#ffffff',
     text: '#000000',
-    textMuted: 'rgba(0, 0, 0, 0.45)',
+    textMuted: 'rgba(0, 0, 0, 0.6)',
     accent: '#84cc16',
+    // Lime on white is 2:1; this darker lime is 4.8:1.
+    accentText: '#4d7c0f',
     border: '#e5e7eb',
   },
   fonts: {

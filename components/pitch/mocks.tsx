@@ -303,7 +303,7 @@ export function FaceInContext({ avatar, place, play }: { avatar: PitchAvatar; pl
         <span className="shrink-0 rounded-md bg-white/10 px-2 py-1 text-[10px] font-bold text-white">Book now</span>
       </div>
     ) : place === 'vsl' ? (
-      <div className="flex items-center justify-center gap-1.5 rounded-full bg-emerald-500 py-2 text-[11.5px] font-bold text-white">
+      <div className="flex items-center justify-center gap-1.5 rounded-full bg-emerald-700 py-2 text-[11.5px] font-bold text-white">
         See if you qualify <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
       </div>
     ) : (
@@ -337,7 +337,7 @@ export function VslPageMock({ avatar }: { avatar: PitchAvatar }) {
         A short video on what a plan made before the year closes keeps in your pocket.
       </p>
       <AvatarVideo avatar={avatar} className="mt-3 aspect-[4/5] rounded-xl" sizes="560px" />
-      <div className="mt-3 flex items-center justify-center gap-1.5 rounded-full bg-emerald-500 py-2.5 text-[12px] font-bold text-white">
+      <div className="mt-3 flex items-center justify-center gap-1.5 rounded-full bg-emerald-700 py-2.5 text-[12px] font-bold text-white">
         See if you qualify <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
       </div>
     </div>

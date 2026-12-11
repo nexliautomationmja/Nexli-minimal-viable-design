@@ -75,6 +75,7 @@ import SaveSheet from './SaveSheet';
 import { useLibrarySync } from './use-library-sync';
 import { useHighIntent } from './use-high-intent';
 import { buildStories, postsOfStory, storyPosOf, videosOf, type CircleStory, type StoryPos } from './stories';
+import { useDialog } from '@/lib/use-dialog';
 
 const STORE_KEY = 'nexli-library:v1';
 const NO_IDS: string[] = [];
@@ -181,6 +182,8 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
   const [loaded, setLoaded] = useState(false);
   const [filter, setFilter] = useState<Filter>('all');
   const [sheet, setSheet] = useState(false);
+  // The phone's call-prep sheet: focus in, Tab kept inside, Escape closes.
+  const sheetRef = useDialog<HTMLDivElement>(sheet, () => setSheet(false));
   const [toast, setToast] = useState<string | null>(null);
   // The Stories player: the stories it plays (the circles, or one post's
   // own when it is in none of them) and where it opens.
@@ -443,7 +446,7 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
         ...listGroups.map((g) => ({ key: g.id, label: ROLE_LABEL[roleOf(g)], list: inGroups.filter((i) => i.group.id === g.id) })),
       ].map(({ key, label, list }) => (
         <div key={key} className="mt-4">
-          <span className="block px-2 text-[11px] font-black uppercase tracking-[0.16em] text-white/40">{label}</span>
+          <span className="block px-2 text-[11px] font-black uppercase tracking-[0.16em] text-white/55">{label}</span>
           <ul className="mt-1 space-y-0.5">
             {list.map((i) => {
               const done = seen.has(i.essential);
@@ -477,7 +480,7 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
 
   const tools = (
     <div>
-      <span className="block text-[12px] font-black uppercase tracking-[0.16em] text-white/40">Tools</span>
+      <span className="block text-[12px] font-black uppercase tracking-[0.16em] text-white/55">Tools</span>
       <ul className="mt-2 space-y-1">
         {TOOLS.map(({ href, label, sub, Icon }) => (
           <li key={href}>
@@ -487,7 +490,7 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
               </span>
               <span className="min-w-0 leading-tight">
                 <span className="block text-[13.5px] font-bold text-white">{label}</span>
-                <span className="block truncate text-[12px] text-white/45">{sub}</span>
+                <span className="block truncate text-[12px] text-white/55">{sub}</span>
               </span>
             </Link>
           </li>
@@ -577,7 +580,7 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
       )}
 
       <div className="mx-auto flex max-w-[1000px] justify-center gap-10 lg:px-4">
-        <main className="w-full max-w-[470px] pb-24">
+        <div className="w-full max-w-[470px] pb-24">
           {/* Greeting */}
           <section className="px-4 pb-1 pt-6">
             {justBooked ? (
@@ -782,7 +785,7 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
               </span>
               {remaining.length > 0 && (
                 <div className="mx-auto mt-6 max-w-sm text-left">
-                  <span className="block text-center text-[12px] font-black uppercase tracking-[0.16em] text-white/40">Still on your list</span>
+                  <span className="block text-center text-[12px] font-black uppercase tracking-[0.16em] text-white/55">Still on your list</span>
                   <ul className="mt-2 space-y-1.5">
                     {remaining.map((i) => (
                       <li key={i.question.id}>
@@ -811,7 +814,7 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
             </section>
           )}
 
-          <footer className="px-6 pb-6 text-center text-[11.5px] leading-relaxed text-white/35">
+          <footer className="px-6 pb-6 text-center text-[11.5px] leading-relaxed text-white/55">
             Every figure here is an example, not a promise, and Nexli makes no guarantees. Daniela and the avatars are AI-generated.
             <span className="mt-1.5 block">
               <Link href="/terms" className="underline-offset-2 hover:underline">
@@ -823,7 +826,7 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
               </Link>
             </span>
           </footer>
-        </main>
+        </div>
 
         {/* Desktop: the checklist and the tools beside the feed */}
         <aside className="hidden w-[320px] shrink-0 lg:block">
@@ -837,9 +840,9 @@ function Feed({ topics, circles: circleDefs, lead, posts, groups, questions }: F
 
       {/* Phone: the same, in a sheet */}
       {sheet && (
-        <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true" aria-label="Your call prep">
-          <button type="button" aria-label="Close" onClick={() => setSheet(false)} className="absolute inset-0 bg-black/60" />
-          <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-2xl border-t border-white/10 bg-[#0b1220] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3">
+        <div className="fixed inset-0 z-[60] lg:hidden">
+          <button type="button" aria-label="Close" tabIndex={-1} onClick={() => setSheet(false)} className="absolute inset-0 bg-black/60" />
+          <div ref={sheetRef} role="dialog" aria-modal="true" aria-label="Your call prep" tabIndex={-1} className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-2xl border-t border-white/10 bg-[#0b1220] px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3 outline-none">
             <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20" />
             <button type="button" onClick={() => setSheet(false)} aria-label="Close" className="absolute right-3 top-3 rounded-full p-1.5 hover:bg-white/10">
               <X className="h-5 w-5 text-white/70" aria-hidden="true" />

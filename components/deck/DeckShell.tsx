@@ -121,7 +121,7 @@ export default function DeckShell({ slides, label, pdf, booking = false }: DeckS
   // from whatever slide happens to be under the middle of the screen.
   const target = useRef(0);
   const navigatingUntil = useRef(0);
-  const scroller = useRef<HTMLElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
   // The latest slides, for effects that run once.
   const slidesRef = useRef(slides);
   slidesRef.current = slides;
@@ -302,7 +302,7 @@ export default function DeckShell({ slides, label, pdf, booking = false }: DeckS
     <MotionConfig reducedMotion="user">
       <style>{DECK_CSS}</style>
       {booking && <BookingProbe onState={onBookingState} />}
-      <main
+      <div
         ref={scroller}
         className="deck-scroller relative overflow-x-hidden text-white"
         style={{
@@ -400,7 +400,7 @@ export default function DeckShell({ slides, label, pdf, booking = false }: DeckS
               ))}
             </nav>
 
-            <div className="pointer-events-none fixed bottom-6 right-8 z-[100] text-xs font-semibold tabular-nums tracking-[0.12em] text-white/45">
+            <div className="pointer-events-none fixed bottom-6 right-8 z-[100] text-xs font-semibold tabular-nums tracking-[0.12em] text-white/55">
               <span className="text-white/85">{pad(current + 1)}</span> / {pad(slides.length)}
             </div>
 
@@ -424,7 +424,7 @@ export default function DeckShell({ slides, label, pdf, booking = false }: DeckS
             cta={booking ? <BookAgainCta variant="inline" className="mx-auto max-w-xl px-3 pt-2.5" /> : undefined}
           />
         )}
-      </main>
+      </div>
     </MotionConfig>
   );
 }

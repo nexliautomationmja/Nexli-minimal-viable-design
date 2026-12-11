@@ -21,7 +21,9 @@ export default function FirmSitePage({ cfg }: { cfg: FirmSiteConfig }) {
   return (
     <FirmSiteShell cfg={cfg}>
       <FirmNav cfg={cfg} />
-      <main>
+      {/* The skip link in app/layout.tsx jumps here; components/SiteMain
+          leaves a firm site unwrapped so this is its one <main>. */}
+      <main id="main-content" tabIndex={-1} className="outline-none">
         <Hero cfg={cfg} />
         <Stats cfg={cfg} />
         <Services cfg={cfg} />

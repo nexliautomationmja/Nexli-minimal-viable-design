@@ -16,6 +16,8 @@ export const POLICY_LINKS = [
   { href: '/delivery-policy', label: 'Delivery Policy' },
   { href: '/contact', label: 'Contact' },
   { href: '/pricing', label: 'Pricing' },
+  // The accessibility statement (2026-12-11): on every page that has a policy row.
+  { href: '/accessibility', label: 'Accessibility' },
 ] as const;
 
 interface PolicyLinksProps {

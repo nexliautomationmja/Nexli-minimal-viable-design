@@ -114,7 +114,7 @@ export default function AdvisoryOfferClient({ firstName, cancelled, notAFit = nu
     <div className="min-h-screen text-white" style={{ fontFamily: "'Outfit', system-ui, sans-serif" }}>
       <AmbientGlow />
 
-      <main className="relative mx-auto max-w-6xl px-4 sm:px-6 pt-20 md:pt-24 pb-32 md:pb-20 space-y-8 md:space-y-10">
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6 pt-20 md:pt-24 pb-32 md:pb-20 space-y-8 md:space-y-10">
         {/* ── A. Hero ─────────────────────────────────────────────────── */}
         <section>
           {cancelled && (
@@ -215,7 +215,7 @@ export default function AdvisoryOfferClient({ firstName, cancelled, notAFit = nu
               <div className="text-center md:text-right">
                 <p
                   className="text-[11px] font-bold tracking-[0.2em] uppercase"
-                  style={{ color: 'rgba(255,255,255,0.45)' }}
+                  style={{ color: 'rgba(255,255,255,0.55)' }}
                 >
                   One payment
                 </p>
@@ -225,7 +225,7 @@ export default function AdvisoryOfferClient({ firstName, cancelled, notAFit = nu
                       number means nothing read aloud. */}
                   <span
                     className="text-2xl sm:text-3xl font-bold line-through decoration-2"
-                    style={{ color: 'rgba(255,255,255,0.35)' }}
+                    style={{ color: 'rgba(255,255,255,0.55)' }}
                     aria-label={`Was ${ADVISORY_LIST_PRICE_DISPLAY}`}
                   >
                     {ADVISORY_LIST_PRICE_DISPLAY}
@@ -247,10 +247,10 @@ export default function AdvisoryOfferClient({ firstName, cancelled, notAFit = nu
                     visible before purchase. No processor named, so the line
                     stays true whichever one is taking the card. */}
                 <CardLogos size="sm" className="mt-3 justify-center md:justify-end" />
-                <p className="mt-2.5 text-xs" style={{ color: 'rgba(255,255,255,0.45)' }}>
+                <p className="mt-2.5 text-xs" style={{ color: 'rgba(255,255,255,0.55)' }}>
                   Secure card checkout · {ADVISORY_REFUND_DAYS}-day refund, no questions
                 </p>
-                <p className="mt-1.5 text-[11px] leading-relaxed" style={{ color: 'rgba(255,255,255,0.45)' }}>
+                <p className="mt-1.5 text-[11px] leading-relaxed" style={{ color: 'rgba(255,255,255,0.55)' }}>
                   By purchasing you agree to our{' '}
                   <Link href="/terms" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-white">
                     Terms
@@ -273,10 +273,10 @@ export default function AdvisoryOfferClient({ firstName, cancelled, notAFit = nu
           </RimCard>
         </section>
 
-        {/* Inside <main> so its mobile bottom padding clears the sticky CTA
+        {/* Inside the page wrapper so its mobile bottom padding clears the sticky CTA
             below for the footer too. */}
         <FunnelLegalFooter />
-      </main>
+      </div>
 
       {/* ── H. Sticky mobile CTA ───────────────────────────────────────── */}
       <div

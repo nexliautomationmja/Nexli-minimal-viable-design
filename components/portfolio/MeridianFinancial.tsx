@@ -434,7 +434,7 @@ function TrustSection() {
           whileInView="visible"
           viewport={{ once: true }}
           className="text-sm max-w-2xl mx-auto leading-relaxed"
-          style={{ color: 'rgba(255,255,255,0.4)' }}
+          style={{ color: 'rgba(255,255,255,0.55)' }}
         >
           Your assets are held with regulated custodians and protected by
           industry-leading security protocols. Meridian Financial operates under
@@ -494,7 +494,7 @@ function PerformanceSection() {
               </span>
               <span
                 className="mt-3 text-sm uppercase tracking-widest font-medium"
-                style={{ color: 'rgba(255,255,255,0.45)' }}
+                style={{ color: 'rgba(255,255,255,0.55)' }}
               >
                 {m.label}
               </span>
@@ -582,7 +582,7 @@ const SocialPlaceholder = ({ label }: { label: string }) => (
       width: 36,
       height: 36,
       borderColor: 'rgba(255,255,255,0.15)',
-      color: 'rgba(255,255,255,0.45)',
+      color: 'rgba(255,255,255,0.55)',
     }}
   >
     {/* Minimal SVG icon placeholders */}
@@ -616,7 +616,7 @@ function FooterSection() {
             </span>
             <p
               className="mt-2 text-xs"
-              style={{ color: 'rgba(255,255,255,0.35)' }}
+              style={{ color: 'rgba(255,255,255,0.55)' }}
             >
               Advisory &middot; Planning &middot; Growth
             </p>
@@ -629,7 +629,7 @@ function FooterSection() {
                 key={link}
                 href="#"
                 className="text-sm transition-colors hover:text-white"
-                style={{ color: 'rgba(255,255,255,0.45)' }}
+                style={{ color: 'rgba(255,255,255,0.55)' }}
               >
                 {link}
               </a>
@@ -652,7 +652,7 @@ function FooterSection() {
 
         <p
           className="text-center text-xs"
-          style={{ color: 'rgba(255,255,255,0.25)' }}
+          style={{ color: 'rgba(255,255,255,0.55)' }}
         >
           &copy; {new Date().getFullYear()} Meridian Financial Inc. All rights
           reserved. This is a fictional company created for demonstration purposes.

@@ -151,7 +151,7 @@ export default function ReadingNav({
           >
             <span className="shrink-0 text-[12px] font-bold tabular-nums tracking-[0.06em] text-cyan-300">
               {pad(current + 1)}
-              <span className="text-white/35"> / {pad(slides.length)}</span>
+              <span className="text-white/55"> / {pad(slides.length)}</span>
             </span>
             <span className="min-w-0 flex-1 truncate text-[13.5px] font-semibold text-white/90">{title}</span>
             <List className="h-4 w-4 shrink-0 text-white/55" aria-hidden="true" />
@@ -231,7 +231,7 @@ export default function ReadingNav({
                         }`}
                       >
                         <span
-                          className={`w-6 shrink-0 text-[12px] font-bold tabular-nums ${here ? 'text-cyan-300' : 'text-white/35'}`}
+                          className={`w-6 shrink-0 text-[12px] font-bold tabular-nums ${here ? 'text-cyan-300' : 'text-white/55'}`}
                         >
                           {pad(i + 1)}
                         </span>

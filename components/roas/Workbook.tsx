@@ -757,7 +757,7 @@ export default function Workbook({
               <div
                 key={c}
                 className={`flex items-center justify-center border-b border-r border-white/10 text-[11px] font-bold transition-colors ${
-                  c >= c0 && c <= c1 ? 'bg-cyan-400/10 text-cyan-200' : 'bg-[#0c1426] text-white/40'
+                  c >= c0 && c <= c1 ? 'bg-cyan-400/10 text-cyan-200' : 'bg-[#0c1426] text-white/55'
                 }`}
                 style={{ width: w }}
               >
@@ -771,7 +771,7 @@ export default function Workbook({
             <div key={r} role="row" aria-rowindex={r + 1} className="flex" style={{ height: ROW_H }}>
               <div
                 className={`sticky left-0 z-10 flex items-center justify-center border-b border-r border-white/10 text-[11px] font-bold transition-colors ${
-                  r >= r0 && r <= r1 ? 'bg-[#11233a] text-cyan-200' : 'bg-[#0c1426] text-white/40'
+                  r >= r0 && r <= r1 ? 'bg-[#11233a] text-cyan-200' : 'bg-[#0c1426] text-white/55'
                 }`}
                 style={{ width: NUM_W }}
               >

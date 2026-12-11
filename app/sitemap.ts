@@ -45,6 +45,7 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Freq }[]
   { path: '/contact', priority: 0.3, changeFrequency: 'yearly' },
   { path: '/refund-policy', priority: 0.2, changeFrequency: 'yearly' },
   { path: '/delivery-policy', priority: 0.2, changeFrequency: 'yearly' },
+  { path: '/accessibility', priority: 0.2, changeFrequency: 'yearly' },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {

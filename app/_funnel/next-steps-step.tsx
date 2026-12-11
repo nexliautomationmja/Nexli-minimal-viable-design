@@ -49,7 +49,7 @@ export default async function NextStepsStep({ angle }: { angle: VslAngle }) {
   const reason = reasonFor(lead);
 
   return (
-    <main className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#0a0f1c' }}>
+    <div className="relative min-h-screen overflow-hidden" style={{ backgroundColor: '#0a0f1c' }}>
       <FunnelLogo />
 
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -86,7 +86,7 @@ export default async function NextStepsStep({ angle }: { angle: VslAngle }) {
         >
           <span
             className="text-[11px] font-bold uppercase tracking-[0.2em]"
-            style={{ color: 'rgba(255,255,255,0.45)' }}
+            style={{ color: 'rgba(255,255,255,0.55)' }}
           >
             About the done-for-you engine
           </span>
@@ -170,6 +170,6 @@ export default async function NextStepsStep({ angle }: { angle: VslAngle }) {
           details: this page follows a card purchase and the site footer is
           hidden here. */}
       <FunnelLegalFooter />
-    </main>
+    </div>
   );
 }

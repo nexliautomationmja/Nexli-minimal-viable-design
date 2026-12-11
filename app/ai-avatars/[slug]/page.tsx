@@ -96,7 +96,7 @@ export default async function AiAvatarPage({ params }: Props) {
   const back = libraryHref(avatar.gender);
 
   return (
-    <main className="relative min-h-screen overflow-x-hidden text-white" style={{ backgroundColor: '#020617', ...OUTFIT }}>
+    <div className="relative min-h-screen overflow-x-hidden text-white" style={{ backgroundColor: '#020617', ...OUTFIT }}>
       <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
         <div
           className="absolute -right-32 -top-40 h-[560px] w-[560px] rounded-full"
@@ -145,7 +145,7 @@ export default async function AiAvatarPage({ params }: Props) {
             </p>
             {avatar.bestFor && avatar.bestFor.length > 0 && (
               <div className="mt-6">
-                <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">Best for</div>
+                <div className="mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-white/55">Best for</div>
                 <ul className="flex list-none flex-wrap gap-2 p-0">
                   {avatar.bestFor.map((b) => (
                     <li
@@ -158,7 +158,7 @@ export default async function AiAvatarPage({ params }: Props) {
                 </ul>
               </div>
             )}
-            <p className="mt-6 max-w-xl text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.45)' }}>
+            <p className="mt-6 max-w-xl text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.55)' }}>
               {isNexli
                 ? 'Daniela is the face of Nexli. She is not available to clients.'
                 : 'Every avatar is AI-generated and runs for one firm at a time: while a firm is with us, no other client’s ads use it.'}
@@ -226,7 +226,7 @@ export default async function AiAvatarPage({ params }: Props) {
           </Link>
           <Link
             href={RETARGET_VSL_PATH}
-            className="group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 px-6 py-3 text-sm font-bold text-white no-underline shadow-xl shadow-blue-600/25"
+            className="group inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-cyan-700 px-6 py-3 text-sm font-bold text-white no-underline shadow-xl shadow-blue-600/25"
           >
             See how the system works
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
@@ -236,6 +236,6 @@ export default async function AiAvatarPage({ params }: Props) {
       {/* Book again, pinned along the bottom (Marcel, 2026-11-16). z-90,
           under the gallery lightbox (z-100). */}
       <BookAgainCta variant="bar" />
-    </main>
+    </div>
   );
 }

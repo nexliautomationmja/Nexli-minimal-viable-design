@@ -210,7 +210,7 @@ function VideoModal({
           <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5 lg:justify-start">
             <Link
               href={`/ai-avatars/${a.slug}`}
-              className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 px-5 py-2.5 text-sm font-bold text-white no-underline shadow-lg shadow-blue-600/25"
+              className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-cyan-700 px-5 py-2.5 text-sm font-bold text-white no-underline shadow-lg shadow-blue-600/25"
             >
               <Images className="h-4 w-4" aria-hidden="true" />
               See {possessive(a)} photos
@@ -236,7 +236,7 @@ function VideoModal({
               </button>
             </span>
           </div>
-          <div className="mt-5 text-xs font-semibold tabular-nums tracking-[0.12em] text-white/45">
+          <div className="mt-5 text-xs font-semibold tabular-nums tracking-[0.12em] text-white/55">
             <span className="text-white/85">{pad(index + 1)}</span> / {pad(total)}
           </div>
         </div>

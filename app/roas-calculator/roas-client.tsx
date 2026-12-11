@@ -70,7 +70,7 @@ function FunnelStep({ label, value, last = false }: { label: string; value: stri
     <>
       <div className="min-w-0 text-center">
         <div className="text-[15px] font-extrabold tabular-nums leading-none text-white sm:text-lg">{value}</div>
-        <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/45">{label}</div>
+        <div className="mt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/55">{label}</div>
       </div>
       {!last && <ChevronRight className="h-3.5 w-3.5 shrink-0 text-white/25" aria-hidden="true" />}
     </>
@@ -112,7 +112,7 @@ function ScenarioCard({
             {roasText(r.roas)}
             <span className="ml-0.5 text-lg font-extrabold sm:text-xl">x</span>
           </div>
-          <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white/40">ROAS</div>
+          <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white/55">ROAS</div>
         </div>
       </div>
 
@@ -181,7 +181,7 @@ function AudiencePicker({ model, onPick }: { model: Model; onPick: (m: Model) =>
             <div className={`mt-1.5 text-[13.5px] leading-relaxed sm:text-sm ${on ? 'text-white/80' : 'text-white/55'}`}>{a.who}</div>
             {/* On a phone only the chosen side keeps its second line, so the
                 calculator is not pushed far down the page. */}
-            <div className={`mt-1 text-[13px] leading-relaxed ${on ? 'text-white/60' : 'hidden text-white/40 lg:block'}`}>{a.body}</div>
+            <div className={`mt-1 text-[13px] leading-relaxed ${on ? 'text-white/85' : 'hidden text-white/55 lg:block'}`}>{a.body}</div>
           </button>
         );
       })}
@@ -330,7 +330,7 @@ function OptIn({ model, inputs, spend, results }: { model: Model; inputs: CalcIn
             </p>
             <a
               href={CTA_HREF}
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 px-6 py-3.5 text-[15px] font-bold text-white shadow-lg shadow-blue-500/25 transition-transform hover:scale-[1.02]"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-blue-600 to-cyan-700 px-6 py-3.5 text-[15px] font-bold text-white shadow-lg shadow-blue-500/25 transition-transform hover:scale-[1.02]"
             >
               See the Digital Rainmaker System <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </a>
@@ -392,7 +392,7 @@ function OptIn({ model, inputs, spend, results }: { model: Model; inputs: CalcIn
                   />
                 </div>
               </Field>
-              <Field label={<>Firm name <span className="normal-case tracking-normal text-white/35">(optional)</span></>} htmlFor={ids.firm}>
+              <Field label={<>Firm name <span className="normal-case tracking-normal text-white/55">(optional)</span></>} htmlFor={ids.firm}>
                 <div className="relative">
                   <Building2 className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-white/35" aria-hidden="true" />
                   <input
@@ -413,7 +413,7 @@ function OptIn({ model, inputs, spend, results }: { model: Model; inputs: CalcIn
               <button
                 type="submit"
                 disabled={state === 'sending'}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-cyan-400 px-5 py-3.5 text-[15px] font-bold text-white shadow-lg shadow-blue-500/25 transition-opacity disabled:opacity-60"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-cyan-700 px-5 py-3.5 text-[15px] font-bold text-white shadow-lg shadow-blue-500/25 transition-opacity disabled:opacity-60"
               >
                 {state === 'sending' ? (
                   <>
@@ -536,7 +536,7 @@ export default function RoasCalculator() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <main className="relative min-h-screen overflow-x-clip text-white" style={{ backgroundColor: '#020617', ...OUTFIT }}>
+      <div className="relative min-h-screen overflow-x-clip text-white" style={{ backgroundColor: '#020617', ...OUTFIT }}>
         <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
           <div className="absolute -right-32 -top-40 h-[560px] w-[560px] rounded-full" style={{ background: 'radial-gradient(circle, rgba(59,130,246,0.13) 0%, transparent 70%)' }} />
           <div className="absolute -left-40 top-1/3 h-[480px] w-[480px] rounded-full" style={{ background: 'radial-gradient(circle, rgba(139,92,246,0.10) 0%, transparent 70%)' }} />
@@ -581,10 +581,10 @@ export default function RoasCalculator() {
             </RimCard>
           </motion.div>
 
-          <div className="mt-3 text-center text-[12px] leading-relaxed text-white/45 sm:hidden">
+          <div className="mt-3 text-center text-[12px] leading-relaxed text-white/55 sm:hidden">
             Tap a <span className="font-semibold text-sky-200">blue cell</span> to change it. Tap a result to see its formula.
           </div>
-          <div className="mt-4 hidden flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-white/45 md:flex">
+          <div className="mt-4 hidden flex-wrap items-center gap-x-4 gap-y-2 text-[12px] text-white/55 md:flex">
             <Keyboard className="h-4 w-4 text-white/35" aria-hidden="true" />
             {SHORTCUTS.map(([k, v]) => (
               <span key={k} className="inline-flex items-center gap-1.5">
@@ -606,7 +606,7 @@ export default function RoasCalculator() {
                 </h2>
               </div>
               <div className="rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2.5">
-                <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/45">Break even</div>
+                <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-white/55">Break even</div>
                 <div className="text-sm font-semibold text-white/70">
                   <span className="font-black tabular-nums text-white">{count(breakEven)}</span> {breakEven === 1 ? 'client' : 'clients'} a month at{' '}
                   {usd0(inputs.price)}
@@ -618,7 +618,7 @@ export default function RoasCalculator() {
                 <ScenarioCard key={key} scenario={key} label={label} r={results[key]} maxRoas={maxRoas} featured={key === 'average'} />
               ))}
             </div>
-            <div className="mt-4 text-xs leading-relaxed text-white/45">
+            <div className="mt-4 text-xs leading-relaxed text-white/55">
               ROAS is revenue ÷ ad spend: 1.00x gets your ad spend back, before any other costs. Clients are
               rounded to whole clients before revenue is counted, as in the sheet.
             </div>
@@ -629,14 +629,14 @@ export default function RoasCalculator() {
           <OptIn model={model} inputs={inputs} spend={spend} results={results} />
 
           <footer className="mt-14 border-t border-white/10 pt-8">
-            <div className="max-w-4xl text-xs leading-relaxed text-white/45">
+            <div className="max-w-4xl text-xs leading-relaxed text-white/55">
               For illustration only. The results are arithmetic on the numbers you enter, not a forecast or a
               promise of any result. Benchmarks are typical ranges, not guarantees; your costs depend on your
               market, your offer, your creative and the ad platform. The webinar benchmark is our estimate from
               published webinar-funnel ranges. Your numbers stay in this browser unless you ask us to email them.
             </div>
             <div className="mt-6 flex flex-wrap items-center justify-between gap-4 pb-4">
-              <span className="text-xs font-semibold text-white/40">
+              <span className="text-xs font-semibold text-white/55">
                 Built by <span className="font-black tracking-tight text-white/60">Nexli</span>
               </span>
               <a href={CTA_HREF} className="inline-flex items-center gap-1.5 text-xs font-semibold text-white/50 transition-colors hover:text-white">
@@ -645,7 +645,7 @@ export default function RoasCalculator() {
             </div>
           </footer>
         </div>
-      </main>
+      </div>
     </MotionConfig>
   );
 }

@@ -45,7 +45,7 @@ export default function VslChapters({ chapters, current, onPick }: Props) {
       >
         <ListVideo size={18} className="shrink-0 text-blue-400" aria-hidden="true" />
         <span className="flex min-w-0 flex-1 items-baseline gap-2">
-          <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-white/45 sm:text-xs">
+          <span className="shrink-0 text-[11px] font-bold uppercase tracking-wider text-white/55 sm:text-xs">
             {playing ? `Chapter ${current! + 1} of ${chapters.length}` : `${chapters.length} chapters`}
           </span>
           <span className="truncate text-sm font-semibold text-white/90">
@@ -81,7 +81,7 @@ export default function VslChapters({ chapters, current, onPick }: Props) {
                 >
                   <span
                     className={`w-11 shrink-0 rounded-md px-1.5 py-0.5 text-center text-xs font-semibold tabular-nums ${
-                      active ? 'bg-blue-500 text-white' : 'bg-white/[0.06] text-blue-300'
+                      active ? 'bg-blue-600 text-white' : 'bg-white/[0.06] text-blue-300'
                     }`}
                   >
                     {c.at}

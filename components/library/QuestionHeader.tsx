@@ -67,7 +67,7 @@ export function QuestionHeader({
       </span>
       <span className="min-w-0 leading-snug">
         <span className="block text-[16px] font-bold leading-[22px] text-white">“{question.text}”</span>
-        <span className="mt-1 block text-[12.5px] text-white/45">{sub}</span>
+        <span className="mt-1 block text-[12.5px] text-white/55">{sub}</span>
       </span>
     </div>
   );
