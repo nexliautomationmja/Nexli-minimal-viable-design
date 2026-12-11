@@ -95,7 +95,7 @@ Marcel chose 6 a day until the call (2026-11-29). Keep the risk in mind: if some
 - $15,000 is the floor of $15,000–$55,000, not an average;
 - no lead-count promises; calculator outputs are labelled as benchmark inputs, not forecasts;
 - no guarantees;
-- "about 21 days";
+- "7 to 14 days";
 - creative "typically every 7 to 14 days";
 - three firms at a time;
 - the firm keeps everything but the ad creative;

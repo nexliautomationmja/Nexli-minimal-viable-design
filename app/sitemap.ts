@@ -35,7 +35,6 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Freq }[]
   { path: '/accelerator', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/ai-automations', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/client-dashboard', priority: 0.8, changeFrequency: 'monthly' },
-  { path: '/smart-reviews', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/portfolio', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/ai-avatars', priority: 0.7, changeFrequency: 'monthly' },
   { path: '/blog', priority: 0.8, changeFrequency: 'weekly' },

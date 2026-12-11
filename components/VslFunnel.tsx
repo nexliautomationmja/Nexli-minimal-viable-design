@@ -740,7 +740,7 @@ const HeroSection: React.FC<HeroProps> = ({ headline, kicker, compactHeadline = 
           className="text-base md:text-lg max-w-2xl mx-auto mb-10 lg:mb-6 leading-relaxed"
           style={{ color: 'rgba(255,255,255,0.7)' }}
         >
-          {subheadline || 'The Digital Rainmaker System is a complete, done-for-you infrastructure that automates your intake, secures your documents, and engineers 5-star Google reviews on autopilot. Built exclusively for established CPA firms.'}
+          {subheadline || 'The Digital Rainmaker System is a complete, done-for-you infrastructure that automates your intake and secures your documents. Built exclusively for established CPA firms.'}
         </motion.p>
 
         {/* Video Player */}
@@ -1078,52 +1078,6 @@ const TrustBar: React.FC = () => (
 // SECTION 2: THE TRANSFORMATION — 4 Business Outcomes
 // ─────────────────────────────────────────────────────────────────────────────
 
-// Google Review Animation Component
-const GoogleReviewAnimation = () => {
-  return (
-    <div className="flex flex-col items-center justify-center gap-2 md:gap-4 py-4 md:py-8">
-      <motion.div
-        initial={{ scale: 0 }}
-        whileInView={{ scale: 1 }}
-        viewport={{ once: true }}
-        transition={{ type: "spring", stiffness: 200, delay: 0.2 }}
-      >
-        <svg className="w-10 h-10 md:w-16 md:h-16" viewBox="0 0 24 24">
-          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
-          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
-          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
-        </svg>
-      </motion.div>
-      <div className="flex gap-1 md:gap-2">
-        {[1, 2, 3, 4, 5].map((s) => (
-          <motion.div
-            key={s}
-            initial={{ scale: 0, rotate: -30 }}
-            whileInView={{ scale: 1, rotate: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.3 + s * 0.1, type: "spring", stiffness: 200 }}
-          >
-            <Star
-              className="w-5 h-5 md:w-7 md:h-7 text-yellow-400 fill-yellow-400"
-              style={{ filter: 'drop-shadow(0 0 8px rgba(251,191,36,0.6))' }}
-            />
-          </motion.div>
-        ))}
-      </div>
-      <motion.p
-        initial={{ opacity: 0, y: 10 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ delay: 0.9 }}
-        className="text-xs md:text-sm font-semibold text-white/70"
-      >
-        5-Star Reviews on Autopilot
-      </motion.p>
-    </div>
-  );
-};
-
 // Advisory Clients Animation Component
 const AdvisoryClientsAnimation = () => {
   return (
@@ -1204,72 +1158,6 @@ const HoursSavedAnimation = () => {
   );
 };
 
-// Google Reviews Simplified Animation Component
-const GoogleReviewsSimpleAnimation = () => {
-  return (
-    <div className="flex flex-col items-center justify-center gap-3 md:gap-5 py-4 md:py-8">
-      <motion.div
-        initial={{ scale: 0 }}
-        whileInView={{ scale: 1 }}
-        viewport={{ once: true }}
-        transition={{ type: "spring", stiffness: 200, delay: 0.2 }}
-      >
-        <div className="w-16 h-16 md:w-24 md:h-24 rounded-2xl md:rounded-3xl flex items-center justify-center bg-[#1a1400] border-2 border-[#fbbf24]/30"
-          style={{ filter: 'drop-shadow(0 0 24px rgba(251, 191, 36, 0.5))' }}
-        >
-          <svg className="w-9 h-9 md:w-14 md:h-14" viewBox="0 0 24 24">
-            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
-            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
-            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
-          </svg>
-        </div>
-      </motion.div>
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ delay: 0.4 }}
-        className="text-center"
-      >
-        <p className="text-3xl md:text-5xl font-black mb-2"
-          style={{
-            color: '#fbbf24',
-            fontFamily: "'Syne', sans-serif",
-            filter: 'drop-shadow(0 0 20px rgba(251, 191, 36, 0.4))'
-          }}
-        >
-          3x
-        </p>
-        <p className="text-xs md:text-sm font-semibold text-white/70">
-          Google Review Growth
-        </p>
-      </motion.div>
-    </div>
-  );
-};
-
-/**
- * "Tax planning campaigns built and run on Meta" — the chip, defined once.
- * "Tax planning" since 2026-12-08 (Marcel): says what the campaigns are
- * for, not just where they run.
- *
- * It appears twice on the advisory page: leading the hero, and under the
- * Meta tile in "What You Actually Get". Those two had drifted into
- * different type, padding, shimmer speed and contents, which is what
- * happens when a thing is built twice. One definition now; the hero adds
- * the hover panel around it, nothing else differs.
- *
- * The rotating light sits in its own clipping layer rather than on an
- * overflow-hidden wrapper, because the hero wraps this in a hover panel
- * that overflow-hidden would cut off. The interior is opaque — the green
- * is layered OVER --bg-main, not a translucent fill — or the shimmer
- * rotates through the middle of the chip instead of around its rim.
- *
- * States what we actually do and nothing we cannot back. Deliberately NOT
- * a verification or partner badge: those are specific Meta programmes with
- * their own criteria, and the chip never says "verified".
- */
 const MetaCampaignChip: React.FC = () => (
   <>
     <span
@@ -1324,16 +1212,10 @@ const MetaCampaignChip: React.FC = () => (
 // wrong at each, and how we fix it. The prospect still sees everything we
 // do, and the button under it is the next step: find out which one is
 // theirs. Ads first and full width: they are what puts a client in front
-// of the firm at all, and the other four are what that client lands on.
-const GoogleColorMark: React.FC<{ className?: string }> = ({ className }) => (
-  <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
-    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853" />
-    <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05" />
-    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335" />
-  </svg>
-);
-
+// of the firm at all, and the other three are what that client lands on.
+// The fifth, "Your Reputation on Google", was removed 2026-12-11: Marcel
+// stopped selling review management (ads don't depend on reviews, and
+// review requests can read as review manipulation).
 // The copy is lib/bottlenecks', shared with the library's carousel; the
 // look (colour, icon) is this page's.
 const BOTTLENECK_LOOK: Record<BottleneckKey, {
@@ -1371,12 +1253,6 @@ const BOTTLENECK_LOOK: Record<BottleneckKey, {
     ring: 'conic-gradient(from 0deg at 50% 50%, #06B6D4, #3B82F6, #8B5CF6, #06B6D4)',
     icon: <LayoutDashboard className="w-9 h-9 md:w-11 md:h-11 text-[#06B6D4]" strokeWidth={2} />,
   },
-  reputation: {
-    accent: '#fbbf24',
-    tile: '#1a1400',
-    ring: 'conic-gradient(from 0deg at 50% 50%, #4285F4, #34A853, #FBBC05, #EA4335, #4285F4)',
-    icon: <GoogleColorMark className="w-9 h-9 md:w-14 md:h-14" />,
-  },
 };
 const BOTTLENECKS = BOTTLENECK_COPY.map((b) => ({ ...b, ...BOTTLENECK_LOOK[b.key] }));
 
@@ -1395,13 +1271,13 @@ const TransformationSection: React.FC = () => {
             className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-black leading-tight mb-4"
             style={{ fontFamily: "'Syne', sans-serif", color: '#ffffff' }}
           >
-            The 5 Places a Firm’s Growth{' '}
+            The 4 Places a Firm’s Growth{' '}
             <span className="bg-gradient-to-r from-blue-400 to-blue-600 bg-clip-text text-transparent">
               Gets Stuck
             </span>
           </h2>
           <p className="text-sm sm:text-base md:text-lg max-w-2xl mx-auto" style={{ color: 'rgba(255,255,255,0.6)' }}>
-            The framework behind every {VSL_CALL_NAME}. We look at all five, find the one holding
+            The framework behind every {VSL_CALL_NAME}. We look at all four, find the one holding
             your firm back, and show you how to fix it.
           </p>
         </motion.div>
@@ -1950,7 +1826,7 @@ const DEFAULT_FAQ = [
   },
   {
     q: 'How is this different from hiring a web designer or buying software?',
-    a: 'This is a done-for-you business infrastructure build — not a website project or a software subscription. We design, build, and integrate your entire client-facing system: website, portal, automations, and review engine. You get a custom-built system, not a template.',
+    a: 'This is a done-for-you business infrastructure build — not a website project or a software subscription. We design, build, and integrate your entire client-facing system: website, portal, and automations. You get a custom-built system, not a template.',
   },
   {
     q: 'How long does the implementation take?',
@@ -1958,7 +1834,7 @@ const DEFAULT_FAQ = [
   },
   {
     q: 'What if I already have a website?',
-    a: 'No problem. We can rebuild from scratch or strategically integrate the portal, automations, and review engine into your existing presence — whatever makes sense for your firm.',
+    a: 'No problem. We can rebuild from scratch or strategically integrate the portal and automations into your existing presence — whatever makes sense for your firm.',
   },
   {
     q: 'Is there a high-pressure sales pitch on the call?',

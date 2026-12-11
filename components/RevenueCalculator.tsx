@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowRight, Lock, TrendingUp, CheckCircle2, AlertCircle, BarChart3, Star } from 'lucide-react';
+import { ArrowRight, Lock, TrendingUp, CheckCircle2, AlertCircle, BarChart3 } from 'lucide-react';
 import { useBooking } from './QualificationProvider';
 import { trackLeadEvent } from '@/lib/meta-events';
 
@@ -19,7 +19,6 @@ const RevenueCalculator: React.FC = () => {
   const [annualRevenue, setAnnualRevenue] = useState('');
   const [teamSize, setTeamSize] = useState('');
   const [missedRequests, setMissedRequests] = useState('');
-  const [currentReviews, setCurrentReviews] = useState('');
 
   // Form inputs - State 2
   const [firstName, setFirstName] = useState('');
@@ -30,7 +29,6 @@ const RevenueCalculator: React.FC = () => {
     const revenue = parseFloat(annualRevenue) || 0;
     const team = parseFloat(teamSize) || 0;
     const missed = parseFloat(missedRequests) || 0;
-    const reviews = parseFloat(currentReviews) || 0;
 
     // 1. ANNUAL ADMIN COST (CLEAR)
     const wastedCapacityHours = team * 12; // 12 hrs/week per team member (conservative)
@@ -40,19 +38,6 @@ const RevenueCalculator: React.FC = () => {
     // 2. 5-YEAR COMPOUNDING LOSS (CLEAR)
     const valuationMultiple = 1.2; // CPA firms sell at ~1.2x revenue
     const fiveYearLoss = annualAdminCost * 5 * valuationMultiple;
-
-    // 3. GOOGLE REVIEW GAP (CLEAR - ACTUAL USER INPUT)
-    const targetReviews =
-      revenue < 500000 ? 50 :
-      revenue < 1000000 ? 75 :
-      revenue < 3000000 ? 100 : 150;
-
-    const reviewGap = Math.max(0, targetReviews - reviews);
-
-    // Discovery calls lost per month due to review gap
-    const monthlySearches = 500; // Conservative for mid-market
-    const clickShareGain = 0.23; // Moving from position #3 to #1 in Local Pack
-    const discoveryCallsLost = Math.round(monthlySearches * clickShareGain * 0.18);
 
     // 4. CLIENT RETENTION RISK (BLURRED)
     // Base churn risk is 8%, scales with missed requests
@@ -76,10 +61,6 @@ const RevenueCalculator: React.FC = () => {
       // Clear metrics
       annualAdminCost,
       fiveYearLoss,
-      reviewGap,
-      currentReviews: reviews,
-      targetReviews,
-      discoveryCallsLost,
 
       // Blurred metrics
       clientRetentionRisk,
@@ -99,7 +80,7 @@ const RevenueCalculator: React.FC = () => {
   // State 1: Calculate button handler
   const handleCalculate = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!annualRevenue || !teamSize || !missedRequests || !currentReviews) return;
+    if (!annualRevenue || !teamSize || !missedRequests) return;
     setCurrentState('capture');
   };
 
@@ -132,12 +113,8 @@ const RevenueCalculator: React.FC = () => {
           annual_revenue: annualRevenue,
           team_size: teamSize,
           missed_requests: missedRequests,
-          current_reviews: currentReviews,
           annual_admin_cost: formatNumberWithCommas(metrics.annualAdminCost),
           five_year_loss: formatNumberWithCommas(metrics.fiveYearLoss),
-          review_gap: metrics.reviewGap,
-          target_reviews: metrics.targetReviews,
-          discovery_calls_lost: metrics.discoveryCallsLost,
           client_retention_risk: formatNumberWithCommas(metrics.clientRetentionRisk),
           retention_grade: metrics.retentionGrade,
           missed_advisory_revenue: formatNumberWithCommas(metrics.missedAdvisoryRevenue),
@@ -262,27 +239,6 @@ const RevenueCalculator: React.FC = () => {
                     </p>
                   </div>
 
-                  {/* Question 4: Current Google Reviews */}
-                  <div>
-                    <label className="block text-base sm:text-lg font-semibold text-white mb-2">
-                      How many Google reviews does your firm currently have?
-                    </label>
-                    <p className="text-sm text-gray-400 mb-3">
-                      Check your Google Business Profile or estimate
-                    </p>
-                    <div className="relative">
-                      <input
-                        type="number"
-                        value={currentReviews}
-                        onChange={(e) => setCurrentReviews(e.target.value)}
-                        placeholder="25"
-                        className="w-full px-4 py-4 bg-gray-800/50 border border-gray-600/50 rounded-xl text-white text-lg focus:outline-none focus:border-orange-500/50 focus:ring-2 focus:ring-orange-500/20 transition-all"
-                        required
-                      />
-                      <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-lg">reviews</span>
-                    </div>
-                  </div>
-
                   {/* CTA Button */}
                   <motion.button
                     type="submit"
@@ -298,7 +254,7 @@ const RevenueCalculator: React.FC = () => {
             </motion.div>
           )}
 
-          {/* STATE 2: LEAD CAPTURE GATE WITH ALL 6 BLURRED CARDS */}
+          {/* STATE 2: LEAD CAPTURE GATE WITH ALL 5 CARDS */}
           {currentState === 'capture' && (
             <motion.div
               key="capture"
@@ -337,7 +293,7 @@ const RevenueCalculator: React.FC = () => {
                 </motion.p>
               </div>
 
-              {/* 2 CLEAR CARDS + 4 BLURRED CARDS */}
+              {/* 1 CLEAR CARD + 4 BLURRED CARDS (the Google Review Gap card went 2026-12-11) */}
               <motion.div
                 className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8"
                 initial={{ opacity: 0, y: 20 }}
@@ -372,35 +328,6 @@ const RevenueCalculator: React.FC = () => {
                   <div className="text-xs text-gray-500 bg-gray-800/50 rounded-lg p-3">
                     <p className="font-semibold text-gray-400 mb-1">💡 What This Means:</p>
                     <p>Calculated at 1.2x revenue valuation multiple — real enterprise value lost</p>
-                  </div>
-                </div>
-
-                {/* 3. GOOGLE REVIEW GAP (CLEAR - PREVIEW) */}
-                <div className="bg-gradient-to-br from-blue-900/30 to-indigo-900/20 backdrop-blur-sm border border-blue-500/30 rounded-2xl p-6 relative">
-                  <div className="flex items-start justify-between mb-3">
-                    <h3 className="text-lg font-semibold text-blue-200">Google Review Gap</h3>
-                    <div className="flex items-center gap-1">
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-                        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-                        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
-                        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-                      </svg>
-                    </div>
-                  </div>
-                  <p className="text-5xl sm:text-6xl md:text-7xl font-bold mb-2"
-                     style={{
-                       background: 'linear-gradient(135deg, #4285F4 0%, #34A853 35%, #FBBC05 65%, #EA4335 100%)',
-                       WebkitBackgroundClip: 'text',
-                       WebkitTextFillColor: 'transparent',
-                       backgroundClip: 'text',
-                     }}>
-                    {metrics.reviewGap}
-                  </p>
-                  <p className="text-sm text-gray-400 mb-3">reviews behind top competitors</p>
-                  <div className="text-xs text-gray-500 bg-gray-800/50 rounded-lg p-3">
-                    <p className="font-semibold text-gray-400 mb-1">🎯 Impact:</p>
-                    <p>You have {metrics.currentReviews} reviews vs. {metrics.targetReviews} target — costing ~{metrics.discoveryCallsLost} discovery calls/month from lower Local Pack visibility</p>
                   </div>
                 </div>
 
@@ -567,7 +494,7 @@ const RevenueCalculator: React.FC = () => {
                 </motion.p>
               </div>
 
-              {/* ALL 6 METRICS UNBLURRED */}
+              {/* ALL 5 METRICS UNBLURRED */}
               <motion.div
                 className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12"
                 initial={{ opacity: 0, y: 20 }}
@@ -603,36 +530,6 @@ const RevenueCalculator: React.FC = () => {
                   <div className="text-xs text-gray-500 bg-gray-800/50 rounded-lg p-3">
                     <p className="font-semibold text-gray-400 mb-1">💡 What This Means:</p>
                     <p>Calculated at 1.2x revenue valuation multiple — this is real enterprise value lost</p>
-                  </div>
-                </div>
-
-                {/* 3. GOOGLE REVIEW GAP (CLEAR) */}
-                <div className="bg-gradient-to-br from-blue-900/30 to-indigo-900/20 backdrop-blur-sm border border-blue-500/30 rounded-2xl p-6">
-                  <div className="flex items-start justify-between mb-3">
-                    <h3 className="text-lg font-semibold text-blue-200">Google Review Gap</h3>
-                    <div className="flex items-center gap-2">
-                      <CheckCircle2 className="text-green-400" size={20} />
-                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
-                        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-                        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-                        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
-                        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-                      </svg>
-                    </div>
-                  </div>
-                  <p className="text-5xl sm:text-6xl md:text-7xl font-bold mb-2"
-                     style={{
-                       background: 'linear-gradient(135deg, #4285F4 0%, #34A853 35%, #FBBC05 65%, #EA4335 100%)',
-                       WebkitBackgroundClip: 'text',
-                       WebkitTextFillColor: 'transparent',
-                       backgroundClip: 'text',
-                     }}>
-                    {metrics.reviewGap}
-                  </p>
-                  <p className="text-sm text-gray-400 mb-3">reviews behind top competitors</p>
-                  <div className="text-xs text-gray-500 bg-gray-800/50 rounded-lg p-3">
-                    <p className="font-semibold text-gray-400 mb-1">🎯 Impact:</p>
-                    <p>You have {metrics.currentReviews} reviews vs. {metrics.targetReviews} target for firms your size — costing ~{metrics.discoveryCallsLost} discovery calls/month from lower Local Pack visibility</p>
                   </div>
                 </div>
 

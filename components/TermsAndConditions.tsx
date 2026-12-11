@@ -5,8 +5,9 @@ import LegalPage, { LegalSection, Strong, legalLinkClass } from './legal/LegalPa
 import { ADVISORY_PRICE_DISPLAY, ADVISORY_REFUND_DAYS } from '../lib/advisory-config';
 import {
     AD_BUDGET_TERMS,
+    AGENCY_LAUNCH_DAYS_OUTSIDE,
+    AGENCY_LAUNCH_WINDOW,
     AGENCY_FINAL_PAYMENT_ORDINAL,
-    AGENCY_LAUNCH_DAYS,
     AGENCY_MAINTENANCE_MONTHLY,
     AGENCY_MAINTENANCE_NOTICE_DAYS,
     AGENCY_MIN_AD_BUDGET,
@@ -110,7 +111,7 @@ const TermsAndConditions: React.FC = () => (
 
         <LegalSection title="3. Delivery Policy" id="delivery">
             <p>
-                Nexli does not sell or ship physical goods. The Book of Business Accelerator is delivered by email to the address supplied at checkout, immediately after payment, and usually arrives within a few minutes; if it has not arrived within an hour, contact us and we will resend it within one business day. For the Digital Rainmaker System, work begins at a kickoff call once the agreement is signed and the first month&apos;s fee (or the {usd(AGENCY_RETAINER_PREPAY)} six-month prepayment) is paid, and the build takes about {AGENCY_LAUNCH_DAYS} days from kickoff. That timeline depends on the client supplying the assets, access and approvals requested, and on reviews Nexli does not control, such as the carriers&apos; review of the A2P 10DLC registration and the ad platforms&apos; review of the advertising account. Launch is the day the ads go live. Billing and the term begin at signing, not at launch: the build runs inside the first month. Upkeep and campaign management are delivered throughout each month after launch. The full policy is on our{' '}
+                Nexli does not sell or ship physical goods. The Book of Business Accelerator is delivered by email to the address supplied at checkout, immediately after payment, and usually arrives within a few minutes; if it has not arrived within an hour, contact us and we will resend it within one business day. For the Digital Rainmaker System, work begins at a kickoff call once the agreement is signed and the first month&apos;s fee (or the {usd(AGENCY_RETAINER_PREPAY)} six-month prepayment) is paid. Launch is targeted {AGENCY_LAUNCH_WINDOW} after Nexli receives the assets, access and approvals requested, and the build is completed within {AGENCY_LAUNCH_DAYS_OUTSIDE} days of signing. That timeline depends on the client supplying the assets, access and approvals requested, and on reviews Nexli does not control, such as the carriers&apos; review of the A2P 10DLC registration and the ad platforms&apos; review of the advertising account. Launch is the day the ads go live. Billing and the term begin at signing, not at launch: the build runs inside the first month. Upkeep and campaign management are delivered throughout each month after launch. The full policy is on our{' '}
                 <Link href="/delivery-policy" className={legalLinkClass}>Delivery Policy</Link> page.
             </p>
         </LegalSection>

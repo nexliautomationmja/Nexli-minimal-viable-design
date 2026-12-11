@@ -11,7 +11,8 @@ import type { FaqItem } from '@/components/booking/DanielaFaq';
 import {
   AGENCY_ENGAGEMENT_HIGH,
   AGENCY_ENGAGEMENT_LOW,
-  AGENCY_LAUNCH_DAYS,
+  AGENCY_LAUNCH_OUTSIDE,
+  AGENCY_LAUNCH_WINDOW,
   AGENCY_MIN_AD_BUDGET,
   AGENCY_PERFORMANCE_PERCENT,
   AGENCY_RETAINER_MONTHLY,
@@ -89,12 +90,13 @@ export const BOOKING_B_FAQ: FaqItem[] = [
       `We do, in house. No white-label, no subcontractor, no media buyer you never meet. We build the campaigns, write and produce the creative, and manage the Facebook ad account day to day.\n\nThe ad budget is yours and is paid by you: at least ${usd(AGENCY_MIN_AD_BUDGET)} a month, straight to Meta on your own card. It never passes through us. The weekly update shows exactly what went out and what it brought back.`,
   },
   {
-    // NO AUDIO: b-timeline.mp3 was rendered from the old answer, "10 to 14
-    // days", retired on 2026-11-09 for one number, about 21. Same reason and
-    // same restore steps as the pricing item at the end of this list.
+    // NO AUDIO: b-timeline.mp3 was rendered from an old answer, "10 to 14
+    // days" (retired 2026-11-09 for "about 21", which went on 2026-12-11 for
+    // "7 to 14 days", 30 at the outside). Same restore steps as the pricing
+    // item at the end of this list; render from this answer, not the old mp3.
     question: 'How soon can this be up and running?',
     answer:
-      `About ${AGENCY_LAUNCH_DAYS} days from kickoff, for the whole system: the website, the portal, the funnel, the automations, the texting registration, your ad account and invoicing. Launch is the day your ads go live.\n\nThe variable is almost never us. It is how fast branding, logins and approvals come back, plus the carriers' and the ad platform's own reviews, which nobody controls. Send everything in the first few days and you keep it on schedule.`,
+      `${AGENCY_LAUNCH_WINDOW} once we have what we need from you, for the whole system: the website, the portal, the funnel, the automations, the texting registration, your ad account and invoicing. Launch is the day your ads go live.\n\nThe variable is almost never us. It is how fast branding, logins and approvals come back, plus the carriers' and the ad platform's own reviews, which nobody controls. Send everything in the first few days and you keep it on schedule. If it comes back slowly, ${AGENCY_LAUNCH_OUTSIDE}.`,
   },
   {
     // NO AUDIO: b-what-you-own.mp3 says the portal and automations "stop

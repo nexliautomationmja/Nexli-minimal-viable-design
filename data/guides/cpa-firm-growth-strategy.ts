@@ -14,7 +14,7 @@ const guide: Guide = {
     'This guide covers each lever, a self-assessment to pick the first one, a 12-month plan by quarter, and the mistakes that stall firms between $500K and $5M.',
   ],
   publishedAt: '2026-09-08',
-  updatedAt: '2026-11-19',
+  updatedAt: '2026-12-11',
   author: 'marcel-allen',
   category: 'Growth',
   stats: [
@@ -54,15 +54,6 @@ const guide: Guide = {
         year: 2025,
       },
     },
-    {
-      value: '85%',
-      label: 'Consumers who use Google to read reviews of local businesses',
-      source: {
-        name: 'BrightLocal Local Consumer Review Survey 2025',
-        url: 'https://www.brightlocal.com/research/local-consumer-review-survey-2025/',
-        year: 2025,
-      },
-    },
   ],
   sections: [
     {
@@ -96,13 +87,12 @@ const guide: Guide = {
       heading: 'Lever 3: Inbound demand',
       body: [
         'Referrals are the best lead source a CPA firm has and the least controllable one. Inbound demand means building channels the firm owns, so growth does not depend on who a client happens to talk to at a chamber lunch.',
-        "Four assets, in priority order. The website comes first because every other channel sends traffic to it; it needs a clear headline, a specific offer, a booking path, proof, and a fast load on a phone. The Google Business Profile comes second because it is what appears when a referred prospect searches the firm's name, and 85% of consumers use Google to read reviews, per [BrightLocal's 2025 Local Consumer Review Survey](https://www.brightlocal.com/research/local-consumer-review-survey-2025/). Reviews come third, and they compound: a steady three to five new reviews a month beats a one-time push. Paid search comes fourth, and only after the first three are in place, because ads amplify whatever the landing page already does.",
+        "Three assets, in priority order. The website comes first because every other channel sends traffic to it; it needs a clear headline, a specific offer, a booking path, proof, and a fast load on a phone. The Google Business Profile comes second because it is what appears when a referred prospect searches the firm's name. Paid search comes third, and only after the first two are in place, because ads amplify whatever the landing page already does.",
         'The metric that matters is qualified consultations on the calendar per month. Not traffic, not impressions. A firm at $1M in revenue that books six qualified advisory consultations a month and closes a third of them adds roughly 24 advisory clients a year. [CPA Firm Lead Generation](/guides/cpa-firm-lead-generation) covers channel-by-channel numbers, and [How Much Should a CPA Firm Spend on Marketing](/guides/how-much-should-a-cpa-firm-spend-on-marketing) covers budget benchmarks.',
       ],
       bullets: [
         'Website: one clear offer, one booking path, proof, mobile load under three seconds. See [what the best CPA websites do differently](/blog/best-cpa-websites-accounting-firm-design).',
-        'Google Business Profile: correct primary category, services listed, regular posts, every review answered.',
-        'Reviews: automated request after every completed engagement; target three to five new reviews a month.',
+        'Google Business Profile: correct primary category, services listed, regular posts.',
         'Paid search: niche and intent terms only, sent to a dedicated page with a booking form, never the homepage.',
       ],
     },
@@ -193,8 +183,8 @@ const guide: Guide = {
           [
             'Q3',
             'Inbound demand',
-            'Turn on the review engine; publish niche pages; start paid search to a dedicated landing page',
-            'Qualified consultations booked per month; new reviews per month',
+            'Publish niche pages; start paid search to a dedicated landing page',
+            'Qualified consultations booked per month',
           ],
           [
             'Q4',
@@ -217,7 +207,6 @@ const guide: Guide = {
         'Picking a niche by preference instead of by realized rate and referral density in the existing book.',
         'Treating the website as a brochure. A site without a booking path and a specific offer converts referred prospects worse than a phone number.',
         'Running ads to the homepage instead of a dedicated page with one offer and one form.',
-        'Asking for reviews once a year instead of after every completed engagement.',
         'Giving planning advice away on the return-delivery call instead of scoping and pricing it.',
         'Measuring traffic and followers instead of qualified consultations booked and advisory share of revenue.',
         'Waiting for tax season to end and then losing the summer. The window for pricing and positioning work is May through November.',
@@ -238,9 +227,9 @@ const guide: Guide = {
       id: 'how-nexli-does-this',
       heading: 'How Nexli does this',
       body: [
-        'Nexli works on levers three and four for established CPA and accounting firms doing $1M–$5M+ in annual revenue. We build the [Digital Rainmaker System](/guides/what-is-the-digital-rainmaker-system): a premium website built around one advisory offer, an AI automation layer for intake (missed-call text-back, 24/7 intake, automated booking, nurture sequences), a secure client document portal, and a Google review engine that produces three to five extra reviews a month. Then we run paid ads to it.',
-        'The firm keeps pricing, positioning, and the client relationship. We supply the infrastructure that larger firms build in-house. The build takes about 21 days. The initial term is six months, and it renews for six months at a time.',
-        'What each client is worth: a tax-planning engagement of $15,000 to $55,000. We do not promise a number of them. The build takes about 21 days, and you get a written update every week showing what the campaigns produced.',
+        'Nexli works on levers three and four for established CPA and accounting firms doing $1M–$5M+ in annual revenue. We build the [Digital Rainmaker System](/guides/what-is-the-digital-rainmaker-system): a premium website built around one advisory offer, an AI automation layer for intake (missed-call text-back, 24/7 intake, automated booking, nurture sequences), and a secure client document portal. Then we run paid ads to it.',
+        'The firm keeps pricing, positioning, and the client relationship. We supply the infrastructure that larger firms build in-house. The build takes 7 to 14 days. The initial term is six months, and it renews for six months at a time.',
+        'What each client is worth: a tax-planning engagement of $15,000 to $55,000. We do not promise a number of them. The build takes 7 to 14 days, and you get a written update every week showing what the campaigns produced.',
         'If you want to see whether your firm fits, [apply for a strategy call](/better-clients). If you are comparing options, [Best CPA Firm Marketing Agencies](/guides/best-cpa-firm-marketing-agencies) lays out how this differs from a generalist agency.',
       ],
     },

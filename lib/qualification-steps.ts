@@ -82,7 +82,9 @@ export const goalOptions: QualificationOption[] = [
   // fifth option instead would have split one intent across two values
   // and made the goal breakdown useless.
   { value: 'streamline-ops', label: 'Implement AI and systems to reduce manual work' },
-  { value: 'more-reviews', label: 'Get more Google reviews and improve our reputation' },
+  // 'more-reviews' ("Get more Google reviews and improve our reputation")
+  // was removed 2026-12-11: Marcel stopped selling review management. Its
+  // tag stays below so leads who picked it before keep theirs.
 ];
 
 export const goalTagMap: Record<string, string> = {

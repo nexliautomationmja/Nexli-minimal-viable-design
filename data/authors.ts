@@ -12,7 +12,7 @@ export const authors: Record<Author['id'], Author> = {
     id: 'marcel-allen',
     name: 'Marcel Allen',
     role: 'Founder, Nexli Automation',
-    bio: 'Marcel Allen is the founder of Nexli Automation, a CPA firm growth agency. He builds the Digital Rainmaker System, the website, AI intake automation, client portal, and Google review engine that established CPA firms use to land high-value tax advisory clients without adding headcount.',
+    bio: 'Marcel Allen is the founder of Nexli Automation, a CPA firm growth agency. He builds the Digital Rainmaker System, the website, AI intake automation and client portal that established CPA firms use to land high-value tax advisory clients without adding headcount.',
     image: '/Founder%20Photos/marcel-headshot-2.png',
     url: '/about',
   },

@@ -41,27 +41,6 @@ const painPoints = [
     video: "https://pub-30ba0dacbf5d436998d690d6fc971433.r2.dev/videos/beach-video-cpa-5s.mp4",
     image: "/logos/Nexli Value Prop 2.webp",
     mobileImage: "/logos/Nexli Value Prop 2-mobile.webp"
-  },
-  {
-    id: "03",
-    painTitle: "Your Reputation Grows on Autopilot While You Focus on What You Do Best.",
-    painDescription: "You know you need more Google reviews—but right now you have maybe three reviews from 2019. High-value prospects are comparing you to competitors with 47 five-star reviews and glowing testimonials. You know reviews drive trust and bookings, but you have no system to actually get them.",
-    statistics: [
-      { value: "5x", label: "more likely to book a consultation when you have 20+ recent reviews vs. 3 old ones" },
-      { value: "92%", label: "of prospects read online reviews before choosing a CPA—and recency matters" }
-    ],
-    solutionTitle: "Google Review Engine That Runs Itself",
-    solutionDescription: "Stop manually asking for reviews and hoping clients remember. Intelligent automation requests reviews at the perfect moment—right after tax filing or a big win—so your reputation grows on autopilot while you focus on delivering exceptional service.",
-    solutionBullets: [
-      "Automated review requests sent at the perfect moment (post-filing, after a big refund)",
-      "One-click Google review links that make it effortless for happy clients to leave feedback",
-      "Smart sequences that follow up with clients who haven't responded—without you lifting a finger"
-    ],
-    icon: <Zap className="text-green-500" size={32} />,
-    color: "from-green-500/20",
-    video: "https://pub-30ba0dacbf5d436998d690d6fc971433.r2.dev/videos/value-prop-2.mp4",
-    image: "/logos/Nexli Value Prop Section 3.webp",
-    mobileImage: "/logos/Nexli Value Prop 3-mobile.webp"
   }
 ];
 

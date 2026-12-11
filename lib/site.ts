@@ -5,6 +5,8 @@
  */
 
 import {
+  AGENCY_LAUNCH_OUTSIDE,
+  AGENCY_LAUNCH_WINDOW,
   AGENCY_MAINTENANCE_MONTHLY,
   AGENCY_MAINTENANCE_NOTICE_DAYS,
   AGENCY_RENEWAL_NOTICE_DAYS,
@@ -155,7 +157,7 @@ export const AUDIENCE_REVENUE = '$1M–$5M+';
  * what each client is worth — because that is what the founder wants
  * repeated, and it is the claim that replaced the retired lead target.
  */
-export const ORG_DESCRIPTION = `Nexli Automation is a CPA firm growth agency. It builds the Digital Rainmaker System, a premium website, AI automation layer, secure client document portal, and Google review engine, then runs paid ads to it, bringing established CPA firms doing ${AUDIENCE_REVENUE} a year ${CLIENT_VALUE_LINE}.`;
+export const ORG_DESCRIPTION = `Nexli Automation is a CPA firm growth agency. It builds the Digital Rainmaker System, a premium website, AI automation layer, and secure client document portal, then runs paid ads to it, bringing established CPA firms doing ${AUDIENCE_REVENUE} a year ${CLIENT_VALUE_LINE}.`;
 
 /**
  * How the engagement works. These are terms, not guarantees — Nexli does
@@ -182,9 +184,8 @@ export const ENGAGEMENT_TERMS = [
       '$10,000 a month for the complete system, billed from signing, with no setup fee and no per-component pricing, plus 10% performance pay. The 10% is not taken from every sale: once a month it is 10% of what the clients Nexli’s ads bring in paid, minus ad spend and commissions (the firm’s referrals and other sales are not counted), and the $10,000 already paid counts toward it, so nothing more is owed until that passes $100,000 in a month. The ad budget is separate: at least $5,000 a month, paid by the firm directly to Meta on its own card.',
   },
   {
-    name: 'Live in about 21 days',
-    description:
-      'The build takes about 21 days from kickoff, which is what the engagement letter commits to. The variable is how quickly assets, access and approvals come back.',
+    name: `Live in ${AGENCY_LAUNCH_WINDOW}`,
+    description: `The build takes ${AGENCY_LAUNCH_WINDOW} once Nexli has the firm’s assets, access and approvals, and ${AGENCY_LAUNCH_OUTSIDE} from signing if they are slow to come back, which is what the engagement letter commits to.`,
   },
   {
     name: 'The firm owns what is built once the term is paid',
@@ -221,12 +222,6 @@ export const SYSTEM_COMPONENTS = [
       'Branded document collection, e-signatures, and secure sharing that replace email chaos during tax season.',
     path: '/client-dashboard',
   },
-  {
-    name: 'Google Review Engine',
-    description:
-      'Systematic review requests and routing that add 3-5 extra Google reviews per month.',
-    path: '/smart-reviews',
-  },
 ] as const;
 
 export const KNOWS_ABOUT = [
@@ -237,7 +232,6 @@ export const KNOWS_ABOUT = [
   'CPA website design',
   'AI automation for accounting firms',
   'Client intake automation',
-  'Google review management for CPAs',
   'Client document portals for tax professionals',
   'Paid advertising for CPA firms',
 ];

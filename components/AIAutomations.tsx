@@ -20,7 +20,6 @@ import {
     PhoneMissed,
     Timer,
     TrendingUp,
-    Star,
     Bell,
     Globe,
     ChevronDown,
@@ -160,7 +159,7 @@ const AIAutomations: React.FC = () => {
         { icon: <CalendarCheck className="w-4 h-4 md:w-5 md:h-5" />, title: 'Auto-Booking', description: 'Prospects can book directly from any automated message. Your calendar fills itself while you focus on client work.', color: 'indigo' },
         { icon: <Mail className="w-4 h-4 md:w-5 md:h-5" />, title: 'Follow-Up SMS & Email', description: 'Appointment reminders, post-meeting follow-ups, and re-engagement campaigns — all on autopilot.', color: 'fuchsia' },
         { icon: <BarChart3 className="w-4 h-4 md:w-5 md:h-5" />, title: 'Pipeline Tracking', description: 'See every lead, their status, and which automations are active. Full visibility into your growth engine.', color: 'blue' },
-        { icon: <Star className="w-4 h-4 md:w-5 md:h-5" />, title: 'Review Requests', description: 'After a great engagement, automatically request a Google review. Build your reputation while you sleep.', color: 'amber' },
+        { icon: <Users className="w-4 h-4 md:w-5 md:h-5" />, title: 'Qualified Intake', description: 'Screening questions in front of your calendar, so the prospects who book are the ones worth your time.', color: 'amber' },
     ];
 
     const colorMap: Record<string, { iconDark: string; iconLight: string; text: string }> = {

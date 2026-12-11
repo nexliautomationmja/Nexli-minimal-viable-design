@@ -104,9 +104,6 @@ export async function POST(req: NextRequest) {
     const metricKeys = [
       "annual_admin_cost",
       "five_year_loss",
-      "review_gap",
-      "target_reviews",
-      "discovery_calls_lost",
       "client_retention_risk",
       "retention_grade",
       "missed_advisory_revenue",

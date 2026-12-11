@@ -25,7 +25,7 @@ people remember, and not kindly.
     2  day 1    PLEASURE    what a full calendar is worth
     3  day 2    PAIN        the clients you have instead
     4  day 4    THE DIY TRAP  you can do it yourself - here is the bill
-    5  day 7    URGENCY     21 days to build, January does not move
+    5  day 7    URGENCY     7 to 14 days to build, January does not move
 
 Number 4 is the one that only works on this audience. Every other
 segment is choosing whether to buy; these people already have the

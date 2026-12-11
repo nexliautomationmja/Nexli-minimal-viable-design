@@ -8,8 +8,7 @@
 // centre. Because the source is already square, object-cover crops nothing —
 // a plain rounded-full shrinks the entire scene, chair and table included,
 // into the circle. At 36px that is a gold-and-dark smudge rather than a
-// person. components/booking/DanielaFaq.tsx and components/RainmakerDemo.tsx
-// both render it that way today.
+// person. components/booking/DanielaFaq.tsx renders it that way today.
 //
 // THE CROP, AND WHY THESE NUMBERS. A CSS transform does what object-position
 // cannot here, because we need to zoom as well as shift. With

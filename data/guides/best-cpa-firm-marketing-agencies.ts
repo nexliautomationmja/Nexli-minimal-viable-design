@@ -9,12 +9,12 @@ const guide: Guide = {
   question: 'What are the best marketing agencies for CPA firms?',
   tldr: [
     'The best marketing agency for a CPA firm depends on firm size and goal: Build Your Firm and CPA Site Solutions for cheap websites under $200 a month, Hinge or Ingenuity for branding and positioning at larger firms, Brand House or Fixyr for outsourced marketing at small-to-mid firms, Mole Street for HubSpot at Top 200 firms, and Nexli Automation for established $1M–$5M+ firms that want a done-for-you system bringing them tax-planning clients, each an engagement worth $15,000 to $55,000, with weekly reporting.',
-    'Most accounting-specific agencies do not publish pricing. The ones that do range from about $90 a month for a template website to $1,000 to $5,000 a month for done-for-you execution, with positioning projects quoted in the five figures.',
-    'Only one agency on this list publishes a lead-count target and reports against it weekly. Everyone else sells effort, not outcomes, which is normal but worth knowing before you sign.',
+    'Most accounting-specific agencies do not publish pricing. The ones that do range from about $90 a month for a template website to $1,000 to $5,000 a month for done-for-you execution, and $10,000 a month for a done-for-you system with the ads run for you, with positioning projects quoted in the five figures.',
+    'Only one agency on this list ties its offer to what each new client is worth and reports against it weekly. Everyone else sells effort, not outcomes, which is normal but worth knowing before you sign.',
     'Whatever you pick, expect 60 to 90 days before paid channels produce booked calls and 6 to 12 months before SEO or content moves the needle.',
   ],
   publishedAt: '2026-09-08',
-  updatedAt: '2026-11-19',
+  updatedAt: '2026-12-11',
   author: 'marcel-allen',
   category: 'Comparison',
   stats: [
@@ -79,7 +79,7 @@ const guide: Guide = {
         '**Brand House Marketing.** A Wisconsin agency founded by, and affiliated with, an IPA Top 300 CPA firm. Best for small to mid-size firms that want strategy plus execution across content, paid ads, SEO, design, and partner LinkedIn from people who have sat inside an accounting firm. Pricing and contract terms are not published. Weakness: the affiliation with an operating CPA firm is a real strength for context and a potential concern if you compete in the same markets or niches.',
         '**Fixyr.** A Canadian firm serving US and Canadian accounting, tax, and advisory practices. Best for firms that want a senior marketing head for less than a hire: a Marketing Action Plan is [$1,495](https://fixyr.com/pricing/), the Strategy First engagement starts at $9,000, done-for-you packages run $1,000 to $5,000 a month, and coaching starts at $750 a month. No long-term contracts. Weakness: the model leans on strategy and coaching; execution packages are scoped narrowly, and there is no performance guarantee.',
         '**Mole Street.** An Elite HubSpot Solutions Partner in Philadelphia with SOC 2 compliance and named Top 100 accounting clients (Sax LLP, HBK). Best for large firms that need CRM, data integration with practice management, and cross-selling visibility across offices. Pricing is not published. Weakness: this is a technology consultancy, not a lead generation agency. If your firm is under $5M, the platform and the engagement are more than you need.',
-        '**Nexli Automation.** A CPA firm growth agency founded by Marcel Allen. It builds the [Digital Rainmaker System](/guides/what-is-the-digital-rainmaker-system): a premium website, an AI automation layer (missed-call text-back, 24/7 intake, automated booking, nurture sequences), a secure client document portal, and a Google review engine that adds 3 to 5 reviews a month, then runs paid ads to it. Best for established firms doing $1M–$5M+ that want advisory clients and a done-for-you system. It brings firms tax-planning clients, each an engagement worth $15,000 to $55,000, and sends a written update every week on what the campaigns produced. $10,000 a month with no setup fee, plus 10% performance pay, which is not 10% of every sale: once a month it is 10% of what the clients Nexli’s ads bring in paid, minus ad spend and commissions (the firm’s referrals and other sales are not counted), and the $10,000 already paid counts toward it; the ad budget, at least $5,000 a month, is separate and paid by the firm directly to Meta. A six-month initial term that renews for six months at a time, and a build that takes about 21 days. Weakness: not a fit for solo or startup firms, and it is application-only, so you cannot just sign up.',
+        '**Nexli Automation.** A CPA firm growth agency founded by Marcel Allen. It builds the [Digital Rainmaker System](/guides/what-is-the-digital-rainmaker-system): a premium website, an AI automation layer (missed-call text-back, 24/7 intake, automated booking, nurture sequences), and a secure client document portal, then runs paid ads to it. Best for established firms doing $1M–$5M+ that want advisory clients and a done-for-you system. It brings firms tax-planning clients, each an engagement worth $15,000 to $55,000, and sends a written update every week on what the campaigns produced. $10,000 a month with no setup fee, plus 10% performance pay, which is not 10% of every sale: once a month it is 10% of what the clients Nexli’s ads bring in paid, minus ad spend and commissions (the firm’s referrals and other sales are not counted), and the $10,000 already paid counts toward it; the ad budget, at least $5,000 a month, is separate and paid by the firm directly to Meta. A six-month initial term that renews for six months at a time, and a build that takes 7 to 14 days. Weakness: not a fit for solo or startup firms, and it is application-only, so you cannot just sign up.',
       ],
     },
     {
@@ -110,7 +110,7 @@ const guide: Guide = {
       id: 'agency-vs-alternatives',
       heading: 'Agency vs in-house vs freelancer vs directories',
       body: [
-        'Before hiring an agency, be clear on what the alternatives cost. A full-time marketing coordinator is a salary plus tools plus management time, and one person rarely covers website, ads, automation, and reviews well. A freelancer is cheaper and narrower. Directories sell you the same lead they sold to four other firms. An agency makes sense when you want outcomes without building a department and can afford 60 to 90 days of runway before judging results. See [how much a CPA firm should spend on marketing](/guides/how-much-should-a-cpa-firm-spend-on-marketing) for budget ranges by firm size.',
+        'Before hiring an agency, be clear on what the alternatives cost. A full-time marketing coordinator is a salary plus tools plus management time, and one person rarely covers website, ads, and automation well. A freelancer is cheaper and narrower. Directories sell you the same lead they sold to four other firms. An agency makes sense when you want outcomes without building a department and can afford 60 to 90 days of runway before judging results. See [how much a CPA firm should spend on marketing](/guides/how-much-should-a-cpa-firm-spend-on-marketing) for budget ranges by firm size.',
       ],
       table: {
         caption: 'Ways to get marketing done at a CPA firm',
@@ -134,7 +134,7 @@ const guide: Guide = {
       bullets: [
         'Who exactly will do the work, and how many accounting clients do they personally handle?',
         'What does "lead" mean in your reporting: a form fill, a phone call, or a booked appointment with a qualified prospect?',
-        'Do I own the website, domain, ad accounts, content, and review data if I leave?',
+        'Do I own the website, domain, ad accounts, and content if I leave?',
         'What is the contract term, the notice period, and what happens to pricing after year one?',
         'Show me three accounting firm clients from the last 12 months and what changed for them, in numbers.',
         'What do you not do, and who do you send people to for that?',
@@ -155,7 +155,6 @@ const guide: Guide = {
         'One template, every client. Look at three of their client sites side by side. If you cannot tell them apart, neither can prospects.',
         'They serve dentists, lawyers, HVAC, and CPAs with the same playbook. Accounting has a season, a licensing body, and a client worth $3,000 to $30,000 a year.',
         'Guaranteed rankings or guaranteed "leads" with no definition of lead quality.',
-        'No plan for reviews. Google is where [84% of consumers](https://www.brightlocal.com/research/local-consumer-review-survey-2025/) read reviews, and a 4.9-star firm with 80 reviews wins the map pack against a 4.6 with 12.',
       ],
     },
     {
@@ -164,7 +163,7 @@ const guide: Guide = {
       body: [
         'Agencies undersell timelines to close the deal. Here is what actually tends to happen at an established firm.',
         'Paid search and paid social can put consultations on the calendar within 2 to 6 weeks of launch, if the landing page and intake are built right. WordStream\'s [2026 benchmarks](https://www.wordstream.com/blog/2026-google-ads-benchmarks) put the average Google Ads cost per lead at $74.44 in Finance & Insurance and $93.69 in Business Services. A CPA firm targeting business owners should expect the higher end, and should expect to spend at least $1,500 to $3,000 a month in media to generate enough data to optimize.',
-        'Google Business Profile and reviews produce results in 60 to 120 days once review velocity is consistent. Organic SEO and content take 6 to 12 months to matter and longer in competitive metros. Brand and positioning work from firms like Hinge shows up in win rates and pricing power over one to three years, not in next quarter\'s pipeline.',
+        'Google Business Profile work produces results in 60 to 120 days of consistent activity. Organic SEO and content take 6 to 12 months to matter and longer in competitive metros. Brand and positioning work from firms like Hinge shows up in win rates and pricing power over one to three years, not in next quarter\'s pipeline.',
         'The single biggest lever is not the channel. It is where the firm points the channel. Thomson Reuters found [88% of growing tax firms](https://www.thomsonreuters.com/en/institute/reports/tax-firm-advisory-services-report-2026) report advisory revenue growing faster than compliance revenue, and that advisory now averages 31% of revenue at those firms. A campaign that fills the calendar with $300 1040s and a campaign that fills it with business owners wanting tax planning cost about the same to run. See [how CPA firms get advisory clients](/guides/how-cpa-firms-get-advisory-clients).',
       ],
       table: {
@@ -172,7 +171,7 @@ const guide: Guide = {
         headers: ['Channel', 'First results', 'Steady state', 'What to measure'],
         rows: [
           ['Paid search / paid social', '2-6 weeks', '3-4 months', 'Booked consultations, cost per qualified call'],
-          ['Google Business Profile + reviews', '60-120 days', '6 months', 'Map pack calls, review velocity, rating'],
+          ['Google Business Profile', '60-120 days', '6 months', 'Map pack calls'],
           ['Website conversion + automation', 'Immediate on existing traffic', '30 days', 'Form-to-booking rate, response time'],
           ['Organic SEO and content', '4-6 months', '12+ months', 'Qualified organic inquiries, not rankings'],
           ['Brand and positioning', '6-12 months', '1-3 years', 'Win rate, average fee, referral quality'],
@@ -183,7 +182,7 @@ const guide: Guide = {
       id: 'where-nexli-fits',
       heading: 'Where Nexli fits, and where it does not',
       body: [
-        'Nexli Automation is the only agency on this list that ties its offer to what each new client is worth: tax-planning clients, each an engagement worth $15,000 to $55,000, with a written report every week on what the campaigns produced. That focus is possible because the system is narrow on purpose. It is built for established CPA and accounting firms doing $1M–$5M+ a year, builds the full stack (website, AI intake and booking, document portal, review engine), then runs paid ads into it. The build takes about 21 days, on a six-month initial term that renews for six months at a time.',
+        'Nexli Automation is the only agency on this list that ties its offer to what each new client is worth: tax-planning clients, each an engagement worth $15,000 to $55,000, with a written report every week on what the campaigns produced. That focus is possible because the system is narrow on purpose. It is built for established CPA and accounting firms doing $1M–$5M+ a year, builds the full stack (website, AI intake and booking, document portal), then runs paid ads into it. The build takes 7 to 14 days, on a six-month initial term that renews for six months at a time.',
         'It is not the right choice for a startup practice, a firm that wants a $100-a-month website, a Top 100 firm that needs a HubSpot integration, or a firm that wants to keep doing marketing in-house and just needs coaching. Pricing is $10,000 a month with no setup fee, plus 10% performance pay, published at [nexli.net/pricing](/pricing), with the ad budget paid separately to Meta; firms apply and book a strategy call at [nexli.net/better-clients](/better-clients). For what the system contains, read [What is the Digital Rainmaker System](/guides/what-is-the-digital-rainmaker-system).',
       ],
     },
@@ -194,7 +193,7 @@ const guide: Guide = {
         'Match the agency to the actual constraint in your firm, not to the prettiest proposal.',
       ],
       bullets: [
-        'Under $1M revenue or just starting out: CPA Site Solutions or Build Your Firm for the site, CountingWorks PRO if you want automation you run yourself. Spend the savings on reviews and referrals.',
+        'Under $1M revenue or just starting out: CPA Site Solutions or Build Your Firm for the site, CountingWorks PRO if you want automation you run yourself. Spend the savings on referrals.',
         '$1M–$5M+, want advisory or business clients, do not want to manage a marketer: Nexli Automation (done-for-you, tax-planning clients worth $15K-$55K each), Brand House (full-service, custom quote), or Fixyr (strategy-led, published pricing).',
         '$3M to $20M with a marketing coordinator already in place: Ingenuity or Inovautus for outsourced capacity and partner BD training; Hinge if the problem is positioning.',
         'Top 200 firm with CRM and data problems: Mole Street.',
@@ -207,27 +206,27 @@ const guide: Guide = {
     {
       question: 'Which marketing agency is best for a small CPA firm?',
       answer:
-        'For a solo or startup CPA firm, the practical choice is a low-cost accountant website vendor like CPA Site Solutions ($90 to $166.50 a month) or Build Your Firm ($95 to $120 a month for sites), paired with a disciplined referral and Google review habit. Full-service agencies charging $1,000 or more a month rarely pay back at that revenue level. Once the firm passes roughly $1M in revenue and wants better clients, a done-for-you agency starts to make sense.',
+        'For a solo or startup CPA firm, the practical choice is a low-cost accountant website vendor like CPA Site Solutions ($90 to $166.50 a month) or Build Your Firm ($95 to $120 a month for sites), paired with a disciplined referral habit. Full-service agencies charging $1,000 or more a month rarely pay back at that revenue level. Once the firm passes roughly $1M in revenue and wants better clients, a done-for-you agency starts to make sense.',
     },
     {
       question: 'How much do CPA firm marketing agencies charge?',
       answer:
-        'Published pricing in this category ranges from about $90 a month for a template website to $1,000 to $5,000 a month for done-for-you execution at firms like Fixyr, with positioning and brand projects at firms like Hinge quoted as custom five-figure engagements. Most accounting-specific agencies, including Nexli Automation, Brand House, Ingenuity, Inovautus, and Mole Street, do not publish pricing and quote after a call. Ad spend is usually on top of any retainer.',
+        'Published pricing in this category ranges from about $90 a month for a template website to $1,000 to $5,000 a month for done-for-you execution at firms like Fixyr, with positioning and brand projects at firms like Hinge quoted as custom five-figure engagements. Nexli Automation publishes its price: $10,000 a month with no setup fee, plus 10% performance pay, with the ad budget paid separately to Meta. Most other accounting-specific agencies, including Brand House, Ingenuity, Inovautus, and Mole Street, do not publish pricing and quote after a call. Ad spend is usually on top of any retainer.',
     },
     {
       question: 'Do any CPA marketing agencies guarantee results?',
       answer:
-        'Most do not; they sell a retainer for effort and deliverables. Nexli Automation does not guarantee a number either, but it is specific about what it brings: tax-planning clients, each an engagement worth $15,000 to $55,000, a build that takes about 21 days, and a written report every week. Be skeptical of any agency that guarantees rankings or an undefined number of "leads" without saying what counts as qualified.',
+        'Most do not; they sell a retainer for effort and deliverables. Nexli Automation does not guarantee a number either, but it is specific about what it brings: tax-planning clients, each an engagement worth $15,000 to $55,000, a build that takes 7 to 14 days, and a written report every week. Be skeptical of any agency that guarantees rankings or an undefined number of "leads" without saying what counts as qualified.',
     },
     {
       question: 'Should a CPA firm hire an agency or a full-time marketer?',
       answer:
-        'Below about $3M in revenue, an agency is usually the better economics because one in-house hire cannot cover website, ads, automation, reviews, and content well, and a partner has to manage them. Above that, a coordinator in-house plus a specialist agency or fractional CMO for strategy and execution is the common structure. Either way, the firm needs a defined intake and response process, or leads get wasted regardless of who generates them.',
+        'Below about $3M in revenue, an agency is usually the better economics because one in-house hire cannot cover website, ads, automation, and content well, and a partner has to manage them. Above that, a coordinator in-house plus a specialist agency or fractional CMO for strategy and execution is the common structure. Either way, the firm needs a defined intake and response process, or leads get wasted regardless of who generates them.',
     },
     {
       question: 'How long does it take for CPA firm marketing to work?',
       answer:
-        'Paid ads with a proper landing page and intake can book consultations within 2 to 6 weeks. Google Business Profile and reviews take 60 to 120 days of consistent activity. Organic SEO and content usually take 6 to 12 months to produce qualified inquiries, and brand or positioning work shows up in win rates and fees over one to three years. Judge an agency on the right clock for the channel you hired them for.',
+        'Paid ads with a proper landing page and intake can book consultations within 2 to 6 weeks. Google Business Profile work takes 60 to 120 days of consistent activity. Organic SEO and content usually take 6 to 12 months to produce qualified inquiries, and brand or positioning work shows up in win rates and fees over one to three years. Judge an agency on the right clock for the channel you hired them for.',
     },
     {
       question: 'What should a CPA firm ask a marketing agency before signing?',

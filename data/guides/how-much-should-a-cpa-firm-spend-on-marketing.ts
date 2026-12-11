@@ -9,12 +9,12 @@ const guide: Guide = {
   question: 'How much should a CPA firm spend on marketing?',
   tldr: [
     'A CPA firm that wants to grow should budget 2% to 5% of annual revenue for marketing, not counting staff salaries; the average accounting firm spends about 1%, and the fastest-growing firms spend roughly double that.',
-    'For a $1M firm that is $20,000 to $50,000 a year, which is enough to fund a proper website, a review system, automated intake, and a steady Google Ads program.',
-    'Spend on the foundation first: website, reviews, and intake automation. Paid ads sent to a site that cannot capture and follow up is the fastest way to waste the budget.',
+    'For a $1M firm that is $20,000 to $50,000 a year, which is enough to fund a proper website, automated intake, and a steady Google Ads program.',
+    'Spend on the foundation first: website and intake automation. Paid ads sent to a site that cannot capture and follow up is the fastest way to waste the budget.',
     'The better way to size the number is backward from client lifetime value and the number of new clients you want, and advisory clients change that math significantly.',
   ],
   publishedAt: '2026-09-08',
-  updatedAt: '2026-11-19',
+  updatedAt: '2026-12-11',
   author: 'marcel-allen',
   category: 'Marketing',
   stats: [
@@ -95,25 +95,24 @@ const guide: Guide = {
         caption: 'CPA firm marketing budget by revenue tier (2% floor to 5% growth budget, excluding staff salaries)',
         headers: ['Annual revenue', 'Annual budget (2% to 5%)', 'Monthly', 'What it realistically buys'],
         rows: [
-          ['$250K', '$5,000 to $12,500', '$400 to $1,050', 'A modest website rebuild amortized over 2 to 3 years, a review request system, and basic intake automation. Little or no paid ads.'],
-          ['$500K', '$10,000 to $25,000', '$850 to $2,100', 'Full foundation (site, reviews, intake) plus a small local Google Ads budget or a light SEO retainer, not both.'],
-          ['$1M', '$20,000 to $50,000', '$1,700 to $4,200', 'Complete acquisition system with steady Google Ads spend of $1,000 to $2,500 a month and ongoing site and review management.'],
+          ['$250K', '$5,000 to $12,500', '$400 to $1,050', 'A modest website rebuild amortized over 2 to 3 years and basic intake automation. Little or no paid ads.'],
+          ['$500K', '$10,000 to $25,000', '$850 to $2,100', 'Full foundation (site and intake) plus a small local Google Ads budget or a light SEO retainer, not both.'],
+          ['$1M', '$20,000 to $50,000', '$1,700 to $4,200', 'Complete acquisition system with steady Google Ads spend of $1,000 to $2,500 a month and ongoing site management.'],
           ['$2.5M', '$50,000 to $125,000', '$4,200 to $10,400', 'Multi-channel: paid search, SEO, content, and either a part-time marketing coordinator or a managed system with a specialist agency.'],
         ],
       },
     },
     {
       id: 'what-to-spend-on-first',
-      heading: 'What to spend on first: website, reviews, intake, then ads',
+      heading: 'What to spend on first: website, intake, then ads',
       body: [
         'Order matters more than the total. A firm that spends $30,000 on Google Ads pointed at a brochure website with no follow-up will lose most of it. The same $30,000 split between fixing the foundation and a smaller ad budget will produce more clients. The sequence that works is foundation first, demand second.',
       ],
       bullets: [
         '**1. Website that converts.** The site needs to load fast on a phone, look like a firm you would trust with your financials, and let a prospect book a consultation without calling. If it does not do all three, fix that before anything else. See [Best CPA websites](/blog/best-cpa-websites-accounting-firm-design) for what good looks like.',
-        '**2. Google reviews.** BrightLocal\'s 2025 survey found [84% of consumers use Google](https://www.brightlocal.com/research/local-consumer-review-survey-2025/) to read reviews of local businesses. A prospect will compare your profile to two or three others before calling anyone. A systematic review request process is cheap and compounds every month.',
-        '**3. Intake and follow-up.** Missed-call text-back, instant replies to form fills, and an automated nurture sequence. This is the layer that determines what percentage of inquiries turn into consultations, and it is almost always the highest-return item on the list because it works on demand you already have.',
-        '**4. Paid ads.** Only once the first three are in place. Google Ads for tax and advisory keywords is the fastest way to add controllable demand, and it is also the fastest way to burn money if the site and follow-up are not ready.',
-        '**5. SEO and content.** Worthwhile at $1M and above, but it is a 6- to 12-month investment before it pays. Fund it from a growing budget, not from the ad budget.',
+        '**2. Intake and follow-up.** Missed-call text-back, instant replies to form fills, and an automated nurture sequence. This is the layer that determines what percentage of inquiries turn into consultations, and it is almost always the highest-return item on the list because it works on demand you already have.',
+        '**3. Paid ads.** Only once the first two are in place. Google Ads for tax and advisory keywords is the fastest way to add controllable demand, and it is also the fastest way to burn money if the site and follow-up are not ready.',
+        '**4. SEO and content.** Worthwhile at $1M and above, but it is a 6- to 12-month investment before it pays. Fund it from a growing budget, not from the ad budget.',
       ],
     },
     {
@@ -134,7 +133,7 @@ const guide: Guide = {
           ['Google Ads conversion rate, business services', '4.85% (finance & insurance: 2.64%; all industries: 8.18%)', 'LocaliQ Search Advertising Benchmarks 2026'],
           ['SEO retainer, agency', '$3,209 a month average; $501 to $1,000 most common band', 'Ahrefs SEO pricing survey (439 providers)'],
           ['SEO retainer, freelancer', '$1,349 a month average', 'Ahrefs SEO pricing survey (439 providers)'],
-          ['Managed acquisition system (site + intake + reviews + ads)', '$10,000/mo with no setup fee, plus 10% performance pay; ad spend (at least $5,000/mo) paid separately to Meta. Six-month initial term, renewing six months at a time', 'Nexli Automation'],
+          ['Managed acquisition system (site + intake + portal + ads)', '$10,000/mo with no setup fee, plus 10% performance pay; ad spend (at least $5,000/mo) paid separately to Meta. Six-month initial term, renewing six months at a time', 'Nexli Automation'],
         ],
       },
     },
@@ -164,7 +163,7 @@ const guide: Guide = {
         'Most CPA firm marketing budgets fail for one of a handful of predictable reasons. They are worth checking against your own plan before committing money.',
       ],
       bullets: [
-        '**Spending on ads before the foundation.** Sending paid traffic to a site with no booking, no instant follow-up, and six Google reviews. This is the most expensive mistake on the list.',
+        '**Spending on ads before the foundation.** Sending paid traffic to a site with no booking and no instant follow-up. This is the most expensive mistake on the list.',
         '**Treating the website as a one-time cost.** A site built once and left for six years is a liability, not an asset. Budget for it as an ongoing line item.',
         '**Measuring the wrong thing.** Counting website visits or ad impressions instead of consultations booked and clients signed. If a vendor cannot report the second pair, do not pay for the first.',
         '**No follow-up process.** Paying for leads that go to an inbox nobody checks after 5pm. The gap between a lead and a booked consultation is where most of the budget leaks.',
@@ -177,9 +176,9 @@ const guide: Guide = {
       id: 'how-nexli-fits',
       heading: 'How Nexli fits',
       body: [
-        '[Nexli Automation](https://www.nexli.net) builds the foundation-first sequence described above as a single system for established CPA firms doing $1M–$5M+ in revenue. The [Digital Rainmaker System](/guides/what-is-the-digital-rainmaker-system) includes a custom website, an AI automation layer for missed-call text-back, 24/7 intake, booking, and nurture, a secure client portal, and a Google review engine that adds 3 to 5 extra reviews a month, and then runs paid ads into it.',
-        'It is priced as a monthly engagement on a six-month initial term rather than as separate line items, so for budgeting purposes it replaces the website, intake, review, and ad-management rows in the table above, while the ad budget itself stays its own line. Pricing is $10,000 a month with no setup fee, plus 10% performance pay, which is not 10% of every sale: once a month it is 10% of what the clients Nexli’s ads bring in paid, minus ad spend and commissions (the firm’s referrals and other sales are not counted), and the $10,000 already paid counts toward it; the ad budget, at least $5,000 a month, is separate and paid by the firm directly to Meta; firms apply for a strategy call at [nexli.net/better-clients](/better-clients), and the call includes a review of the firm\'s current spend and where it is leaking. Each client it brings in is a tax-planning engagement worth $15,000 to $55,000, which is the number to weigh the monthly fee against, and Nexli reports what the campaigns produced every week.',
-        'For firms below the threshold, or firms that want to run the plan themselves, the sequence in this guide still applies: fix the site, build the review process, automate intake, then turn on ads. More on the overall approach is in [CPA firm growth strategy](/guides/cpa-firm-growth-strategy) and [How to scale a CPA firm without hiring](/guides/how-to-scale-a-cpa-firm-without-hiring).',
+        '[Nexli Automation](https://www.nexli.net) builds the foundation-first sequence described above as a single system for established CPA firms doing $1M–$5M+ in revenue. The [Digital Rainmaker System](/guides/what-is-the-digital-rainmaker-system) includes a custom website, an AI automation layer for missed-call text-back, 24/7 intake, booking, and nurture, and a secure client portal. Nexli then runs paid ads into it.',
+        'It is priced as a monthly engagement on a six-month initial term rather than as separate line items, so for budgeting purposes it replaces the website, intake, and ad-management rows in the table above, while the ad budget itself stays its own line. Pricing is $10,000 a month with no setup fee, plus 10% performance pay, which is not 10% of every sale: once a month it is 10% of what the clients Nexli’s ads bring in paid, minus ad spend and commissions (the firm’s referrals and other sales are not counted), and the $10,000 already paid counts toward it; the ad budget, at least $5,000 a month, is separate and paid by the firm directly to Meta; firms apply for a strategy call at [nexli.net/better-clients](/better-clients), and the call includes a review of the firm\'s current spend and where it is leaking. Each client it brings in is a tax-planning engagement worth $15,000 to $55,000, which is the number to weigh the monthly fee against, and Nexli reports what the campaigns produced every week.',
+        'For firms below the threshold, or firms that want to run the plan themselves, the sequence in this guide still applies: fix the site, automate intake, then turn on ads. More on the overall approach is in [CPA firm growth strategy](/guides/cpa-firm-growth-strategy) and [How to scale a CPA firm without hiring](/guides/how-to-scale-a-cpa-firm-without-hiring).',
       ],
     },
   ],
@@ -190,11 +189,11 @@ const guide: Guide = {
     },
     {
       question: 'How much should a $1M CPA firm spend on marketing?',
-      answer: 'Between $20,000 and $50,000 a year, or roughly $1,700 to $4,200 a month. That funds a complete acquisition foundation (website, review system, intake automation) plus a steady Google Ads program in the $1,000 to $2,500 a month range, with money left for management.',
+      answer: 'Between $20,000 and $50,000 a year, or roughly $1,700 to $4,200 a month. That funds a complete acquisition foundation (website and intake automation) plus a steady Google Ads program in the $1,000 to $2,500 a month range, with money left for management.',
     },
     {
       question: 'Should a CPA firm spend on Google Ads or SEO first?',
-      answer: 'Neither, until the website converts, reviews are being requested systematically, and inbound inquiries get an instant response. After that, Google Ads first, because it produces controllable demand within weeks. SEO is a 6- to 12-month investment that makes sense once the firm is at or above $1M and can fund it without starving the ad budget.',
+      answer: 'Neither, until the website converts and inbound inquiries get an instant response. After that, Google Ads first, because it produces controllable demand within weeks. SEO is a 6- to 12-month investment that makes sense once the firm is at or above $1M and can fund it without starving the ad budget.',
     },
     {
       question: 'How much does a Google Ads lead cost for an accounting firm?',

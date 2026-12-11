@@ -96,6 +96,9 @@ const nextConfig: NextConfig = {
       { source: "/foundation/start", destination: "/better-clients", permanent: true },
       { source: "/foundation/preview/:token*", destination: "/better-clients", permanent: true },
       { source: "/foundation/thank-you", destination: "/better-clients", permanent: true },
+      // Smart Reviews (Google review requests) was retired 2026-12-11: Marcel
+      // stopped selling review management. The page's old links land on the system.
+      { source: "/smart-reviews", destination: "/rainmaker", permanent: true },
       // URLs from the site nexli.net ran before the CPA agency: an "AI Voice
       // Agents for Small Business" product. Search engines still hold
       // /privacy-policy under that old title and the old 321-241-2945 number

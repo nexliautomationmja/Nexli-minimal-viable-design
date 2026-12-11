@@ -115,9 +115,10 @@ const Hero: React.FC = () => {
           footnote.
 
           TWO, NOT THREE. "Built In 10-14 Days" was removed - it is a delivery
-          promise made before anyone has told us what they already have, and
-          lib/agency-offer puts the outer edge at AGENCY_LAUNCH_DAYS = 21
-          anyway, which is also what the engagement letter says. A range on
+          promise made before anyone has told us what they already have. The
+          build is AGENCY_LAUNCH_WINDOW (7 to 14 days) once we have the
+          client's materials, 30 at the outside, which is what the engagement
+          letter says (lib/agency-offer, 2026-12-11). A range on
           the homepage that the signed document contradicts is the one kind
           of mismatch that can actually be held against the firm.
         */}

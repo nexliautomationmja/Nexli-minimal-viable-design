@@ -51,7 +51,9 @@ import {
   AGENCY_ENGAGEMENT_HIGH,
   AGENCY_ENGAGEMENT_LOW,
   AGENCY_INCLUDED,
-  AGENCY_LAUNCH_DAYS,
+  AGENCY_LAUNCH_DAYS_MAX,
+  AGENCY_LAUNCH_OUTSIDE,
+  AGENCY_LAUNCH_WINDOW,
   AGENCY_RETAINER_MONTHLY,
   AGENCY_RETAINER_TERM_MONTHS,
   usd,
@@ -92,13 +94,13 @@ const TIMELINE = [
   },
   {
     Icon: Rocket,
-    when: `By day ${AGENCY_LAUNCH_DAYS}`,
+    when: `By day ${AGENCY_LAUNCH_DAYS_MAX}`,
     title: 'Everything is live',
-    body: `Website, client portal, funnel, automations, texting registration, your ad account and invoicing, set up and running for you. The build takes about ${AGENCY_LAUNCH_DAYS} days, and the variable is how fast your assets come back, not us.`,
+    body: `Website, client portal, funnel, automations, texting registration, your ad account and invoicing, set up and running for you. The build takes ${AGENCY_LAUNCH_WINDOW} once we have what we need from you, and ${AGENCY_LAUNCH_OUTSIDE} if it is slow to come back.`,
   },
   {
     Icon: CalendarCheck,
-    when: `From day ${AGENCY_LAUNCH_DAYS}`,
+    when: `From day ${AGENCY_LAUNCH_DAYS_MAX}`,
     title: 'Campaigns run, your calendar fills',
     // No lead count: that offer is retired (see lib/agency-offer.ts). What
     // the page says is what each client is worth.
