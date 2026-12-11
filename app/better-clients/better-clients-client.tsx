@@ -12,6 +12,7 @@
 // ---------------------------------------------------------------------------
 
 import VslFunnel, { MONEY_GREEN, MONEY_RED } from '@/components/VslFunnel';
+import VslValueStack from '@/components/funnel/VslValueStack';
 import { AGENCY_ENGAGEMENT_LOW, usd } from '@/lib/agency-offer';
 import {
   BETTER_CLIENTS_VSL_MINUTES,
@@ -122,6 +123,10 @@ export default function BetterClientsVslClient({ angle, seasonBar }: { angle: st
       // The Book button in solid green with the Meta chip's turning rim
       // (Marcel, same day).
       greenCta
+      // THE VALUE STACK (Marcel, 2026-12-11): what the analysis would cost
+      // to hire out, struck through, then free (components/funnel/
+      // VslValueStack). Removing this line takes it off the page.
+      valueStack={<VslValueStack />}
       // "For", not "Free training for": the kicker says training now. Under
       // the Book button (Marcel, 2026-12-08), so the kicker opens the page.
       audienceLead="For CPA firm owners doing"
