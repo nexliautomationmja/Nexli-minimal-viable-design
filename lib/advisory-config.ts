@@ -192,22 +192,51 @@ export interface VslChapter {
 }
 
 export const VSL_CHAPTERS: Record<string, VslChapter[]> = {
-  // The training (21:08). Marcel's 13 section titles from his edit; the
-  // starts were read off its captions, where each section opens with a
-  // "Next chapter" card or the line after "That's next."
+  // The training (21:08). The starts were read off its captions, where each
+  // section opens with a "Next chapter" card or the line after "That's next."
+  //
+  // TITLES IN A CPA'S WORDS (Marcel, 2026-12-11: "optimize the chapter
+  // titles that CPAs will follow"). His edit's titles were the marketer's
+  // ("Creative Volume and Andromeda", "Your Message Is Your Targeting",
+  // "What Your Funnel Should Teach"), which read like an ads course to a firm
+  // owner. Each is now the problem the owner already has, or what the
+  // section teaches, in the video's own terms (checked against the
+  // transcript); none promises a result. Marcel's originals, in order: What
+  // This Training Covers, The System That Got You Here, No Education, Too
+  // Many Services, The Proposal-by-Email Problem, The Referral Death Loop,
+  // Keep Referrals, Add Paid Ads, Your Message Is Your Targeting, Angles:
+  // One Owner, Many Problems, Creative Volume and Andromeda, Educate Before
+  // They Buy, What Your Funnel Should Teach, Education After the Booking,
+  // Recap and Your Next Step.
   '22nOvkZM74Sj8n02PXYKX2qyvMEXHg8drKfhe6E4jBH4': [
-    { at: '0:00', title: 'What This Training Covers' },
-    { at: '1:20', title: 'The System That Got You Here' },
-    { at: '2:58', title: 'No Education, Too Many Services' },
-    { at: '4:28', title: 'The Proposal-by-Email Problem' },
-    { at: '6:16', title: 'The Referral Death Loop' },
-    { at: '7:48', title: 'Keep Referrals, Add Paid Ads' },
-    { at: '9:19', title: 'Your Message Is Your Targeting' },
-    { at: '11:10', title: 'Angles: One Owner, Many Problems' },
-    { at: '12:54', title: 'Creative Volume and Andromeda' },
-    { at: '14:26', title: 'Educate Before They Buy' },
-    { at: '16:07', title: 'What Your Funnel Should Teach' },
-    { at: '17:56', title: 'Education After the Booking' },
+    { at: '0:00', title: 'What You’ll Learn' },
+    // "What got you to $1M rarely goes further": referrals and search, none
+    // of it yours to turn up, and every step through the owner.
+    { at: '1:20', title: 'Why Growth Stalls After $1M' },
+    // The video's opening line: clients who "keep asking for free work".
+    // Gap one (no education) and gap two (the long service menu).
+    { at: '2:58', title: 'Why Clients Ask for Free Work' },
+    // The emailed proposal: they pick the cheapest, haggle, or go quiet.
+    { at: '4:28', title: 'Why Prospects Pick the Cheapest Option' },
+    // The referral death loop: signed and lost cancel out; "busy isn't growth".
+    { at: '6:16', title: 'Busy All Year, but Not Growing' },
+    // Keep referrals, add Meta, and advertise only planning: a $15K fee
+    // carries the ads, an $800 return can't.
+    { at: '7:48', title: 'Why Ads Work for Planning, Not Returns' },
+    // The ad's words do the targeting: speak to an owner paying 6-7 figures.
+    { at: '9:19', title: 'How Ads Find Owners With Big Tax Bills' },
+    // Angles: tax bill, rental, exit, a CPA who only files. Test each.
+    { at: '11:10', title: 'One Owner, Four Reasons to Call' },
+    // Andromeda and creative volume: 30 creatives a round, made without
+    // the owner on camera every week.
+    { at: '12:54', title: 'How Many Ads It Really Takes' },
+    // The click goes to a training, not a contact form (the mattress).
+    { at: '14:26', title: 'Teach Before They Ever Call' },
+    // Cost segregation in plain English; "just pay" becomes "keep more legally".
+    { at: '16:07', title: 'Explaining Planning in Plain English' },
+    // The fee, timing, loyalty, "is it legal?": "questions [they] won't say
+    // out loud", answered one a day before the call.
+    { at: '17:56', title: 'Questions Owners Won’t Ask Out Loud' },
     { at: '19:47', title: 'Recap and Your Next Step' },
   ],
 };

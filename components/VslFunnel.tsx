@@ -278,6 +278,11 @@ const NO_SEEK_CONTROLS: Record<string, string> = {
   '--bottom-playback-rate-button': 'none',
   '--playback-rate-menu-button': 'none',
   '--bottom-playback-rate-menu-button': 'none',
+  // The clock too (Marcel, 2026-12-11: "Do not show the length of the
+  // video"). The duration says it outright, and the elapsed time turns into
+  // time remaining when tapped. The sections strip shows how far along it is.
+  '--time-display': 'none',
+  '--duration-display': 'none',
 };
 
 /**
@@ -297,10 +302,11 @@ const NO_SEEK_CONTROLS: Record<string, string> = {
  * 1440x800 it pushed the /agency button below the first screen.
  *
  * A locked video's sections (VslSections) go BESIDE the video on a laptop
- * with room at the side, which costs no height. Where there isn't room
- * (about 1024px wide, or tall screens where the video is at its widest),
- * they fall back to the bar under it, and the video gives up the bar's
- * height so the button stays put.
+ * with room at the side, which costs no height; the video narrows a little
+ * to make that room when the result is still at least as big as the bar
+ * layout's video. Where it isn't (about 1024px wide), they fall back to the
+ * bar under it, and the video gives up the bar's height so the button stays
+ * put.
  */
 const VIDEO_FIT = 'lg:max-w-[min(56rem,max(26rem,calc((100svh_-_32rem)_*_16_/_9)))]';
 const VIDEO_MAX_PX = 896; // max-w-4xl
@@ -337,11 +343,20 @@ function useVideoFit(hasSections = false) {
       const widthFor = (h: number) => Math.round(Math.min(VIDEO_MAX_PX, Math.max(VIDEO_MIN_PX, (h * 16) / 9)));
       const natural = widthFor(height);
       // The video is centred, so the room for the panel is half of what is
-      // left. Decided on the natural width: shrinking for the bar only adds
-      // room, and deciding again on that would flip between the two.
-      const panel = hasSections && (vw - natural) / 2 >= SECTIONS_PANEL_PX;
+      // left. Two layouts, both worked out from the screen alone (never from
+      // the width already set, or it would flip between them): the panel
+      // beside a video narrowed just enough to make room, or the bar under a
+      // video shortened by the bar's height. The panel wins whenever its
+      // video is at least as big (Marcel, 2026-12-11). Without the Meta chip
+      // a 1440x900 laptop's video grew to 896px, 4px too wide for the panel
+      // beside it, and the sections folded into the bar under a smaller
+      // video (790px), with the chapter titles hidden behind it. Now it is
+      // the panel beside an 888px video.
+      const besidePanel = Math.min(natural, vw - 2 * SECTIONS_PANEL_PX);
+      const underBar = widthFor(height - SECTIONS_BAR_PX);
+      const panel = hasSections && besidePanel >= VIDEO_MIN_PX && besidePanel >= underBar;
       const bar = hasSections && !panel;
-      setFit({ maxWidth: bar ? widthFor(height - SECTIONS_BAR_PX) : natural, panel, barOnDesktop: bar });
+      setFit({ maxWidth: bar ? underBar : panel ? besidePanel : natural, panel, barOnDesktop: bar });
     };
     measure();
     // The headline is set in Syne; its line breaks can move once it loads.

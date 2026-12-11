@@ -23,7 +23,6 @@ import { preload } from 'react-dom';
 import { socialMeta } from '@/lib/seo';
 import { AGENCY_ENGAGEMENT_LOW, usd } from '@/lib/agency-offer';
 import {
-  BETTER_CLIENTS_VSL_MINUTES,
   BETTER_CLIENTS_VSL_POSTER,
   VSL_ANGLE_BETTER_CLIENTS,
   VSL_AUDIENCE_REVENUE,
@@ -32,10 +31,10 @@ import BetterClientsVslClient from './better-clients-client';
 import { isBeforeFilingSeason } from '@/lib/tax-year-deadline';
 
 // The link preview matches the hero since the video became a training
-// (Marcel, 2026-12-07).
+// (Marcel, 2026-12-07). No length since 2026-12-11, like the page.
 const TITLE = `Why some firms get ${usd(AGENCY_ENGAGEMENT_LOW)}+ for a tax plan | Nexli`;
 const DESCRIPTION =
-  `A free ${BETTER_CLIENTS_VSL_MINUTES}-minute training for CPA firm owners doing ${VSL_AUDIENCE_REVENUE} a year: who pays for planning, how they choose a firm, and how to be that firm.`;
+  `A free training for CPA firm owners doing ${VSL_AUDIENCE_REVENUE} a year: who pays for planning, how they choose a firm, and how to be that firm.`;
 
 export const metadata: Metadata = {
   title: TITLE,
