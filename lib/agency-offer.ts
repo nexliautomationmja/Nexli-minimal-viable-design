@@ -399,32 +399,48 @@ export const AGENCY_ENGAGEMENT_AVG =
 export const CLIENT_VALUE_LINE = `tax-planning clients, each an engagement worth ${usd(AGENCY_ENGAGEMENT_LOW)} to ${usd(AGENCY_ENGAGEMENT_HIGH)}`;
 
 /**
- * How long a build takes, kickoff to launch: about 21 days. That covers the
- * website, the portal, the funnel, the automations, A2P 10DLC registration,
- * the ad account and invoicing. Launch is the day the ads go live. Under the
- * retainer (2026-11-19) billing and the six-month term start at SIGNING, not
- * at launch: the build runs inside the first month.
+ * How long a build takes (Marcel, 2026-12-11): 7 TO 14 DAYS, "but we
+ * advertise now 7 to 14 days. 30 days is our fallback in case clients
+ * aren't responding and giving us the information needed." It was "about
+ * 21 days" until that day; never say 21 again.
  *
- * ONE NUMBER (Marcel, 2026-11-09). There used to be three, "10 to 14 days,
- * 21 at the outside", while /math said 21 days and some FAQs said "2
- * weeks". A delivery policy quoting a range the sales deck does not is a
- * discrepancy an underwriter can point at. 21 is also what the engagement
- * letter commits to. AGENCY_LAUNCH_DAYS_MIN and _MAX are gone on purpose;
- * do not bring a range back.
+ * The build covers the website, the portal, the funnel, the automations,
+ * A2P 10DLC registration, the ad account and invoicing. Launch is the day
+ * the ads go live. Billing and the six-month term start at SIGNING, not at
+ * launch: the build runs inside the first month.
+ *
+ * SAME WORDS AS THE LETTER. The engagement letter (nexli-portal,
+ * lib/drs-pricing LAUNCH_TARGET_DAYS / LAUNCH_LATEST_DAYS, Dec 11 2026)
+ * says launch is targeted within 7 days and no later than 14 days of
+ * Nexli receiving all the client's materials, and the build is complete
+ * within 30 calendar days of the effective date. So every page says
+ * "7 to 14 days" (AGENCY_LAUNCH_WINDOW), and where it explains what sets
+ * the pace, "30 days at the outside" (AGENCY_LAUNCH_OUTSIDE). A delivery
+ * policy quoting something the letter doesn't is a discrepancy an
+ * underwriter can point at, so don't phrase it any other way.
  *
  * Not a guarantee with a credit attached: the client's assets, access and
  * approvals, and third-party reviews (carrier A2P vetting, ad platform
- * account review), set the pace.
+ * account review), set the pace, and the letter extends the dates by
+ * third-party delays.
  */
-export const AGENCY_LAUNCH_DAYS = 21;
+export const AGENCY_LAUNCH_DAYS_MIN = 7;
+export const AGENCY_LAUNCH_DAYS_MAX = 14;
+/** The fallback, from signing: only when the client's materials are slow to come back. */
+export const AGENCY_LAUNCH_DAYS_OUTSIDE = 30;
+/** "7 to 14 days" */
+export const AGENCY_LAUNCH_WINDOW = `${AGENCY_LAUNCH_DAYS_MIN} to ${AGENCY_LAUNCH_DAYS_MAX} days`;
+/** "30 days at the outside": follows the window wherever a page explains the pace. */
+export const AGENCY_LAUNCH_OUTSIDE = `${AGENCY_LAUNCH_DAYS_OUTSIDE} days at the outside`;
 
 /**
  * How many firms we can take on at once.
  *
  * A real delivery constraint, not a countdown: every build is ads written
  * and produced, a qualifier configured and a calendar wired, and the number
- * of those that can run concurrently is small. AGENCY_LAUNCH_DAYS is 21
- * days of work per firm — that is the ceiling this number comes from.
+ * of those that can run concurrently is small. Each build is
+ * AGENCY_LAUNCH_WINDOW of work per firm — that is the ceiling this number
+ * comes from.
  *
  * IT IS A CLAIM ON A PAGE, SO IT HAS TO BE TRUE. Edit it when capacity
  * changes. A scarcity badge that reads the same number for a year is the

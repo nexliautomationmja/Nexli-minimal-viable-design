@@ -7,7 +7,7 @@ Hello {{inboundWebhookRequest.firstName}}
 Last one from me about this.
 
 Not a deadline I invented - just how the arithmetic falls. The build
-takes up to 21 days: the website, the portal, the funnel, the ad
+takes 7 to 14 days: the website, the portal, the funnel, the ad
 account and the automations. Then the campaigns have to actually run
 before anyone books anything with you. And planning conversations
 happen before year end, not in April when the only honest answer is
@@ -33,7 +33,7 @@ Either way, good luck this season.
 
 --- SMS ---
 
-{{inboundWebhookRequest.firstName}}, the build takes 21 days and then
+{{inboundWebhookRequest.firstName}}, the build takes 7 to 14 days and then
 the campaigns have to run. Planning happens before year end, not in
 April.
 

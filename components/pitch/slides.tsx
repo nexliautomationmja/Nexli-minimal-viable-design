@@ -164,7 +164,7 @@ function TopSlide() {
       </Reveal>
 
       <Reveal delay={0.28} className="mt-10 flex flex-wrap gap-2.5 lg:mt-12">
-        {[`Estimated build: about ${PITCH_BUILD_DAYS} days`, 'Creative refreshed, typically every 7–14 days', 'One avatar, one firm', 'Nobody on camera'].map((t) => (
+        {[`Estimated build: ${PITCH_BUILD_DAYS}`, 'Creative refreshed, typically every 7–14 days', 'One avatar, one firm', 'Nobody on camera'].map((t) => (
           <span key={t} className="rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-[13px] font-semibold text-white/80">
             {t}
           </span>
@@ -1019,7 +1019,7 @@ function CloseSlide() {
       Icon: Rocket,
       tone: 'emerald',
       t: 'Start the build',
-      d: `Complete kickoff, access, and approvals. Nexli builds the system, checks tracking, and prepares campaigns for launch. Estimated build: about ${PITCH_BUILD_DAYS} days, depending on access and approvals.`,
+      d: `Complete kickoff, access, and approvals. Nexli builds the system, checks tracking, and prepares campaigns for launch. Estimated build: ${PITCH_BUILD_DAYS}, depending on access and approvals.`,
     },
   ];
   return (

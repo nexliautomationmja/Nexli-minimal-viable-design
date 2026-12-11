@@ -56,12 +56,12 @@ const whoRunsAds: VslFaqItem = {
 
 const howLong: VslFaqItem = {
   q: 'How long until we are live, and what do we need to do?',
-  a: 'The build takes about 21 days from kickoff, and that is what the engagement letter commits to. The variable is how fast your branding, logins, approvals and onboarding details come back from you. Your side is a short onboarding: answer our questions, send assets, approve the work. After launch, the system handles intake, follow-up, document collection, and review requests on its own, and your time goes to the consultations that land on your calendar.',
+  a: 'The build takes 7 to 14 days once we have your materials, and 30 days at the outside if they are slow to come back, which is what the engagement letter commits to. The variable is how fast your branding, logins, approvals and onboarding details come back from you. Your side is a short onboarding: answer our questions, send assets, approve the work. After launch, the system handles intake, follow-up, and document collection on its own, and your time goes to the consultations that land on your calendar.',
 };
 
 const existingWebsite: VslFaqItem = {
   q: 'What if I already have a website?',
-  a: 'No problem. We can rebuild from scratch or strategically integrate the portal, automations, and review engine into your existing presence, whatever makes sense for your firm.',
+  a: 'No problem. We can rebuild from scratch or strategically integrate the portal and automations into your existing presence, whatever makes sense for your firm.',
 };
 
 // Marcel, 2026-12-09 (the new letter): no early cancellation, and 30 days'
@@ -80,12 +80,12 @@ const salesPitch: VslFaqItem = {
 
 const whatYouGet = (angle: string): VslFaqItem => ({
   q: 'What exactly do we get?',
-  a: `Four systems, built and installed for you: a custom website positioned around ${angle}, a branded client portal for invoicing, engagement letters, document collection, and secure messaging, AI automations that capture, qualify, and nurture inquiries around the clock, and a Google review engine that adds 3-5 reviews a month. Then we run campaigns to it so screened prospects can book onto your calendar.`,
+  a: `Three systems, built and installed for you: a custom website positioned around ${angle}, a branded client portal for invoicing, engagement letters, document collection, and secure messaging, and AI automations that capture, qualify, and nurture inquiries around the clock. Then we run campaigns to it so screened prospects can book onto your calendar.`,
 });
 
 const differentFrom: VslFaqItem = {
   q: 'How is this different from hiring a web designer, buying software, or hiring a marketing agency?',
-  a: 'This is a done-for-you business infrastructure build, not a website project, a software subscription, or an ad retainer. We design, build, and integrate your entire client-facing system: website, portal, automations, and review engine. Then we drive the traffic to it and report on the result every week. You get a custom-built system, not a template, and one team accountable for the whole path from click to booked consultation.',
+  a: 'This is a done-for-you business infrastructure build, not a website project, a software subscription, or an ad retainer. We design, build, and integrate your entire client-facing system: website, portal, and automations. Then we drive the traffic to it and report on the result every week. You get a custom-built system, not a template, and one team accountable for the whole path from click to booked consultation.',
 };
 
 export const advisoryFaq: VslFaqItem[] = [
@@ -119,11 +119,11 @@ export const betterClientsFaq: VslFaqItem[] = [
   },
   {
     q: 'Why not just run ads now?',
-    a: 'Because ads send people to whatever you have. If the site does not convert, nobody answers within minutes, and your reviews are thin next to the competitor down the street, the budget pays for clicks that go nowhere. We build the infrastructure first, then turn on campaigns, so every dollar lands on a system built to book.',
+    a: 'Because ads send people to whatever you have. If the site does not convert and nobody answers within minutes, the budget pays for clicks that go nowhere. We build the infrastructure first, then turn on campaigns, so every dollar lands on a system built to book.',
   },
   {
     q: 'What if we already run ads and they are not working?',
-    a: 'Usually the ads are not the problem. What happens after the click is. On the strategy call we audit the whole path: landing page, response time, follow-up, reviews, booking. We show you where the leads leak, then run campaigns against a system that can convert them.',
+    a: 'Usually the ads are not the problem. What happens after the click is. On the strategy call we audit the whole path: landing page, response time, follow-up, booking. We show you where the leads leak, then run campaigns against a system that can convert them.',
   },
   whatYouGet('the clients you want, not the ones you are tired of'),
   differentFrom,
@@ -169,7 +169,7 @@ export const offerFaq: VslFaqItem[] = [
   whoRunsAds,
   {
     q: 'How long until the first appointments show up?',
-    a: `The build takes about 21 days, then campaigns go live. Booked appointments typically start within the first few weeks of launch, and each one is a tax-planning prospect worth ${CLIENT_VALUE} an engagement.`,
+    a: `The build takes 7 to 14 days, then campaigns go live. Booked appointments typically start within the first few weeks of launch, and each one is a tax-planning prospect worth ${CLIENT_VALUE} an engagement.`,
   },
   {
     q: 'What if we cannot handle the volume?',

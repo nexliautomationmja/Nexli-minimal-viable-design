@@ -36,7 +36,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Why AI Changes Everything for Accounting Firms",
-        content: "AI isn't coming for CPA firms — it's coming for the bloated software vendors that CPA firms depend on. The tools that charge you per seat, per feature, per month are about to face an existential crisis. AI can now handle document generation, client communication workflows, review management, lead nurturing, and data processing at a fraction of the cost.\n\nThe firms that recognize this shift early will gain a massive competitive advantage. Instead of paying six different vendors for fragmented tools, forward-thinking CPA firms are consolidating their entire tech stack into unified, AI-powered systems that they actually own. No per-seat fees. No annual contract lock-in. No counter-party risk from a vendor that might not exist in three years.",
+        content: "AI isn't coming for CPA firms — it's coming for the bloated software vendors that CPA firms depend on. The tools that charge you per seat, per feature, per month are about to face an existential crisis. AI can now handle document generation, client communication workflows, lead nurturing, and data processing at a fraction of the cost.\n\nThe firms that recognize this shift early will gain a massive competitive advantage. Instead of paying six different vendors for fragmented tools, forward-thinking CPA firms are consolidating their entire tech stack into unified, AI-powered systems that they actually own. No per-seat fees. No annual contract lock-in. No counter-party risk from a vendor that might not exist in three years.",
       },
       {
         heading: "The Real Cost of Doing Nothing",
@@ -44,7 +44,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "What a Modern CPA Tech Stack Actually Looks Like",
-        content: "The Digital Rainmaker System was built specifically for this moment. Instead of stitching together half a dozen tools from different vendors, it consolidates everything a CPA firm needs into one AI-powered ecosystem:\n\nA high-converting website that turns the visitors already finding you into booked consultations — not a template site that looks like every other firm's. AI-powered automations that handle prospect nurturing, follow-ups, and client communication without your team lifting a finger. A document portal that lets your firm own the entire process — collection, federal and state document templates, e-signatures, secure sharing — without a third party sitting between you and your client data. And a smart review system that builds your Google presence and online reputation automatically.\n\nThink of it like Canopy, Karbon, and your marketing stack combined — but you own it. No per-seat fees. No annual lock-in. No dependency on a vendor that Goldman Sachs just told you has five years left.",
+        content: "The Digital Rainmaker System was built specifically for this moment. Instead of stitching together half a dozen tools from different vendors, it consolidates everything a CPA firm needs into one AI-powered ecosystem:\n\nA high-converting website that turns the visitors already finding you into booked consultations — not a template site that looks like every other firm's. AI-powered automations that handle prospect nurturing, follow-ups, and client communication without your team lifting a finger. A document portal that lets your firm own the entire process — collection, federal and state document templates, e-signatures, secure sharing — without a third party sitting between you and your client data.\n\nThink of it like Canopy, Karbon, and your marketing stack combined — but you own it. No per-seat fees. No annual lock-in. No dependency on a vendor that Goldman Sachs just told you has five years left.",
       },
       {
         heading: "The Window Is Closing — Move Now or Get Squeezed",
@@ -90,7 +90,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Why Hiring Isn't the Answer (And What Is)",
-        content: "The instinct is to hire more staff. But at $60K-$90K per employee fully loaded, every new hire needs to generate significant revenue just to break even. And hiring doesn't fix the real problem: inefficient systems that create manual work at every stage of the client journey. Before you add headcount, ask what's consuming your team's time that shouldn't be. Client intake processing, appointment scheduling, follow-up emails, document collection reminders, review requests — these are all tasks that AI automation handles faster and more consistently than any human employee.",
+        content: "The instinct is to hire more staff. But at $60K-$90K per employee fully loaded, every new hire needs to generate significant revenue just to break even. And hiring doesn't fix the real problem: inefficient systems that create manual work at every stage of the client journey. Before you add headcount, ask what's consuming your team's time that shouldn't be. Client intake processing, appointment scheduling, follow-up emails, document collection reminders — these are all tasks that AI automation handles faster and more consistently than any human employee.",
       },
       {
         heading: "The Automation Stack That Replaces 2-3 Admin Roles",
@@ -115,7 +115,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Google Business Profile Optimization for CPAs",
-        content: "Your Google Business Profile is often the first thing prospects see when searching for local CPAs. A complete, optimized profile dramatically increases your visibility in map results and the local pack (the top 3 listings shown for local searches). Include accurate contact information, business hours, high-quality photos of your office and team, and a compelling business description featuring relevant keywords. Select appropriate categories like 'Accountant,' 'CPA,' and 'Tax Preparation Service.' Most importantly, actively manage reviews—respond professionally to all feedback and implement a system for requesting reviews from satisfied clients.",
+        content: "Your Google Business Profile is often the first thing prospects see when searching for local CPAs. A complete, optimized profile dramatically increases your visibility in map results and the local pack (the top 3 listings shown for local searches). Include accurate contact information, business hours, high-quality photos of your office and team, and a compelling business description featuring relevant keywords. Select appropriate categories like 'Accountant,' 'CPA,' and 'Tax Preparation Service.'",
       },
       {
         heading: "On-Page SEO for Accounting Firm Websites",
@@ -165,7 +165,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "The Real Bottleneck: Manual Processes, Not Headcount",
-        content: "When you map where your team's time actually goes, the bottleneck becomes clear. It's not the accounting work — it's everything around it. Responding to inquiries. Scheduling consultations. Sending follow-up emails. Chasing documents. Requesting reviews. These administrative tasks consume 30-40% of your team's productive hours. Automation doesn't replace your accountants — it removes the operational friction that prevents them from doing their highest-value work. The same team can serve significantly more clients when the systems around them are efficient.",
+        content: "When you map where your team's time actually goes, the bottleneck becomes clear. It's not the accounting work — it's everything around it. Responding to inquiries. Scheduling consultations. Sending follow-up emails. Chasing documents. These administrative tasks consume 30-40% of your team's productive hours. Automation doesn't replace your accountants — it removes the operational friction that prevents them from doing their highest-value work. The same team can serve significantly more clients when the systems around them are efficient.",
       },
       {
         heading: "Building Systems That Scale Your Capacity",
@@ -190,7 +190,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Where Automation Delivers the Highest ROI",
-        content: "The highest-ROI automation targets aren't your core accounting deliverables — they're the operational tasks surrounding them. Client intake processing, appointment scheduling, follow-up communication, document collection, and review requests are all high-frequency, time-consuming tasks that follow predictable patterns. These are exactly the tasks AI handles exceptionally well. A single automation system handling these five workflows can free 20-30 hours per week of team capacity — the equivalent of a part-time employee, running 24/7, with zero salary, zero sick days, and zero turnover.",
+        content: "The highest-ROI automation targets aren't your core accounting deliverables — they're the operational tasks surrounding them. Client intake processing, appointment scheduling, follow-up communication, and document collection are all high-frequency, time-consuming tasks that follow predictable patterns. These are exactly the tasks AI handles exceptionally well. A single automation system handling these four workflows can free 20-30 hours per week of team capacity — the equivalent of a part-time employee, running 24/7, with zero salary, zero sick days, and zero turnover.",
       },
       {
         heading: "The Compounding Effect of Operational Systems",
@@ -215,7 +215,7 @@ export const blogPosts: BlogPost[] = [
       },
       {
         heading: "Automation as a Service Quality Multiplier",
-        content: "The most forward-thinking CPA firms aren't using automation to cut corners — they're using it to raise the bar. When a new prospect inquires, they receive an immediate, professional response instead of waiting until someone checks the inbox. When documents are needed, clients get a branded portal with clear instructions instead of a chain of emails. When a review is completed, a satisfaction check happens automatically. Each of these touchpoints is systematized, consistent, and operates 24/7. The client experiences premium service; the firm experiences zero additional workload.",
+        content: "The most forward-thinking CPA firms aren't using automation to cut corners — they're using it to raise the bar. When a new prospect inquires, they receive an immediate, professional response instead of waiting until someone checks the inbox. When documents are needed, clients get a branded portal with clear instructions instead of a chain of emails. Each of these touchpoints is systematized, consistent, and operates 24/7. The client experiences premium service; the firm experiences zero additional workload.",
       },
       {
         heading: "Where Client Experience Automation Matters Most",

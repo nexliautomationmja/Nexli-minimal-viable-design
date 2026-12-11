@@ -45,7 +45,8 @@
 //   - $15,000 is the FLOOR of $15,000–$55,000, never an average
 //   - never "10% of revenue" or "of every sale" (PERFORMANCE_PLAIN)
 //   - no prepay: this is a pre-call page, like /booking-confirmed-b
-//   - "about 21 days"; creative refreshed "typically every 7 to 14 days"
+//   - the build "7 to 14 days" (it was "about 21" until 2026-12-11); creative
+//     refreshed "typically every 7 to 14 days"
 //   - the firm keeps everything but the ad creative, once the six months
 //     are paid (the 2026-12-09 letter); Marcel runs the account
 //   - avatars are AI-generated and CAST by Nexli, never chosen from a menu
@@ -84,7 +85,9 @@ import {
   AGENCY_ENGAGEMENT_LOW,
   AGENCY_FIRM_SPOTS,
   AGENCY_INCLUDED,
-  AGENCY_LAUNCH_DAYS,
+  AGENCY_LAUNCH_DAYS_MAX,
+  AGENCY_LAUNCH_OUTSIDE,
+  AGENCY_LAUNCH_WINDOW,
   AGENCY_MIN_AD_BUDGET,
   AGENCY_PERFORMANCE_PERCENT,
   AGENCY_RETAINER_MONTHLY,
@@ -914,6 +917,8 @@ Your website, on your own domain. Your branded client portal. Your AI avatar, th
     answers: 'What exactly am I paying for?',
   },
   {
+    // The id keeps "21" because booking emails already sent link to
+    // &play=first-21-days. The build is 7 to 14 days since 2026-12-11.
     id: 'first-21-days',
     topic: 'build',
     author: { kind: 'nexli' },
@@ -924,7 +929,7 @@ Your website, on your own domain. Your branded client portal. Your AI avatar, th
         { kind: 'text', kicker: 'Days 1–3', title: 'We collect *assets and access.*', body: 'Logo, bios, services, your ad account and domain. This is the only part that needs you.' },
         {
           kind: 'text',
-          kicker: `By day ${AGENCY_LAUNCH_DAYS}`,
+          kicker: `By day ${AGENCY_LAUNCH_DAYS_MAX}`,
           title: '*Everything is live.*',
           // Live, not "yours": what we build is theirs once the six months
           // are paid (Marcel, 2026-12-10), so launch day doesn't say so.
@@ -933,13 +938,13 @@ Your website, on your own domain. Your branded client portal. Your AI avatar, th
         },
         {
           kind: 'text',
-          kicker: `From day ${AGENCY_LAUNCH_DAYS}`,
+          kicker: `From day ${AGENCY_LAUNCH_DAYS_MAX}`,
           title: 'Campaigns run. *Your calendar fills.*',
           body: 'Screened tax-planning prospects start booking onto your calendar. We report every week, so you see the pace rather than waiting to find out.',
         },
       ],
     },
-    caption: `What happens after you sign. The build takes about ${AGENCY_LAUNCH_DAYS} days, and the variable is how fast your assets come back, plus the ad platform’s and the carriers’ own reviews, which nobody controls.`,
+    caption: `What happens after you sign. The build takes ${AGENCY_LAUNCH_WINDOW} once we have your assets and access, and ${AGENCY_LAUNCH_OUTSIDE} if they’re slow to come back. The rest is the ad platform’s and the carriers’ own reviews, which nobody controls.`,
     answers: 'How soon is it running?',
   },
   {
@@ -1338,7 +1343,7 @@ Your website, on your own domain. Your branded client portal. Your AI avatar, th
       title: `${['Zero', 'One', 'Two', 'Three', 'Four', 'Five'][AGENCY_FIRM_SPOTS] ?? AGENCY_FIRM_SPOTS} firms *at a time.*`,
       body: 'Every build is ads written and produced, a qualifier configured and a calendar wired. Only a few can run at once, so your ads are never one of dozens.',
     },
-    caption: `We take on ${AGENCY_FIRM_SPOTS} firms at a time. It’s a delivery limit, not a countdown: each build is about ${AGENCY_LAUNCH_DAYS} days of work, and the campaigns after it are run by the same people.`,
+    caption: `We take on ${AGENCY_FIRM_SPOTS} firms at a time. It’s a delivery limit, not a countdown: each build is ${AGENCY_LAUNCH_WINDOW} of work, and the campaigns after it are run by the same people.`,
   },
 ];
 

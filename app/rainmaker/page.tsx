@@ -6,7 +6,7 @@ import { breadcrumbSchema, serviceSchema } from '../../lib/schema';
 export const metadata: Metadata = {
   title: 'Digital Rainmaker System | Growth System for CPA Firms | Nexli',
   description:
-    'The Digital Rainmaker System combines a premium website, AI intake automation, a secure client portal, and a Google review engine so established CPA firms land and serve high-value advisory clients.',
+    'The Digital Rainmaker System combines a premium website, AI intake automation and a secure client portal, then runs paid ads to it, so established CPA firms land and serve high-value advisory clients.',
   alternates: { canonical: '/rainmaker' },
 };
 

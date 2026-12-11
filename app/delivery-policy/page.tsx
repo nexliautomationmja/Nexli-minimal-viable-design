@@ -9,8 +9,10 @@
 // qualifier bar land on /next-steps, which has no download button), so the
 // policy promises the email and nothing more specific.
 //
-// The Rainmaker build list is Marcel's (2026-11-09): about 21 days from
-// kickoff for the website, the portal, the automations, A2P, the ad account
+// The Rainmaker build list is Marcel's (2026-11-09). How long it takes is
+// Marcel's of 2026-12-11, the same as the engagement letter: launch 7 to 14
+// days after we have the client's materials, the build complete within 30
+// days of signing at the outside (lib/agency-offer). It covers the website, the portal, the automations, A2P, the ad account
 // and invoicing. It restates the Terms (section 3 and 6) and must not
 // promise more than they do. Ownership and the end of an engagement follow
 // the 2026-12-09 letter (lib/agency-offer: OWNERSHIP_TERMS_LEGAL,
@@ -23,7 +25,8 @@ import { Truck } from 'lucide-react';
 import LegalPage, { LegalSection, Strong, legalLinkClass } from '@/components/legal/LegalPage';
 import { ADVISORY_PRODUCT_NAME } from '@/lib/advisory-config';
 import {
-  AGENCY_LAUNCH_DAYS,
+  AGENCY_LAUNCH_DAYS_OUTSIDE,
+  AGENCY_LAUNCH_WINDOW,
   AGENCY_RETAINER_MONTHLY,
   AGENCY_RETAINER_PREPAY,
   MAINTENANCE_PLAN_TERMS,
@@ -34,7 +37,7 @@ import { EMAIL, PHONE_DISPLAY, PHONE_E164 } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Delivery Policy | Nexli Automation',
-  description: `How and when Nexli delivers what you buy: the ${ADVISORY_PRODUCT_NAME} by email immediately after purchase, and the Digital Rainmaker System built in about ${AGENCY_LAUNCH_DAYS} days from kickoff.`,
+  description: `How and when Nexli delivers what you buy: the ${ADVISORY_PRODUCT_NAME} by email immediately after purchase, and the Digital Rainmaker System built in ${AGENCY_LAUNCH_WINDOW}.`,
   alternates: { canonical: '/delivery-policy' },
 };
 
@@ -47,7 +50,7 @@ const BUILD = [
   'Your website',
   'Your branded client portal, with invoicing connected',
   'The sales funnel and the qualifier in front of your calendar',
-  'AI automations for intake, follow-up, reminders and Google review requests',
+  'AI automations for intake, follow-up and reminders',
   'A2P 10DLC registration, so the system can text your prospects and clients',
   'Your advertising account, set up and ready to run',
   'The other tools the system needs, connected to each other',
@@ -98,8 +101,9 @@ export default function DeliveryPolicyPage() {
             business days.
           </li>
           <li>
-            <Strong>How long the build takes:</Strong> about {AGENCY_LAUNCH_DAYS} days from kickoff. In that
-            time we build and set up:
+            <Strong>How long the build takes:</Strong> {AGENCY_LAUNCH_WINDOW} once we have the assets,
+            account access and approvals we need from you, and {AGENCY_LAUNCH_DAYS_OUTSIDE} days from signing at
+            the outside if they are slow to come back. In that time we build and set up:
             <ul className="list-[circle] pl-6 mt-2 space-y-1">
               {BUILD.map((b) => (
                 <li key={b}>{b}</li>
@@ -107,8 +111,9 @@ export default function DeliveryPolicyPage() {
             </ul>
           </li>
           <li>
-            <Strong>What sets the pace:</Strong> the {AGENCY_LAUNCH_DAYS} days assume you send the assets,
-            account access and approvals we ask for when we ask for them. Two steps also need approval from
+            <Strong>What sets the pace:</Strong> the {AGENCY_LAUNCH_WINDOW} assume you send the assets,
+            account access and approvals we ask for when we ask for them; the {AGENCY_LAUNCH_DAYS_OUTSIDE} days
+            are the fallback when they take longer. Two steps also need approval from
             third parties we do not control: the carriers&apos; review of the A2P 10DLC registration, and the
             ad platform&apos;s review of your advertising account. A delay on either moves launch by the same
             amount.

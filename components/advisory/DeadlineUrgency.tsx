@@ -6,8 +6,8 @@
 // THE ARGUMENT CHANGED IN LATE 2026 AND THE DATE IS WHY. These pages used
 // to say "most planning has to be executed before December 31", which is
 // true and was the right line in September. It stopped being the right line
-// once there were about sixty days left: a build is up to
-// AGENCY_LAUNCH_DAYS days, and then the firm still has to run ads,
+// once there were about sixty days left: a build is
+// AGENCY_LAUNCH_WINDOW, and then the firm still has to run ads,
 // qualify people and close them. Telling a firm in November that they can
 // catch this tax year is selling them something the calendar will not
 // deliver.

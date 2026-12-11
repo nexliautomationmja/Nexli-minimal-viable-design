@@ -14,7 +14,7 @@ const guide: Guide = {
     'This guide covers the capacity math, each lever, where AI automation actually applies today, a before-and-after for a $500K firm, and how to sequence the changes.',
   ],
   publishedAt: '2026-09-08',
-  updatedAt: '2026-11-19',
+  updatedAt: '2026-12-11',
   author: 'marcel-allen',
   category: 'Operations',
   stats: [
@@ -88,7 +88,7 @@ const guide: Guide = {
       body: [
         'The front door of a CPA firm is one of its largest hidden labor costs. Someone answers the phone, or does not. Someone replies to the website form, eventually. Someone plays email tag to find a meeting time. Someone follows up with the prospect who went quiet. During tax season none of that happens on time, which is why prospects who call in March often never hear back.',
         'Automation handles the whole sequence without a person. A missed call triggers an immediate text with a link to book or a short question about what they need. A website inquiry gets an instant reply and a qualification form. Booking happens on a live calendar with buffers the firm controls. Prospects who do not book get a short nurture sequence. The speed matters as much as the labor saved: the Lead Response Management Study found the odds of qualifying a lead [drop 21 times between a five-minute and a thirty-minute response](https://www.leadresponsemanagement.org/lrm_study).',
-        'The same layer works after intake. Appointment reminders, document request reminders, e-signature follow-ups, and review requests after a completed engagement are all messages that used to be typed by an admin and are now sent on a schedule in the firm\'s voice.',
+        'The same layer works after intake. Appointment reminders, document request reminders, and e-signature follow-ups are all messages that used to be typed by an admin and are now sent on a schedule in the firm\'s voice.',
       ],
     },
     {
@@ -119,7 +119,6 @@ const guide: Guide = {
         '24/7 intake: qualification questions, routing, and self-serve booking.',
         'Nurture sequences for prospects who inquired but did not book.',
         'Appointment, document, and signature reminders on a schedule.',
-        'Review requests after completed engagements, routed to Google.',
         'Drafting first responses to routine client status questions for a human to approve.',
         'What it does not replace: return review, planning judgment, the advisory conversation, and the relationship. Those are the hours the levers above are meant to protect.',
       ],
@@ -148,14 +147,14 @@ const guide: Guide = {
       id: 'consolidate-the-tool-stack',
       heading: 'Consolidate the tool stack while you are at it',
       body: [
-        'Many firms already pay for pieces of this: a portal from one vendor, e-signature from another, a scheduling tool, a texting tool, a review tool, and a practice management suite that half the staff uses. Each has its own login, its own per-seat fee, and no connection to the others, so the admin re-keys information between them. The consolidation opportunity is real: a single integrated system for intake, portal, automation, and reviews costs less than the sum of the subscriptions and removes the re-keying. The [Goldman Sachs software post](/blog/goldman-sachs-ai-warning-cpa-firms-software-costs) covers the cost side in more detail.',
+        'Many firms already pay for pieces of this: a portal from one vendor, e-signature from another, a scheduling tool, a texting tool, and a practice management suite that half the staff uses. Each has its own login, its own per-seat fee, and no connection to the others, so the admin re-keys information between them. The consolidation opportunity is real: a single integrated system for intake, portal, and automation costs less than the sum of the subscriptions and removes the re-keying. The [Goldman Sachs software post](/blog/goldman-sachs-ai-warning-cpa-firms-software-costs) covers the cost side in more detail.',
       ],
     },
     {
       id: 'how-to-sequence-the-changes',
       heading: 'How to sequence the changes',
       body: [
-        'Order matters because each lever makes the next one easier. Run the capacity math and set the minimum fee first, in the off-season, so the client list is lighter before anything new goes live. Stand up intake automation and the booking calendar second, because it takes days, not weeks, and immediately stops leaking prospects. Launch the portal third, ahead of the next document season, with the standardized tiers built into its checklists. Turn on review requests as soon as engagements complete. Only then decide whether the firm still needs to hire, and for what.',
+        'Order matters because each lever makes the next one easier. Run the capacity math and set the minimum fee first, in the off-season, so the client list is lighter before anything new goes live. Stand up intake automation and the booking calendar second, because it takes days, not weeks, and immediately stops leaking prospects. Launch the portal third, ahead of the next document season, with the standardized tiers built into its checklists. Only then decide whether the firm still needs to hire, and for what.',
         'Firms that follow this order typically feel the difference within one season. The ones that hire first and automate later usually end up automating anyway, one expensive year later.',
       ],
     },
@@ -163,8 +162,8 @@ const guide: Guide = {
       id: 'how-nexli-does-this',
       heading: 'How Nexli does this',
       body: [
-        'Nexli Automation is a CPA firm growth agency. It builds levers two, three, and four as one integrated system, the Digital Rainmaker System: a premium website, an AI automation layer for missed-call text-back, 24/7 intake, automated booking, and nurture sequences, a secure client document portal, and a Google review engine that adds 3-5 extra Google reviews per month. It then runs paid ads to the system so the freed capacity fills with advisory clients. The build takes about 21 days.',
-        'Nexli is built for established CPA and accounting firms doing $1M–$5M+ in annual revenue, on a six-month initial term that renews for six months at a time, at $10,000 a month with no setup fee. The system brings those firms tax-planning clients, each an engagement worth $15,000 to $55,000, with a build that takes about 21 days and a written report every week.',
+        'Nexli Automation is a CPA firm growth agency. It builds levers two, three, and four as one integrated system, the Digital Rainmaker System: a premium website, an AI automation layer for missed-call text-back, 24/7 intake, automated booking, and nurture sequences, and a secure client document portal. It then runs paid ads to the system so the freed capacity fills with advisory clients. The build takes 7 to 14 days.',
+        'Nexli is built for established CPA and accounting firms doing $1M–$5M+ in annual revenue, on a six-month initial term that renews for six months at a time, at $10,000 a month with no setup fee. The system brings those firms tax-planning clients, each an engagement worth $15,000 to $55,000, with a build that takes 7 to 14 days and a written report every week.',
         'If that fits your firm, [watch the free training and apply for a strategy call](/better-clients).',
       ],
     },
@@ -188,7 +187,7 @@ const guide: Guide = {
     {
       question: 'Can AI replace staff at a CPA firm?',
       answer:
-        'Not the judgment work. AI automation reliably handles communication and workflow: responding to inquiries, qualifying, booking, reminders, and review requests. Return review, planning, and the advisory relationship still need a CPA. The point of automating the first group is to protect the hours for the second.',
+        'Not the judgment work. AI automation reliably handles communication and workflow: responding to inquiries, qualifying, booking, and reminders. Return review, planning, and the advisory relationship still need a CPA. The point of automating the first group is to protect the hours for the second.',
     },
     {
       question: 'Is a client portal worth it for a small CPA firm?',
@@ -198,7 +197,7 @@ const guide: Guide = {
     {
       question: 'How long does it take to scale a CPA firm this way?',
       answer:
-        'The changes can all be made in one off-season. Repricing takes a letter and a few weeks of notice. Intake automation takes days. A portal and standardized tiers take a few weeks to configure and roll out. Nexli builds the automation, portal, and review engine together, and the build takes about 21 days.',
+        'The changes can all be made in one off-season. Repricing takes a letter and a few weeks of notice. Intake automation takes days. A portal and standardized tiers take a few weeks to configure and roll out. Nexli builds the automation and portal together, and the build takes 7 to 14 days.',
     },
   ],
   relatedGuides: [

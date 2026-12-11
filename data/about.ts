@@ -25,7 +25,7 @@ export interface AboutFact {
 }
 
 export const aboutIntro: string =
-  'Nexli Automation is a CPA firm growth agency founded by Marcel Allen. It builds and runs the Digital Rainmaker System, a client-acquisition and operations infrastructure for established CPA and accounting firms, made up of a premium website, an AI automation layer, a secure client document portal, and a Google review engine, backed by paid ads. Nexli is built for CPA and accounting firms doing $1M–$5M+ in annual revenue.';
+  'Nexli Automation is a CPA firm growth agency founded by Marcel Allen. It builds and runs the Digital Rainmaker System, a client-acquisition and operations infrastructure for established CPA and accounting firms, made up of a premium website, an AI automation layer, and a secure client document portal, backed by paid ads. Nexli is built for CPA and accounting firms doing $1M–$5M+ in annual revenue.';
 
 export const aboutFacts: AboutFact[] = [
   { label: 'Legal name', value: 'Nexli Automation LLC' },
@@ -35,11 +35,11 @@ export const aboutFacts: AboutFact[] = [
   { label: 'Email', value: 'mail@nexli.net' },
   { label: 'Serves', value: 'Established CPA and accounting firms doing $1M–$5M+ in annual revenue' },
   { label: 'Contract terms', value: 'Six-month initial term from signing, renewing for six months at a time' },
-  { label: 'Launch time', value: 'About 21 days from kickoff, which is what the engagement letter commits to' },
+  { label: 'Launch time', value: '7 to 14 days once we have the firm’s materials, 30 days at the outside, which is what the engagement letter commits to' },
 ];
 
 export const founderBio: string[] = [
-  'Marcel Allen is the founder of Nexli Automation. He started the company to give established CPA firms the client-acquisition and operations infrastructure that larger firms build in-house: a website that converts, automated intake and booking, a secure client portal, a review engine, and paid campaigns that feed all of it.',
+  'Marcel Allen is the founder of Nexli Automation. He started the company to give established CPA firms the client-acquisition and operations infrastructure that larger firms build in-house: a website that converts, automated intake and booking, a secure client portal, and paid campaigns that feed all of it.',
   'His view is that most firms between $1M and $5M in revenue do not have a demand problem or a talent problem so much as an infrastructure problem. The partners are good at the work. What they lack is the front-end system that turns referrals and searches into booked advisory consultations without a partner answering every call.',
   'Marcel leads the strategy work with each firm and runs Nexli with a small team.',
 ];
@@ -49,14 +49,13 @@ export const aboutSections: AboutSection[] = [
     id: 'what-we-do',
     heading: 'What we do',
     body: [
-      'Nexli builds the Digital Rainmaker System for CPA firms and then runs paid ads to it. The system has four parts, built in a set order so each part feeds the next.',
+      'Nexli builds the Digital Rainmaker System for CPA firms and then runs paid ads to it. The system has three parts, built in a set order so each part feeds the next.',
       'Once it is live, the firm receives qualified tax advisory consultations on its calendar without a partner handling the first call, and clients move documents through the portal instead of email.',
     ],
     bullets: [
       'A premium website built around one advisory offer, with a clear booking path.',
       'An AI automation layer: missed-call text-back, 24/7 intake, automated booking, and nurture sequences.',
       'A secure client document portal with checklists and automated reminders.',
-      'A Google review engine that produces 3-5 extra Google reviews per month.',
       'Paid ads that send niche-intent traffic to the system.',
     ],
   },
@@ -72,14 +71,14 @@ export const aboutSections: AboutSection[] = [
     id: 'how-we-work',
     heading: 'How we work',
     body: [
-      'Engagements start with an application and a strategy call. If the firm fits, we build the system first and turn on campaigns once it is live. The build takes about 21 days.',
+      'Engagements start with an application and a strategy call. If the firm fits, we build the system first and turn on campaigns once it is live. The build takes 7 to 14 days.',
       // Marcel, 2026-12-09: the new letter's terms (lib/agency-offer).
       `The initial term is six months from signing — long enough for the campaigns to have actually run — with no early cancellation, and it then renews for six months at a time unless the firm gives written notice at least ${AGENCY_RENEWAL_NOTICE_DAYS} days before a term ends. There is no setup fee. The firm always owns its domain, content, ad account and data, and what we build, the website, the portal and the automations, becomes the firm's once the six months are paid. The firm pays its own hosting; the monthly fee pays for us to maintain and run it. After the engagement, the firm can keep the system running on our ${usd(AGENCY_MAINTENANCE_MONTHLY)}-a-month Maintenance Plan, or take its data and website with it.`,
       `We do not offer performance guarantees or promise a number of clients. What we tell a firm is what each client is worth: the system brings in tax-planning clients, each an engagement worth ${CLIENT_VALUE}. Every week the firm gets a written update showing what the campaigns produced.`,
     ],
     bullets: [
       `What each client is worth: a tax-planning engagement of ${CLIENT_VALUE}.`,
-      'Build time: the whole system live about 21 days after kickoff.',
+      'Build time: the whole system live 7 to 14 days after we have the firm’s materials, and 30 days at the outside.',
       'Reported: a written update every week on what was done in the ad account and what it produced.',
     ],
   },
@@ -87,7 +86,7 @@ export const aboutSections: AboutSection[] = [
     id: 'why-cpa-firms-only',
     heading: 'Why CPA firms only',
     body: [
-      'A generalist agency has to learn each new industry from scratch. We only build for CPA and accounting firms, so the website structure, the intake questions, the booking flow, the portal checklists, the review requests, and the ad campaigns are already built for how a tax and advisory engagement actually works.',
+      'A generalist agency has to learn each new industry from scratch. We only build for CPA and accounting firms, so the website structure, the intake questions, the booking flow, the portal checklists, and the ad campaigns are already built for how a tax and advisory engagement actually works.',
       'That focus is why the timeline is measured in weeks and why we can put a number on the results. Every firm we launch makes the system better for the next one.',
     ],
   },

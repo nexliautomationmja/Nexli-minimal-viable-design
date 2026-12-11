@@ -220,8 +220,8 @@ export function TimelineSlide() {
   const beCons = breakEvenMonth(CONS, PLANS.monthly);
   const beBest = breakEvenMonth(BEST, PLANS.monthly);
   const steps: { when: string; title: string; who: Who; body: string; green?: boolean }[] = [
-    { when: 'Days 1–21', title: 'Build', who: 'NEXLI', body: 'Website, funnel and qualifier, client portal, AI automations and ads. The full build takes 21 days at most.' },
-    { when: 'Day 21', title: 'Ads go live', who: 'NEXLI', body: "We test ad creative for the first 7 to 14 days. New ad accounts take the longest to find their footing, so it won't be perfect yet." },
+    { when: 'Days 1–14', title: 'Build', who: 'NEXLI', body: 'Website, funnel and qualifier, client portal, AI automations and ads. The full build takes 7 to 14 days once we have your materials.' },
+    { when: 'Day 14', title: 'Ads go live', who: 'NEXLI', body: "We test ad creative for the first 7 to 14 days. New ad accounts take the longest to find their footing, so it won't be perfect yet." },
     { when: 'By day 30', title: 'First bookings', who: 'YOU', body: 'Your first couple of calls land on your calendar, and you run them.' },
     { when: 'Days 30–90', title: 'Ramp up', who: 'NEXLI + YOU', body: 'We put the budget behind the winning ads and bookings get steadier. You sign your first tax planning clients.' },
     { when: 'Day 90+', title: 'Full pace', who: 'NEXLI + YOU', body: 'Results start to compound. You upsell bookkeeping, payroll and compliance, and we amplify ad spend.' },

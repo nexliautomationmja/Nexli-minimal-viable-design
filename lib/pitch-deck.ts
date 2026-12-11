@@ -35,8 +35,8 @@
 //     that creative can affect delivery, not a promise about results;
 //   - one avatar, one firm, while the firm is a client; that is not market
 //     or territory exclusivity, and the firm does not sign off every ad;
-//   - the build is ABOUT 21 days, an estimate that depends on access and
-//     approvals; creative is reviewed and refreshed as needed, typically
+//   - the build is 7 TO 14 DAYS (2026-12-11; it was "about 21"), an
+//     estimate that depends on access and approvals; creative is reviewed and refreshed as needed, typically
 //     every 7 to 14 days, depending on results and the agreed scope;
 //   - a planning engagement MAY be worth $15,000 to $55,000, depending on the
 //     firm's established offer, the client's fit and the scope. Never a value
@@ -52,7 +52,7 @@ import { AD_CREATIVES, type AdCreative } from '@/lib/ad-creatives';
 import {
   AGENCY_ENGAGEMENT_HIGH,
   AGENCY_ENGAGEMENT_LOW,
-  AGENCY_LAUNCH_DAYS,
+  AGENCY_LAUNCH_WINDOW,
   usd,
 } from '@/lib/agency-offer';
 import { DEMO_FIRM_NAME } from '@/lib/demo-config';
@@ -67,7 +67,8 @@ export const PITCH_FIRM = {
 
 /** The cover's conditional line (the brief): the range, and what it depends on. */
 export const PITCH_VALUE_NOTE = `Potential planning engagement fees of ${usd(AGENCY_ENGAGEMENT_LOW)}–${usd(AGENCY_ENGAGEMENT_HIGH)} depend on your firm’s established offer, client fit, and scope. They are not a guaranteed value per appointment.`;
-export const PITCH_BUILD_DAYS = AGENCY_LAUNCH_DAYS;
+/** "7 to 14 days" */
+export const PITCH_BUILD_DAYS = AGENCY_LAUNCH_WINDOW;
 
 /** The six pieces, in the order the prospect meets them. `slide` is the
  *  slide each one is explained on. */

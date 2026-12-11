@@ -39,7 +39,7 @@ import {
 import {
   AD_BUDGET_TERMS,
   AGENCY_FINAL_PAYMENT_ORDINAL,
-  AGENCY_LAUNCH_DAYS,
+  AGENCY_LAUNCH_WINDOW,
   AGENCY_MAINTENANCE_MONTHLY,
   AGENCY_RENEWAL_NOTICE_DAYS,
   AGENCY_MIN_AD_BUDGET,
@@ -83,14 +83,14 @@ const PRODUCTS: Product[] = [
   {
     name: 'Digital Rainmaker System',
     kind: 'Done-for-you service',
-    summary: `We build and run the system that brings established CPA firms (${AUDIENCE_REVENUE} in annual revenue) high-value advisory clients: a premium website, a branded client portal, a sales funnel, AI automations, a Google review engine, and the paid ad campaigns that drive it.`,
+    summary: `We build and run the system that brings established CPA firms (${AUDIENCE_REVENUE} in annual revenue) high-value advisory clients: a premium website, a branded client portal, a sales funnel, AI automations, and the paid ad campaigns that drive it.`,
     price: usd(AGENCY_RETAINER_MONTHLY),
     per: '/ month',
     priceNote: `The agency minimum. No setup fee. Plus ${AGENCY_PERFORMANCE_PERCENT} performance pay on agreed, attributable net revenue, which is not ${AGENCY_PERFORMANCE_PERCENT} of every sale (set out below). Your ad budget, at least ${usd(AGENCY_MIN_AD_BUDGET)} a month, is separate and paid by you directly to Meta.`,
     points: [
       'Sold under a signed agreement, billed by invoice',
       'Every charge by credit or debit card, ACH or wire',
-      `Billing starts at signing; built in about ${AGENCY_LAUNCH_DAYS} days from kickoff`,
+      `Billing starts at signing; built in ${AGENCY_LAUNCH_WINDOW} once we have your materials`,
       `${AGENCY_RETAINER_TERM_MONTHS}-month term from signing, no early cancellation; renews for ${AGENCY_RETAINER_TERM_MONTHS} months unless you give ${AGENCY_RENEWAL_NOTICE_DAYS} days' notice`,
       `Or prepay the ${AGENCY_RETAINER_TERM_MONTHS} months: ${usd(AGENCY_RETAINER_PREPAY)}, saving ${usd(AGENCY_PREPAY_SAVING)}`,
       `What we build becomes yours once the ${AGENCY_RETAINER_TERM_MONTHS} months are paid (right away if you prepay); you pay your hosting provider directly`,
@@ -199,7 +199,7 @@ export default function PricingPage() {
         <div className="space-y-2">
           <h2 className="text-xl font-bold text-[var(--text-main)]">Digital Rainmaker System: two ways to pay</h2>
           <p className="text-base">
-            Both start with the same build, about {AGENCY_LAUNCH_DAYS} days from kickoff, and neither has a setup
+            Both start with the same build, {AGENCY_LAUNCH_WINDOW} once we have your materials, and neither has a setup
             fee. Billing and your term begin at signing; launch is the day your ads go live.
           </p>
         </div>

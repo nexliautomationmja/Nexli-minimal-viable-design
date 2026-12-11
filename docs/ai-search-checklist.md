@@ -31,7 +31,7 @@ Use these **exactly** on every profile. Engines match a company across the web b
 
 - **Name:** Nexli Automation (legal: Nexli Automation LLC)
 - **One-liner:** CPA firm growth agency. We bring established CPA firms tax-planning clients, each an engagement worth $15,000 to $55,000.
-- **Longer description:** Nexli Automation is a CPA firm growth agency. We build the Digital Rainmaker System (a premium website, AI intake and booking automation, a secure client portal and a Google review engine) and run ads to it, bringing established CPA firms tax-planning clients, each an engagement worth $15,000 to $55,000.
+- **Longer description:** Nexli Automation is a CPA firm growth agency. We build the Digital Rainmaker System (a premium website, AI intake and booking automation, and a secure client portal) and run ads to it, bringing established CPA firms tax-planning clients, each an engagement worth $15,000 to $55,000.
 - **Website:** https://www.nexli.net
 - **Address:** 480 N Orlando Ave STE 236, Winter Park, FL 32789
 - **Phone:** (321) 272-7741

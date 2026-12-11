@@ -1,8 +1,11 @@
 // ---------------------------------------------------------------------------
-// THE FIVE BOTTLENECKS (Marcel, 2026-12-07): the framework behind the
-// Bottleneck Analysis. The five places a firm's growth gets stuck, what goes
-// wrong at each, and how we fix it. It is the same five systems as "What you
-// get", told as a diagnosis instead of a product list.
+// THE BOTTLENECKS (Marcel, 2026-12-07): the framework behind the
+// Bottleneck Analysis. The places a firm's growth gets stuck, what goes
+// wrong at each, and how we fix it. It is the same systems as "What you
+// get", told as a diagnosis instead of a product list. There were five
+// until 2026-12-11, when "Your Reputation on Google" went: Marcel stopped
+// selling review management (ads don't depend on reviews, and automated
+// review requests can read as review manipulation). Don't add it back.
 //
 // Drawn by VslFunnel's TransformationSection, which is off the VSLs since
 // the same day (they are the training and the calendar only). Marcel
@@ -12,7 +15,7 @@
 
 import { AGENCY_ENGAGEMENT_LOW, usd } from './agency-offer';
 
-export type BottleneckKey = 'attention' | 'impression' | 'response' | 'experience' | 'reputation';
+export type BottleneckKey = 'attention' | 'impression' | 'response' | 'experience';
 
 export interface Bottleneck {
   key: BottleneckKey;
@@ -52,12 +55,5 @@ export const BOTTLENECKS: Bottleneck[] = [
     cardTitle: 'The client *experience.*',
     stuck: `Engagement letters by email, documents by text, invoices chased by hand. It feels like a $500 return, even when the fee is ${usd(AGENCY_ENGAGEMENT_LOW)}.`,
     fix: 'One branded portal for invoicing, engagement letters, document collection and secure messaging.',
-  },
-  {
-    key: 'reputation',
-    title: 'Your Reputation on Google',
-    cardTitle: 'Your reputation *on Google.*',
-    stuck: 'Happy clients rarely leave a review unless they’re asked, so a thin Google profile loses prospects to the firm down the street.',
-    fix: 'An automated review request that sends your happiest clients to Google at the right moment.',
   },
 ];

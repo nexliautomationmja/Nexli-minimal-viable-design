@@ -5,16 +5,16 @@ const guide: Guide = {
   title: 'How CPA Firms Get More Advisory Clients (Without Cold Outreach)',
   metaTitle: 'How CPA Firms Get More Advisory Clients Without Cold Outreach | Nexli',
   description:
-    'CPA firms get advisory clients by building an inbound system: a clear advisory offer, a website that books, fast intake, Google reviews, and paid search. Here is the 90-day sequence.',
+    'CPA firms get advisory clients by building an inbound system: a clear advisory offer, a website that books, fast intake, and paid search. Here is the 90-day sequence.',
   question: 'How do CPA firms get more advisory clients?',
   tldr: [
-    'CPA firms get more advisory clients by building an inbound system that attracts business owners and high earners with a tax problem worth paying to solve, then answering them fast: a single named advisory offer, a website built to book a consultation, intake automation that responds within minutes, a steady flow of Google reviews, and paid search pointed at the offer.',
+    'CPA firms get more advisory clients by building an inbound system that attracts business owners and high earners with a tax problem worth paying to solve, then answering them fast: a single named advisory offer, a website built to book a consultation, intake automation that responds within minutes, and paid search pointed at the offer.',
     'Referrals and cold outreach both stall because they depend on someone else acting. An inbound system runs on the firm\'s schedule and compounds.',
     'Among growing tax firms, 88% report advisory revenue outpacing compliance revenue, and advisory already averages 31% of revenue at those firms, per the Thomson Reuters Institute.',
-    'This guide covers who the advisory client is, the five parts of the system, how to package the offer, how to convert existing compliance clients, and a 90-day launch sequence.',
+    'This guide covers who the advisory client is, the four parts of the system, how to package the offer, how to convert existing compliance clients, and a 90-day launch sequence.',
   ],
   publishedAt: '2026-09-08',
-  updatedAt: '2026-11-19',
+  updatedAt: '2026-12-11',
   author: 'marcel-allen',
   category: 'Growth',
   stats: [
@@ -43,15 +43,6 @@ const guide: Guide = {
         name: 'Harvard Business Review, The Short Life of Online Sales Leads',
         url: 'https://hbr.org/2011/03/the-short-life-of-online-sales-leads',
         year: 2011,
-      },
-    },
-    {
-      value: '84%',
-      label: 'Consumers who use Google to read reviews of local businesses',
-      source: {
-        name: 'BrightLocal Local Consumer Review Survey',
-        url: 'https://www.brightlocal.com/research/local-consumer-review-survey-2025/',
-        year: 2025,
       },
     },
   ],
@@ -85,21 +76,20 @@ const guide: Guide = {
       body: [
         'Referrals are the best clients a firm will ever get and the worst growth strategy, because the firm does not control them. They arrive when a client happens to mention you, in whatever volume that produces, with whatever tax problem they happen to have. A firm can be excellent and still get two referrals a quarter. That is not a pipeline.',
         'Cold outreach has the opposite problem. Email sequences and LinkedIn messages to business owners can be sent at will, but the recipient did not ask for them, has no reason to trust the sender, and is being pitched by ten other vendors the same week. Response rates are low, the leads that do reply are early and price-sensitive, and the partner ends up spending selling time on people who were never going to buy.',
-        'What works is the middle path: be findable and convincing at the moment a business owner is already looking for help with a tax problem, and respond faster and more clearly than any other firm they contact. That is an inbound system, and it has five parts.',
+        'What works is the middle path: be findable and convincing at the moment a business owner is already looking for help with a tax problem, and respond faster and more clearly than any other firm they contact. That is an inbound system, and it has four parts.',
       ],
     },
     {
       id: 'the-inbound-system',
-      heading: 'The inbound system: five parts that have to work together',
+      heading: 'The inbound system: four parts that have to work together',
       body: [
         'Each part covers a specific reason advisory prospects fail to become clients. Skip one and the others leak.',
       ],
       bullets: [
         '**One named advisory offer.** A page and a sentence that describe the engagement, who it is for, and what it delivers, such as a tax planning review for business owners with a fixed scope and a fixed fee. A prospect cannot ask for what they cannot name. Generic service lists (tax, accounting, consulting) do not create advisory demand.',
-        '**A website built to book, not to describe.** The advisory offer is above the fold, the proof (credentials, reviews, case examples) is next to it, and the only call to action is to book a consultation. Most CPA sites are brochures with a contact form that goes to an inbox nobody checks during March.',
+        '**A website built to book, not to describe.** The advisory offer is above the fold, the proof (credentials, case examples) is next to it, and the only call to action is to book a consultation. Most CPA sites are brochures with a contact form that goes to an inbox nobody checks during March.',
         '**Intake that answers in minutes.** Harvard Business Review\'s audit of 2,241 companies found firms that responded within an hour were [about seven times more likely to qualify the lead](https://hbr.org/2011/03/the-short-life-of-online-sales-leads) than those that waited, and 23% never responded at all. Missed-call text-back, a short qualification form, and self-serve booking on a real calendar solve this without a partner picking up the phone.',
-        '**Reviews that keep arriving.** [84% of consumers use Google to read reviews](https://www.brightlocal.com/research/local-consumer-review-survey-2025/) of local businesses. A prospect who finds the firm through search or a referral will check. A systematic request after every completed engagement, routed to Google, turns a good reputation into a visible one.',
-        '**Paid search aimed at the offer.** Once the first four parts exist, a small Google Ads budget on planning-intent terms in your market sends the right people to a page that can convert them. Ads before infrastructure waste the budget; ads after it are the lever that sets the volume.',
+        '**Paid search aimed at the offer.** Once the first three parts exist, a small Google Ads budget on planning-intent terms in your market sends the right people to a page that can convert them. Ads before infrastructure waste the budget; ads after it are the lever that sets the volume.',
       ],
     },
     {
@@ -146,7 +136,7 @@ const guide: Guide = {
         rows: [
           ['Days 1-14', 'Pick one or two target profiles. Define and price the entry advisory engagement. Write the offer page.', 'A specific thing to sell and a page that describes it.'],
           ['Days 15-30', 'Rebuild or restructure the website around the offer. Connect a booking calendar. Set up missed-call text-back, a qualification form, and the follow-up sequence.', 'Every inquiry gets a response in minutes and a path to a booked call.'],
-          ['Days 31-45', 'Flag existing clients who fit the profiles. Send the post-filing planning note. Start the review request sequence after every completed engagement.', 'First advisory engagements from the existing list. Reviews begin accumulating.'],
+          ['Days 31-45', 'Flag existing clients who fit the profiles. Send the post-filing planning note.', 'First advisory engagements from the existing list.'],
           ['Days 46-90', 'Launch a small Google Ads campaign on planning-intent terms in your market. Track calls booked, calls held, engagements closed. Tune the offer page and the qualification questions.', 'A repeatable flow of new advisory consultations at a known cost per booked call.'],
         ],
       },
@@ -155,8 +145,8 @@ const guide: Guide = {
       id: 'how-nexli-does-this',
       heading: 'How Nexli does this',
       body: [
-        'Nexli Automation is a CPA firm growth agency. It builds the system described above, called the Digital Rainmaker System, and then runs paid ads to it. The build includes a premium website structured around the firm\'s advisory offer, an AI automation layer for missed-call text-back, 24/7 intake, automated booking, and nurture sequences, a secure client document portal, and a Google review engine that adds 3-5 extra Google reviews per month. The build takes about 21 days.',
-        'Nexli is built for established CPA and accounting firms doing $1M–$5M+ in annual revenue, on a six-month initial term that renews for six months at a time, at $10,000 a month with no setup fee. The system brings those firms tax-planning clients, each an engagement worth $15,000 to $55,000, with a build that takes about 21 days and a written report every week.',
+        'Nexli Automation is a CPA firm growth agency. It builds the system described above, called the Digital Rainmaker System, and then runs paid ads to it. The build includes a premium website structured around the firm\'s advisory offer, an AI automation layer for missed-call text-back, 24/7 intake, automated booking, and nurture sequences, and a secure client document portal. The build takes 7 to 14 days.',
+        'Nexli is built for established CPA and accounting firms doing $1M–$5M+ in annual revenue, on a six-month initial term that renews for six months at a time, at $10,000 a month with no setup fee. The system brings those firms tax-planning clients, each an engagement worth $15,000 to $55,000, with a build that takes 7 to 14 days and a written report every week.',
         'If that fits your firm, [watch the free training and apply for a strategy call](/better-clients). For a full breakdown of the components, read [What Is the Digital Rainmaker System?](/guides/what-is-the-digital-rainmaker-system).',
       ],
     },
@@ -186,11 +176,6 @@ const guide: Guide = {
       question: 'Does cold outreach work for CPA firms?',
       answer:
         'Rarely for advisory. Cold email and LinkedIn messages reach people who did not ask for help, at low trust, and the replies skew toward price-shoppers. Time spent on cold outreach is better spent making the firm findable and fast to respond when a prospect is already looking.',
-    },
-    {
-      question: 'How important are Google reviews for landing advisory clients?',
-      answer:
-        'Very. 84% of consumers use Google to read reviews of local businesses, and business owners referred to a firm routinely check its reviews before booking. A firm with a handful of old reviews loses prospects to one with a steady stream of recent ones, regardless of who is the better CPA.',
     },
   ],
   relatedGuides: [

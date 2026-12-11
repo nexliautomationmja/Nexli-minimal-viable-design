@@ -20,7 +20,6 @@ const VIEW_TO_PATH: Record<string, string> = {
   services: '/rainmaker',
   blog: '/blog',
   guide: '/free-guide',
-  smartReviews: '/smart-reviews',
   clientDashboard: '/client-dashboard',
   privacy: '/privacy',
   terms: '/terms',

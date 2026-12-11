@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   },
   description: DEFAULT_DESCRIPTION,
   keywords:
-    'CPA firm growth agency, CPA firm marketing, accounting firm lead generation, tax advisory clients, CPA website design, AI automation for CPAs, Google reviews for accountants, Digital Rainmaker System',
+    'CPA firm growth agency, CPA firm marketing, accounting firm lead generation, tax advisory clients, CPA website design, AI automation for CPAs, Digital Rainmaker System',
   authors: [{ name: SITE_NAME, url: SITE_URL }],
   creator: SITE_NAME,
   publisher: SITE_NAME,

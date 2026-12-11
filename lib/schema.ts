@@ -137,7 +137,6 @@ export function serviceSchema() {
       'Accounting Firm Lead Generation',
       'CPA Website Design',
       'AI Automation for Accounting Firms',
-      'Google Review Management for CPAs',
       'Client Document Portal for Tax Professionals',
       'Paid Advertising for CPA Firms',
     ],
