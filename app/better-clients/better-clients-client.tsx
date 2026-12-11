@@ -15,7 +15,6 @@ import VslFunnel, { MONEY_GREEN, MONEY_RED } from '@/components/VslFunnel';
 import VslValueStack from '@/components/funnel/VslValueStack';
 import { AGENCY_ENGAGEMENT_LOW, usd } from '@/lib/agency-offer';
 import {
-  BETTER_CLIENTS_VSL_MINUTES,
   BETTER_CLIENTS_VSL_PLAYBACK_ID,
   BETTER_CLIENTS_VSL_POSTER,
   BETTER_CLIENTS_VSL_POSTER_TIME,
@@ -45,21 +44,18 @@ export default function BetterClientsVslClient({ angle, seasonBar }: { angle: st
       // the call is a Bottleneck Analysis. What we do is shown as the five
       // bottlenecks further down (VslFunnel's TransformationSection).
       angle={angle}
-      // THE META CHIP IS BACK (Marcel, 2026-12-08): "so they know we offer
-      // these services", that we aren't only someone who analyses a firm.
-      // It was taken off on 12-07 as reading like a pitch. It says what we
-      // do and nothing more; the hover (desktop) says how.
+      // NO META CHIP (Marcel, 2026-12-11, after a funnel review: "get rid of
+      // the meta chip"). It was a third line over the headline, with the
+      // season bar and the kicker, and it said what the note under the Book
+      // button already says. It was on 12-08 to 12-11 ("so they know we
+      // offer these services") and off on 12-07; the prop still exists.
       //
-      // Over the kicker. Marcel tried it under the Book button the same day
-      // (metaChipUnderCta) and put it back up top. It costs a 1536x730
-      // laptop's video about 50px of height (600px wide to 504px), because
-      // useVideoFit keeps the Book button on the first screen.
-      metaChip
       // Who we are, in the small print under the Book button, where people
       // look to see what the call is. Disclosed, not sold: the service is
       // named once, and the call is still the analysis. Someone who books
       // knowing we run ads isn't surprised on the call, which keeps both
-      // the show-up rate and the trust.
+      // the show-up rate and the trust. With the chip gone, this is the one
+      // place the page says what Nexli does.
       ctaNote={
         <>
           <strong className="font-semibold" style={{ color: 'rgba(255,255,255,0.82)' }}>
@@ -69,7 +65,7 @@ export default function BetterClientsVslClient({ angle, seasonBar }: { angle: st
           high-pressure pitch.
         </>
       }
-      // THE TRAINING (Marcel, 2026-12-07; 21 minutes, BETTER_CLIENTS_VSL_MINUTES). Better Clients is the
+      // THE TRAINING (Marcel, 2026-12-07; 21 minutes, never said on the page). Better Clients is the
       // main VSL now, and its video becomes a training: the last one a firm
       // needs before it offers advisory, so it can attract business owners
       // who pay $15,000+ for a tax plan.
@@ -163,10 +159,14 @@ export default function BetterClientsVslClient({ angle, seasonBar }: { angle: st
       // question open. The three beats are checked against the captions
       // (2026-12-07). Two lines on a laptop, or the button drops under the
       // first screen at 1536x730.
+      //
+      // No length (Marcel, 2026-12-11: "Do not show the length of the
+      // video"): it was "this free 21-minute training". The sections list,
+      // the player's clock and the link preview leave it out too.
       subheadline={
         <>
-          The difference isn&rsquo;t your advice. In this free {BETTER_CLIENTS_VSL_MINUTES}-minute training: who
-          pays for planning, how they choose a firm, and how to be that firm.
+          The difference isn&rsquo;t your advice. In this free training: who pays for planning, how they choose a
+          firm, and how to be that firm.
         </>
       }
     />

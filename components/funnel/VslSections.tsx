@@ -24,6 +24,11 @@
 // arriving late. State changes once a second at most, so the hero does not
 // re-render with it.
 //
+// NO LENGTH ANYWHERE (Marcel, 2026-12-11: "Do not show the length of the
+// video"). No minutes in the header and no start times on the rows, which
+// would add up to it; rows are numbered instead. The strip still shows how
+// far along the viewer is, in proportion, without a number.
+//
 // Spans, not p or h*: globals.css colours those over text-* classes.
 // ---------------------------------------------------------------------------
 import { useEffect, useId, useMemo, useRef, useState, type RefObject } from 'react';
@@ -77,7 +82,6 @@ export default function VslSections({ chapters, mediaRef, fallbackDuration, layo
   let at = 0;
   while (at + 1 < starts.length && pb.t >= starts[at + 1]) at++;
   const current = pb.started ? at : null;
-  const minutes = Math.round(pb.duration / 60);
 
   // The panel keeps the section playing in view. Its own scroll only: never
   // scrollIntoView, which would move the page under someone reading it.
@@ -118,12 +122,14 @@ export default function VslSections({ chapters, mediaRef, fallbackDuration, layo
           active ? 'bg-blue-500/[0.12]' : ''
         }`}
       >
+        {/* The section's number, not its start time: the times added up to
+            the video's length, which the page no longer shows. */}
         <span
-          className={`w-12 shrink-0 rounded-md px-1.5 py-0.5 text-center text-xs font-semibold tabular-nums ${
+          className={`w-7 shrink-0 rounded-md py-0.5 text-center text-xs font-semibold tabular-nums ${
             active ? 'bg-blue-600 text-white' : done ? 'bg-white/[0.04] text-white/55' : 'bg-white/[0.06] text-blue-300'
           }`}
         >
-          {c.at}
+          {i + 1}
         </span>
         <span
           className={`min-w-0 flex-1 ${layout === 'panel' ? 'text-[13px] leading-snug' : 'text-sm'} ${
@@ -149,7 +155,7 @@ export default function VslSections({ chapters, mediaRef, fallbackDuration, layo
       >
         <span className="block shrink-0 border-b border-white/[0.06] px-4 pb-3 pt-3">
           <span className="block text-[11px] font-bold uppercase tracking-wider text-white/55">
-            {current !== null ? `Section ${current + 1} of ${chapters.length}` : `${chapters.length} sections · ${minutes} min`}
+            {current !== null ? `Section ${current + 1} of ${chapters.length}` : `${chapters.length} sections`}
           </span>
           <span className="mt-2 block">{strip}</span>
         </span>

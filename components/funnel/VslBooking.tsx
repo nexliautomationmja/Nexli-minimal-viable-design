@@ -26,7 +26,7 @@
 // ---------------------------------------------------------------------------
 
 import { useCallback, useEffect, useState } from 'react';
-import { Calculator, Clock, Globe2 } from 'lucide-react';
+import { Calculator, Globe2 } from 'lucide-react';
 import InlineCalEmbed from '@/components/InlineCalEmbed';
 import { captureAttribution } from '@/lib/attribution';
 import { generateEventId, trackMetaEvent } from '@/lib/meta-events';
@@ -35,8 +35,6 @@ import {
   AFTER_BOOKING_PATH,
   BOOKED_PARAM,
   VSL_BOOKING_CONTENT_NAME,
-  VSL_CALL_MINUTES,
-  VSL_CALL_NAME,
   VSL_CAL_LINK,
 } from '@/lib/demo-config';
 import { ANGLE_PARAM, ROAS_BONUS_PARAM, isVslAngle, vslIncludesRoasCalculator } from '@/lib/advisory-config';
@@ -161,24 +159,22 @@ export default function VslBooking({ angle }: { angle: string }) {
     // Tighter on a phone (Marcel, 2026-11-20): the heading fits one line, so
     // the calendar starts sooner. No top margin since the price above it
     // came off (2026-12-01): the section's own padding is the gap.
+    // JUST "PICK A TIME" (Marcel, 2026-12-11, after a funnel review: the
+    // cuts). Between the Book button and this calendar the call was
+    // described four times: the value stack, the note under it, a blurb
+    // here ("We pinpoint what's holding your firm's growth back ... If not,
+    // you still leave with the answer") and "60-minute analysis, on video"
+    // (the stack says "60 minutes, one-on-one, on video"). The heading was
+    // "Book your {VSL_CALL_NAME}" under a "Pick a time" kicker, repeating the
+    // button that brought them here. The value stack and the note under the
+    // button say what the call is; this says what to do and in which time zone.
     <div className="mx-auto max-w-4xl">
-      <p className="text-center text-[11px] font-bold uppercase tracking-[0.18em] text-cyan-400 sm:text-xs">
-        Pick a time
-      </p>
       <h3
-        className="mt-2 text-balance text-center text-[1.3rem] text-white sm:mt-3 sm:text-2xl md:text-3xl"
+        className="text-balance text-center text-[1.3rem] text-white sm:text-2xl md:text-3xl"
         style={{ fontFamily: "'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, lineHeight: 1.1, letterSpacing: '-0.02em' }}
       >
-        Book your {VSL_CALL_NAME}
+        Pick a time
       </h3>
-      {/* What the call is, framed as help rather than a pitch (Marcel,
-          2026-12-07: "an analysis call rather than a sales call ... framed
-          that I'm helping them"). A div: globals.css colours paragraphs
-          over any text-* class. */}
-      <div className="mx-auto mt-2 max-w-xl text-balance text-center text-[13px] leading-snug text-white/70 sm:mt-3 sm:text-base">
-        We pinpoint what’s holding your firm’s growth back and how to fix it. If we can help, we’ll show you how.
-        If not, you still leave with the answer.
-      </div>
       {roas && (
         // Right under the heading, where the booking is decided. Spans, not
         // a <p>: globals.css colours paragraphs over any text-* class.
@@ -194,11 +190,7 @@ export default function VslBooking({ angle }: { angle: string }) {
           </span>
         </div>
       )}
-      <div className="mt-3 flex flex-col items-center justify-center gap-1.5 text-[13px] text-white/70 sm:mt-4 sm:flex-row sm:gap-5 sm:text-sm">
-        <span className="inline-flex items-center gap-1.5">
-          <Clock className="h-4 w-4 text-blue-400" aria-hidden="true" />
-          {VSL_CALL_MINUTES}-minute analysis, on video
-        </span>
+      <div className="mt-2 flex flex-col items-center justify-center gap-1.5 text-[13px] text-white/70 sm:mt-3 sm:flex-row sm:gap-5 sm:text-sm">
         <span className="inline-flex max-w-[20rem] items-start gap-1.5 text-left sm:max-w-none sm:items-center">
           <Globe2 className="mt-0.5 h-4 w-4 shrink-0 text-blue-400 sm:mt-0" aria-hidden="true" />
           {prepared?.timeZone
