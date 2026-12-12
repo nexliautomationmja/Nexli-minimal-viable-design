@@ -186,11 +186,17 @@ export async function POST(req: NextRequest) {
     userAgent,
     // The ids the pixel used in the browser, so Meta keeps one of each.
     // None for a reschedule: Meta already has this booking and this lead.
+    //
+    // skip_lead: the page already sent this person's one Lead (the ROAS
+    // funnel fires it when a firm qualifies, lib/roas-funnel), so the
+    // booking sends Schedule alone. Every other page leaves it unset.
     capiEvents: rescheduled
       ? []
       : [
           { name: "Schedule", eventId: meta.schedule_event_id || `vsl_schedule_${booking.uid || leadId}` },
-          { name: "Lead", eventId: meta.lead_event_id || `vsl_lead_${booking.uid || leadId}` },
+          ...(meta.skip_lead === "1"
+            ? []
+            : [{ name: "Lead" as const, eventId: meta.lead_event_id || `vsl_lead_${booking.uid || leadId}` }]),
         ],
     contentName: VSL_BOOKING_CONTENT_NAME,
     sourcePath: `/${angle ?? "agency"}`,
@@ -201,7 +207,7 @@ export async function POST(req: NextRequest) {
     fbc: meta.fbc || null,
     website: booking.website || null,
     smsConsent: booking.smsConsent,
-    notes: booking.notes || null,
+    notes: withFunnelAnswers(booking.notes, meta),
     bottleneck: booking.bottleneck || null,
     decisionRole: booking.decisionRole || null,
   });
@@ -253,4 +259,22 @@ async function handleCancellation(payload: unknown) {
 
   await recordBookingCancellation(booking);
   return NextResponse.json({ ok: true, cancelled: true });
+}
+
+/**
+ * The ROAS funnel's answers (lib/roas-funnel), added to the booking's notes
+ * so they are on the GHL contact's booking note with everything else: Meta
+ * spend from the calculator, and the investment question on /roas/watch.
+ * Any other booking's notes pass through as they are.
+ */
+function withFunnelAnswers(notes: string | null | undefined, meta: Record<string, string>): string | null {
+  if (meta.funnel !== "roas") return notes || null;
+  const investment =
+    meta.investment === "yes"
+      ? "in range"
+      : meta.investment === "partners"
+        ? "in range once they talk to their partners"
+        : meta.investment || "not answered";
+  const line = `ROAS funnel. Meta ad spend: ${meta.ad_spend || "not given"}. The investment: ${investment}.`;
+  return notes ? `${notes}\n\n${line}` : line;
 }

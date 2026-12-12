@@ -68,6 +68,10 @@ const Footer: React.FC = () => {
     pathname === '/book' ||
     // /tax-planning-tool. Same as the navbar's list.
     pathname === '/tax-planning-tool' ||
+    // The ROAS funnel (/roas, /roas/watch). Each carries its own
+    // disclaimer. Same as the navbar's list.
+    pathname === '/roas' ||
+    pathname.startsWith('/roas/') ||
     pathname === '/agency' ||
     pathname.startsWith('/agency/') ||
     pathname === '/better-clients' ||

@@ -62,6 +62,13 @@ interface InlineCalEmbedProps {
    */
   metadata?: Record<string, string>;
   /**
+   * More of Cal's config, passed through as query params like everything
+   * above: `slot` (an ISO instant; Cal opens straight on its form for that
+   * time), `date` and `month`, or a booking question's prefill by its
+   * identifier (`annual-revenue`). Strings only; empty ones are skipped.
+   */
+  config?: Record<string, string>;
+  /**
    * Cal's own accent, used for the selected day and the confirm button.
    * Defaults to the value the embed shipped with, so existing callers are
    * unchanged; pages with a different CTA colour pass their own.
@@ -96,6 +103,7 @@ const InlineCalEmbed: React.FC<InlineCalEmbedProps> = ({
   scheduleContentName = 'Kickoff Call',
   scheduleEventId,
   metadata,
+  config,
   brandColor = '#3b82f6',
   bookedTitle = "You're booked.",
   bookedBody,
@@ -126,6 +134,9 @@ const InlineCalEmbed: React.FC<InlineCalEmbedProps> = ({
       .filter(([, v]) => typeof v === 'string' && v !== '')
       .map(([k, v]) => [`metadata[${k}]`, v.slice(0, 500)]),
   );
+  const extraConfig = Object.fromEntries(
+    Object.entries(config ?? {}).filter(([, v]) => typeof v === 'string' && v !== ''),
+  );
 
   const fallbackUrl = (() => {
     const qs = new URLSearchParams();
@@ -134,6 +145,7 @@ const InlineCalEmbed: React.FC<InlineCalEmbedProps> = ({
     if (phone) qs.set('attendeePhoneNumber', phone);
     if (notes) qs.set('notes', notes);
     for (const [k, v] of Object.entries(metadataParams)) qs.set(k, v);
+    for (const [k, v] of Object.entries(extraConfig)) qs.set(k, v);
     const q = qs.toString();
     return `https://cal.com/${calLink}${q ? `?${q}` : ''}`;
   })();
@@ -200,6 +212,7 @@ const InlineCalEmbed: React.FC<InlineCalEmbedProps> = ({
         ...(phone ? { attendeePhoneNumber: phone } : {}),
         notes: notes || '',
         ...metadataParams,
+        ...extraConfig,
         layout: 'month_view',
         // theme is set once in the ns('ui') call below — setting it in both
         // places let them drift apart.
@@ -285,10 +298,13 @@ const InlineCalEmbed: React.FC<InlineCalEmbedProps> = ({
       },
     });
 
-    const el = containerRef.current;
-    return () => {
-      if (el) el.innerHTML = '';
-    };
+    // No cleanup that empties the container. When Cal's script is already on
+    // the page (QualificationProvider loads it), the inline embed goes in
+    // synchronously, and React's development mode runs this effect's cleanup
+    // straight after it: emptying the container there wiped the calendar it
+    // had just placed, and the run-once guard kept it from coming back
+    // (found 2026-12-12, mounting a fresh embed per chosen time). On a real
+    // unmount React removes the container, and Cal's iframe with it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

@@ -25,7 +25,7 @@ import MuxPlayer from '@mux/mux-player-react';
 import { advisoryFaq, betterClientsFaq } from '../data/vsl-faqs';
 import DeadlineUrgency, { DeadlineBanner } from './advisory/DeadlineUrgency';
 import VslDisclaimer from './funnel/VslDisclaimer';
-import VslBooking from './funnel/VslBooking';
+import VslBooking, { type VslBookingOptions } from './funnel/VslBooking';
 import VslChapters from './funnel/VslChapters';
 import VslSections from './funnel/VslSections';
 import MetaLogo from './icons/MetaLogo';
@@ -77,7 +77,7 @@ const CTA_CLASS = {
  * button's so the rim does not make it taller: at 1536x730 it is on the
  * first screen with 3px to spare.
  */
-const GreenBookCta: React.FC = () => (
+const GreenBookCta: React.FC<{ label?: string }> = ({ label = CTA_LABEL }) => (
   <a
     href={`#${BOOK_ANCHOR}`}
     className="group relative inline-flex overflow-hidden rounded-full p-[2px] shadow-xl shadow-green-600/30 transition-transform hover:scale-[1.02] active:scale-[0.98]"
@@ -89,15 +89,15 @@ const GreenBookCta: React.FC = () => (
       />
     </span>
     <span className="relative z-10 inline-flex items-center justify-center gap-2 sm:gap-3 rounded-full bg-green-700 group-hover:bg-green-600 px-7 py-[14px] sm:px-10 sm:py-[18px] text-base sm:text-lg md:text-xl font-bold text-white transition-colors">
-      {CTA_LABEL}
+      {label}
       <ArrowRight size={22} className="group-hover:translate-x-1 transition-transform" />
     </span>
   </a>
 );
 
-const BookCta: React.FC<{ size?: keyof typeof CTA_CLASS; green?: boolean }> = ({ size = 'lg', green = false }) => green ? <GreenBookCta /> : (
+const BookCta: React.FC<{ size?: keyof typeof CTA_CLASS; green?: boolean; label?: string }> = ({ size = 'lg', green = false, label = CTA_LABEL }) => green ? <GreenBookCta label={label} /> : (
   <a href={`#${BOOK_ANCHOR}`} className={CTA_CLASS[size]}>
-    {CTA_LABEL}
+    {label}
     <ArrowRight
       size={size === 'lg' ? 22 : 18}
       className="group-hover:translate-x-1 transition-transform"
@@ -227,6 +227,8 @@ interface HeroProps {
   ctaNote?: React.ReactNode;
   /** Right under the Book button (Better Clients' value stack, trial 2026-12-11). */
   valueStack?: React.ReactNode;
+  /** The Book button's words: see VslFunnelProps.ctaLabel. */
+  ctaLabel?: string;
   /**
    * The Meta chip under the audience line, below the Book button, instead
    * of over the headline (/better-clients, Marcel, 2026-12-08: seen, but
@@ -367,7 +369,7 @@ function useVideoFit(hasSections = false) {
   return { markerRef, ...fit };
 }
 
-const HeroSection: React.FC<HeroProps> = ({ headline, kicker, compactHeadline = false, audienceUnderCta = false, subheadline, muxPlaybackId, videoTitle, eyebrowText = 'Built Exclusively for Established CPA Firms', eyebrowIcon: EyebrowIcon = Shield, eyebrowTone = 'blue', showHiddenDrain = true, metaChip = false, showEyebrow = true, hasBanner = false, posterTime = 0, poster, audienceLead = 'For CPA firm owners doing', lockSeek = false, greenCta = false, videoSeconds, ctaNote, metaChipUnderCta = false, valueStack }) => {
+const HeroSection: React.FC<HeroProps> = ({ headline, kicker, compactHeadline = false, audienceUnderCta = false, subheadline, muxPlaybackId, videoTitle, eyebrowText = 'Built Exclusively for Established CPA Firms', eyebrowIcon: EyebrowIcon = Shield, eyebrowTone = 'blue', showHiddenDrain = true, metaChip = false, showEyebrow = true, hasBanner = false, posterTime = 0, poster, audienceLead = 'For CPA firm owners doing', lockSeek = false, greenCta = false, videoSeconds, ctaNote, metaChipUnderCta = false, valueStack, ctaLabel }) => {
   const eyebrow = EYEBROW_TONES[eyebrowTone] ?? EYEBROW_TONES.blue;
   // This cut's chapters, if it has any (VSL_CHAPTERS, by playback id).
   // A locked video shows them as sections it does not let you jump to
@@ -895,7 +897,7 @@ const HeroSection: React.FC<HeroProps> = ({ headline, kicker, compactHeadline = 
             </a>
           )}
 
-          <BookCta green={greenCta} />
+          <BookCta green={greenCta} label={ctaLabel} />
 
           {valueStack}
 
@@ -1500,7 +1502,11 @@ const CostOfInactionSection: React.FC<{ showDeadline?: boolean }> = ({
 // the monthly minimum and the ad budget until 2026-12-07; no fee is on the
 // VSL now.
 // ─────────────────────────────────────────────────────────────────────────────
-const BookSection: React.FC<{ angle: string }> = ({ angle }) => (
+const BookSection: React.FC<{
+  angle: string;
+  gate?: React.ComponentType<{ children: React.ReactNode }>;
+  options?: VslBookingOptions;
+}> = ({ angle, gate: Gate, options }) => (
   <section
     id={BOOK_ANCHOR}
     // Clears the fixed logo and pill (desktop) when a button scrolls here.
@@ -1509,7 +1515,13 @@ const BookSection: React.FC<{ angle: string }> = ({ angle }) => (
   >
     <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[260px] rounded-full blur-[120px] bg-emerald-500/8 pointer-events-none" />
     <div className="relative z-10">
-      <VslBooking angle={angle} />
+      {Gate ? (
+        <Gate>
+          <VslBooking angle={angle} options={options} />
+        </Gate>
+      ) : (
+        <VslBooking angle={angle} options={options} />
+      )}
     </div>
   </section>
 );
@@ -2233,6 +2245,8 @@ interface VslFunnelProps {
   bannerTone?: 'red' | 'blue';
   /** The bar's "N days to get built" chip; on unless a page turns it off. */
   bannerCountdown?: boolean;
+  /** The bar's icon, if not the calendar clock (/roas/watch: an envelope). */
+  bannerIcon?: React.ElementType;
   /** The video only plays forward: see HeroProps.lockSeek. */
   lockSeek?: boolean;
   /** The Book button in green: see HeroProps.greenCta. */
@@ -2243,6 +2257,18 @@ interface VslFunnelProps {
   ctaNote?: React.ReactNode;
   /** Right under the Book button (Better Clients' value stack, trial 2026-12-11). */
   valueStack?: React.ReactNode;
+  /**
+   * The hero button's words, if not "Book Your Bottleneck Analysis". /roas/watch
+   * says "See If Your Firm Qualifies", as its video tells them to click.
+   */
+  ctaLabel?: string;
+  /**
+   * Wraps the calendar in #book: a question it opens on (/roas/watch's
+   * InvestmentGate). The calendar mounts only when the wrapper renders it.
+   */
+  bookingGate?: React.ComponentType<{ children: React.ReactNode }>;
+  /** Passed to the calendar: see VslBookingOptions in components/funnel/VslBooking. */
+  bookingOptions?: VslBookingOptions;
   /** The Meta chip under the Book button: see HeroProps.metaChipUnderCta. */
   metaChipUnderCta?: boolean;
   /**
@@ -2254,7 +2280,7 @@ interface VslFunnelProps {
   deadlineUrgency?: boolean;
 }
 
-const VslFunnel: React.FC<VslFunnelProps> = ({ headline, kicker, compactHeadline, audienceUnderCta, subheadline, variant = 'A', muxPlaybackId, videoTitle, eyebrowText, eyebrowIcon, eyebrowTone, showHiddenDrain, showExitIntent = true, angle, metaChip, showEyebrow = true, showFaq = true, deadlineUrgency = false, posterTime = 0, poster, audienceLead, urgencyBanner, bannerTone, bannerCountdown = true, lockSeek, greenCta, videoSeconds, ctaNote, metaChipUnderCta, valueStack }) => {
+const VslFunnel: React.FC<VslFunnelProps> = ({ headline, kicker, compactHeadline, audienceUnderCta, subheadline, variant = 'A', muxPlaybackId, videoTitle, eyebrowText, eyebrowIcon, eyebrowTone, showHiddenDrain, showExitIntent = true, angle, metaChip, showEyebrow = true, showFaq = true, deadlineUrgency = false, posterTime = 0, poster, audienceLead, urgencyBanner, bannerTone, bannerCountdown = true, bannerIcon, lockSeek, greenCta, videoSeconds, ctaNote, metaChipUnderCta, valueStack, ctaLabel, bookingGate, bookingOptions }) => {
   useEffect(() => {
     trackMetaEvent('ViewContent', {
       content_name: `VSL Funnel Landing Page (Variant ${variant})`,
@@ -2284,14 +2310,14 @@ const VslFunnel: React.FC<VslFunnelProps> = ({ headline, kicker, compactHeadline
         with it the same day and dropped.
       */}
       {urgencyBanner && (
-        <DeadlineBanner chipFromSm tone={bannerTone} countdown={bannerCountdown}>
+        <DeadlineBanner chipFromSm tone={bannerTone} countdown={bannerCountdown} icon={bannerIcon}>
           {urgencyBanner}
         </DeadlineBanner>
       )}
       <div className="hidden md:block">
         <StaticLogo belowBanner={!!urgencyBanner} />
       </div>
-      <HeroSection headline={headline} kicker={kicker} compactHeadline={compactHeadline} audienceUnderCta={audienceUnderCta} subheadline={subheadline} muxPlaybackId={muxPlaybackId} videoTitle={videoTitle} eyebrowText={eyebrowText} eyebrowIcon={eyebrowIcon} eyebrowTone={eyebrowTone} showHiddenDrain={showHiddenDrain} metaChip={metaChip} showEyebrow={showEyebrow} posterTime={posterTime} poster={poster} audienceLead={audienceLead} hasBanner={!!urgencyBanner} lockSeek={lockSeek} greenCta={greenCta} videoSeconds={videoSeconds} ctaNote={ctaNote} metaChipUnderCta={metaChipUnderCta} valueStack={valueStack} />
+      <HeroSection headline={headline} kicker={kicker} compactHeadline={compactHeadline} audienceUnderCta={audienceUnderCta} subheadline={subheadline} muxPlaybackId={muxPlaybackId} videoTitle={videoTitle} eyebrowText={eyebrowText} eyebrowIcon={eyebrowIcon} eyebrowTone={eyebrowTone} showHiddenDrain={showHiddenDrain} metaChip={metaChip} showEyebrow={showEyebrow} posterTime={posterTime} poster={poster} audienceLead={audienceLead} hasBanner={!!urgencyBanner} lockSeek={lockSeek} greenCta={greenCta} videoSeconds={videoSeconds} ctaNote={ctaNote} metaChipUnderCta={metaChipUnderCta} valueStack={valueStack} ctaLabel={ctaLabel} />
       {/*
         THE TRAINING, THEN THE CALENDAR, AND NOTHING ELSE (Marcel,
         2026-12-07: "It should only be the training and then the booking
@@ -2311,7 +2337,7 @@ const VslFunnel: React.FC<VslFunnelProps> = ({ headline, kicker, compactHeadline
         move. No sticky bar either: with the calendar straight under the
         video there is nothing for it to bring anyone back to.
       */}
-      <BookSection angle={angle} />
+      <BookSection angle={angle} gate={bookingGate} options={bookingOptions} />
       {/*
         Last thing on the page. These pages suppress the site Footer, so
         without this there is no disclaimer, no privacy link and no
