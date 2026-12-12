@@ -18,6 +18,11 @@ export default function ConditionalNavbar() {
   if (
     pathname === '/revenuecalc' ||
     pathname === '/roas-calculator' ||
+    // The ROAS funnel for firms already spending on Meta (Marcel,
+    // 2026-12-11): /roas, the calculator, and /roas/watch, its video and
+    // calendar. Same as the Footer's list.
+    pathname === '/roas' ||
+    pathname.startsWith('/roas/') ||
     // Prefix, so the -b variant is covered too, same shape as /vslfunnel.
     pathname.startsWith('/booking-confirmed') ||
     pathname === '/qualify' ||

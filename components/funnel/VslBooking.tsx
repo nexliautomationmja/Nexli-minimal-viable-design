@@ -25,9 +25,10 @@
 // to fire it is no longer in the path.
 // ---------------------------------------------------------------------------
 
-import { useCallback, useEffect, useState } from 'react';
-import { Calculator, Globe2 } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Calculator, CalendarCheck, Globe2 } from 'lucide-react';
 import InlineCalEmbed from '@/components/InlineCalEmbed';
+import QuickSlotPicker, { type PickedSlot } from '@/components/funnel/QuickSlotPicker';
 import { captureAttribution } from '@/lib/attribution';
 import { generateEventId, trackMetaEvent } from '@/lib/meta-events';
 import { vslSessionId } from '@/lib/meta-high-intent';
@@ -44,6 +45,45 @@ interface Prepared {
   scheduleEventId: string;
   leadEventId: string;
   timeZone: string;
+  name: string;
+  email: string;
+  /** Booking-question prefills by Cal identifier (prefill().fields). */
+  fields: Record<string, string>;
+}
+
+/**
+ * What a page can change about its calendar. All optional; with none,
+ * the calendar behaves exactly as it does on /better-clients.
+ * /roas/watch (lib/roas-funnel) is the page that passes them.
+ */
+export interface VslBookingOptions {
+  /**
+   * "Included when you book: our ROAS calculator", and ?roas=1 on the way
+   * to the library. Defaults to the angle's own (agency only). Off on
+   * /roas/watch: they have just used it.
+   */
+  roasBonus?: boolean;
+  /**
+   * Meta's Lead at booking, in the browser and from the Cal webhook. On by
+   * default. Off where the page already fired the person's one Lead (the
+   * ROAS funnel, when they qualified): the booking still sends Schedule,
+   * and the webhook skips its Lead (metadata skip_lead=1).
+   */
+  leadOnBooking?: boolean;
+  /** More Cal metadata, read once, when the calendar mounts. */
+  extraMetadata?: () => Record<string, string>;
+  /**
+   * What to prefill Cal's form with, read when it mounts: a name, an email,
+   * and any booking question by its Cal identifier (`annual-revenue`).
+   */
+  prefill?: () => { name?: string; email?: string; fields?: Record<string, string> };
+  /**
+   * The quick picker in front of Cal (components/funnel/QuickSlotPicker):
+   * days and times on one phone screen, then Cal's form opened straight on
+   * the chosen time. Off by default; /roas/watch turns it on (Marcel,
+   * 2026-12-12). Falls back to Cal's full calendar on its own.
+   */
+  quickPicker?: boolean;
 }
 
 /** "Eastern Time (America/New_York)", or the bare IANA id if the browser
@@ -61,15 +101,39 @@ function describeTimeZone(): string {
   }
 }
 
-export default function VslBooking({ angle }: { angle: string }) {
+export default function VslBooking({ angle, options }: { angle: string; options?: VslBookingOptions }) {
   // The Agency VSL's booking includes the ROAS calculator (Marcel,
   // 2026-11-29): said under the heading, handed over on the confirmation
   // page (?roas=1). See vslIncludesRoasCalculator in lib/advisory-config.
-  const roas = vslIncludesRoasCalculator(angle);
+  const roas = options?.roasBonus ?? vslIncludesRoasCalculator(angle);
+  const leadOnBooking = options?.leadOnBooking !== false;
+  // Read once, at mount, like everything else Cal is handed.
+  const optionsRef = useRef(options);
   // Built after mount: the event ids must be stable for the life of the
   // embed (Cal reads its config once), and attribution and the time zone
   // only exist in the browser.
   const [prepared, setPrepared] = useState<Prepared | null>(null);
+  // The quick picker: the time chosen in it, or Cal's full calendar instead
+  // (no times, or "See more dates"). Each pick mounts a fresh Cal embed under
+  // its own namespace, so a changed time never stacks a second listener.
+  const [picked, setPicked] = useState<PickedSlot | null>(null);
+  const [fullCalendar, setFullCalendar] = useState(!options?.quickPicker);
+  const [mounts, setMounts] = useState(0);
+  const [booked, setBooked] = useState(false);
+  const pickedRef = useRef<HTMLDivElement>(null);
+  const pickerTopRef = useRef<HTMLDivElement>(null);
+  const firstPick = useRef(true);
+
+  // A time chosen, or changed: bring the line with it to the top of the
+  // screen, so the form starts right under it, not somewhere below.
+  useEffect(() => {
+    if (firstPick.current) {
+      firstPick.current = false;
+      return;
+    }
+    const el = picked ? pickedRef.current : pickerTopRef.current;
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [picked]);
 
   useEffect(() => {
     let a: ReturnType<typeof captureAttribution> | null = null;
@@ -101,6 +165,22 @@ export default function VslBooking({ angle }: { angle: string }) {
       ['partner_ref', a?.partner_ref],
     ];
     for (const [k, v] of fields) if (v) metadata[k] = v;
+    const opts = optionsRef.current;
+    if (opts?.leadOnBooking === false) metadata.skip_lead = '1';
+    try {
+      // Cal caps keys at 40 characters and values at 500.
+      for (const [k, v] of Object.entries(opts?.extraMetadata?.() ?? {})) {
+        if (typeof v === 'string' && v && !(k in metadata)) metadata[k.slice(0, 40)] = v.slice(0, 500);
+      }
+    } catch {
+      /* a page's extras are never worth losing the calendar over */
+    }
+    let prefill: { name?: string; email?: string; fields?: Record<string, string> } = {};
+    try {
+      prefill = opts?.prefill?.() ?? {};
+    } catch {
+      prefill = {};
+    }
     // The training's watch rows in this browser, so the Cal webhook can tie
     // them to the booker (HighIntentLead, lib/meta-high-intent).
     const vslSession = vslSessionId();
@@ -114,18 +194,32 @@ export default function VslBooking({ angle }: { angle: string }) {
     } catch {
       /* no navigator: leave it out */
     }
-    setPrepared({ metadata, scheduleEventId, leadEventId, timeZone: describeTimeZone() });
+    setPrepared({
+      metadata,
+      scheduleEventId,
+      leadEventId,
+      timeZone: describeTimeZone(),
+      name: prefill.name?.trim() ?? '',
+      email: prefill.email?.trim() ?? '',
+      fields: Object.fromEntries(
+        Object.entries(prefill.fields ?? {}).filter(([k, v]) => typeof v === 'string' && v && /^[\w-]{1,60}$/.test(k)),
+      ),
+    });
   }, [angle]);
 
   const onBooked = useCallback(
     (data: any) => {
       if (!prepared) return;
-      // Schedule is fired by InlineCalEmbed with scheduleEventId; Lead here.
-      trackMetaEvent(
-        'Lead',
-        { content_name: VSL_BOOKING_CONTENT_NAME, content_category: 'Booking' },
-        prepared.leadEventId,
-      );
+      setBooked(true);
+      // Schedule is fired by InlineCalEmbed with scheduleEventId; Lead here,
+      // unless the page already sent this person's Lead (leadOnBooking).
+      if (leadOnBooking) {
+        trackMetaEvent(
+          'Lead',
+          { content_name: VSL_BOOKING_CONTENT_NAME, content_category: 'Booking' },
+          prepared.leadEventId,
+        );
+      }
 
       // Cal's payload shape is not contractual; take a name if it has one.
       let name = '';
@@ -152,7 +246,7 @@ export default function VslBooking({ angle }: { angle: string }) {
         window.location.href = `${AFTER_BOOKING_PATH}?${params.toString()}`;
       }, 1800);
     },
-    [prepared, roas, angle],
+    [prepared, roas, angle, leadOnBooking],
   );
 
   return (
@@ -199,22 +293,72 @@ export default function VslBooking({ angle }: { angle: string }) {
         </span>
       </div>
 
-      <div className="mt-4 sm:mt-6">
-        {prepared ? (
+      <div ref={pickerTopRef} className="mt-4 scroll-mt-6 sm:mt-6">
+        {!prepared ? (
+          <div className="min-h-[520px] rounded-2xl" style={{ backgroundColor: 'rgba(255,255,255,0.02)' }} />
+        ) : picked ? (
+          <>
+            {!booked && (
+              <div
+                ref={pickedRef}
+                className="mx-auto mb-3 flex max-w-xl scroll-mt-4 items-center justify-between gap-3 rounded-2xl border border-blue-400/30 bg-blue-500/[0.08] px-4 py-3 text-left"
+              >
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <CalendarCheck className="h-5 w-5 shrink-0 text-blue-300" aria-hidden="true" />
+                  <span className="min-w-0">
+                    <span className="block text-[15px] font-bold text-white">{picked.label}</span>
+                    <span className="block text-[12px] text-white/60">Your details, then confirm.</span>
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPicked(null)}
+                  className="min-h-[44px] shrink-0 cursor-pointer rounded-full px-3 text-sm font-semibold text-white/75 underline decoration-white/30 underline-offset-2 hover:text-white"
+                >
+                  Change
+                </button>
+              </div>
+            )}
+            <InlineCalEmbed
+              key={picked.iso}
+              calLink={VSL_CAL_LINK}
+              namespace={`vsl-booking-${mounts}`}
+              metadata={prepared.metadata}
+              {...(prepared.name ? { name: prepared.name } : {})}
+              {...(prepared.email ? { email: prepared.email } : {})}
+              // Cal opens straight on its form for this time.
+              config={{ ...prepared.fields, slot: picked.iso, date: picked.date, month: picked.date.slice(0, 7) }}
+              scheduleEventId={prepared.scheduleEventId}
+              scheduleContentName={VSL_BOOKING_CONTENT_NAME}
+              brandColor="#2563eb"
+              bookedTitle="You're booked."
+              onBooked={onBooked}
+            />
+          </>
+        ) : !fullCalendar ? (
+          <QuickSlotPicker
+            onPick={(slot) => {
+              setMounts((n) => n + 1);
+              setPicked(slot);
+            }}
+            onFallback={() => setFullCalendar(true)}
+          />
+        ) : (
           <InlineCalEmbed
             calLink={VSL_CAL_LINK}
             // Its own namespace: the global QualificationProvider handler
             // listens on the default one and redirects to /thank-you.
             namespace="vsl-booking"
             metadata={prepared.metadata}
+            {...(prepared.name ? { name: prepared.name } : {})}
+            {...(prepared.email ? { email: prepared.email } : {})}
+            {...(Object.keys(prepared.fields).length ? { config: prepared.fields } : {})}
             scheduleEventId={prepared.scheduleEventId}
             scheduleContentName={VSL_BOOKING_CONTENT_NAME}
             brandColor="#2563eb"
             bookedTitle="You're booked."
             onBooked={onBooked}
           />
-        ) : (
-          <div className="min-h-[520px] rounded-2xl" style={{ backgroundColor: 'rgba(255,255,255,0.02)' }} />
         )}
       </div>
     </div>

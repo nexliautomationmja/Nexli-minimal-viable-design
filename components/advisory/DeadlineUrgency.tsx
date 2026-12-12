@@ -192,6 +192,7 @@ export function DeadlineBanner({
   chipFromSm = false,
   tone = 'red',
   countdown = true,
+  icon: Icon = CalendarClock,
 }: {
   className?: string;
   /** The sentence, when a page argues something other than the runway. */
@@ -205,6 +206,8 @@ export function DeadlineBanner({
   tone?: keyof typeof TONES;
   /** The "N days to get built" chip. Off for a sentence that stands on its own. */
   countdown?: boolean;
+  /** The icon before the sentence (from sm up). A calendar clock unless a page says otherwise. */
+  icon?: React.ElementType;
 }) {
   const d = useDeadline();
   const t = TONES[tone];
@@ -221,7 +224,7 @@ export function DeadlineBanner({
         wraps inside the space that is left, and the bar stays at ~42px.
       */}
       <div className="mx-auto flex max-w-4xl items-center justify-center gap-2.5">
-        <CalendarClock size={15} className={`hidden shrink-0 sm:block ${t.icon}`} aria-hidden="true" />
+        <Icon size={15} className={`hidden shrink-0 sm:block ${t.icon}`} aria-hidden="true" />
         {countdown && d?.inSeason && (
           <span className={chipFromSm ? 'hidden sm:contents' : 'contents'}>
             <DaysChip days={d.days} />
