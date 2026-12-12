@@ -169,6 +169,7 @@ export default function VslBooking({ angle, options }: { angle: string; options?
           role: j.role?.length ? j.role : FALLBACK_QUESTIONS.role,
           revenue: j.revenue?.length ? j.revenue : FALLBACK_QUESTIONS.revenue,
           website: j.website ?? null,
+          bottleneck: j.bottleneck ?? null,
         });
       })
       .catch(() => {});
@@ -328,6 +329,7 @@ export default function VslBooking({ angle, options }: { angle: string; options?
             role: given.role,
             revenue: given.revenue,
             website: given.website,
+            bottleneck: given.bottleneck,
             metadata: prepared.metadata,
           }),
         });
@@ -647,6 +649,7 @@ export default function VslBooking({ angle, options }: { angle: string; options?
                             [CAL_FIELD.role]: answers.role,
                             [CAL_FIELD.revenue]: answers.revenue,
                             [CAL_FIELD.website]: answers.website,
+                            ...(answers.bottleneck ? { [CAL_FIELD.bottleneck]: answers.bottleneck } : {}),
                           }
                         : {}),
                       slot: picked.iso,
