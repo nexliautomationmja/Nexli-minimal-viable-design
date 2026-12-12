@@ -22,6 +22,13 @@ import {
   BETTER_CLIENTS_VSL_TITLE,
 } from '@/lib/advisory-config';
 
+/**
+ * Module scope, so the calendar sees the same object on every render. The
+ * quick picker, then Cal's questions a screen at a time (Marcel,
+ * 2026-12-12), then Cal's own form filled in, on Confirm.
+ */
+const BOOKING_OPTIONS = { quickPicker: true, stepQuestions: true };
+
 export default function BetterClientsVslClient({ angle, seasonBar }: { angle: string; seasonBar: boolean }) {
   return (
     <VslFunnel
@@ -123,6 +130,13 @@ export default function BetterClientsVslClient({ angle, seasonBar }: { angle: st
       // to hire out, struck through, then free (components/funnel/
       // VslValueStack). Removing this line takes it off the page.
       valueStack={<VslValueStack />}
+      // THE QUICK PICKER (Marcel, 2026-12-12: "I need that too", after it
+      // went on /roas/watch): only the days with open times, that day's
+      // times under them on one phone screen, then Cal's form straight on
+      // the chosen time (components/funnel/QuickSlotPicker). Everything else
+      // about the booking (Lead and Schedule, the angle, the library after)
+      // is as before.
+      bookingOptions={BOOKING_OPTIONS}
       // "For", not "Free training for": the kicker says training now. Under
       // the Book button (Marcel, 2026-12-08), so the kicker opens the page.
       audienceLead="For CPA firm owners doing"

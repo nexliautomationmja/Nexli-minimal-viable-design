@@ -89,7 +89,7 @@ export default function QuickSlotPicker({
 
   if (!days) {
     return (
-      <div className="mx-auto max-w-2xl rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-6" aria-busy="true" aria-live="polite">
+      <div className="mx-auto max-w-2xl rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-6 lg:max-w-none lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0" aria-busy="true" aria-live="polite">
         <span className="sr-only">Loading open times</span>
         <div className="h-3 w-28 rounded bg-white/10" />
         <div className="mt-3 flex gap-2 overflow-hidden">
@@ -111,7 +111,7 @@ export default function QuickSlotPicker({
   const dayLong = fmt(day.slots[0], tz, { weekday: 'long', month: 'long', day: 'numeric' });
 
   return (
-    <div className="mx-auto max-w-2xl rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-left sm:p-6">
+    <div className="mx-auto max-w-2xl rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-left sm:p-6 lg:max-w-none lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0">
       <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-white/60">Choose a day</span>
       {/* One row; on a phone it scrolls sideways, edge to edge. */}
       <div

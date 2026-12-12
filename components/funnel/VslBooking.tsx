@@ -25,10 +25,21 @@
 // to fire it is no longer in the path.
 // ---------------------------------------------------------------------------
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Calculator, CalendarCheck, Globe2 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Calculator, CalendarCheck, Check, Globe2, Loader2 } from 'lucide-react';
 import InlineCalEmbed from '@/components/InlineCalEmbed';
 import QuickSlotPicker, { type PickedSlot } from '@/components/funnel/QuickSlotPicker';
+import BookingSteps, {
+  CAL_FIELD,
+  EMPTY_ANSWERS,
+  FALLBACK_QUESTIONS,
+  STEP_LABEL,
+  answersComplete,
+  stepsFor,
+  type BookingAnswers,
+  type CalQuestions,
+  type Step,
+} from '@/components/funnel/BookingSteps';
 import { captureAttribution } from '@/lib/attribution';
 import { generateEventId, trackMetaEvent } from '@/lib/meta-events';
 import { vslSessionId } from '@/lib/meta-high-intent';
@@ -36,6 +47,7 @@ import {
   AFTER_BOOKING_PATH,
   BOOKED_PARAM,
   VSL_BOOKING_CONTENT_NAME,
+  VSL_CALL_NAME,
   VSL_CAL_LINK,
 } from '@/lib/demo-config';
 import { ANGLE_PARAM, ROAS_BONUS_PARAM, isVslAngle, vslIncludesRoasCalculator } from '@/lib/advisory-config';
@@ -84,6 +96,13 @@ export interface VslBookingOptions {
    * 2026-12-12). Falls back to Cal's full calendar on its own.
    */
   quickPicker?: boolean;
+  /**
+   * With the quick picker: Cal's questions one screen at a time after the
+   * time is chosen (components/funnel/BookingSteps), then Cal's form opens
+   * with every answer filled in, scrolled to its Confirm button (Marcel,
+   * 2026-12-12: "I like the step process better").
+   */
+  stepQuestions?: boolean;
 }
 
 /** "Eastern Time (America/New_York)", or the bare IANA id if the browser
@@ -123,6 +142,64 @@ export default function VslBooking({ angle, options }: { angle: string; options?
   const pickedRef = useRef<HTMLDivElement>(null);
   const pickerTopRef = useRef<HTMLDivElement>(null);
   const firstPick = useRef(true);
+  // The step questions: what Cal's form asks (fetched; FALLBACK_QUESTIONS
+  // until then or if Cal can't be read), and the answers once given.
+  const stepQuestions = !!options?.stepQuestions && !!options?.quickPicker;
+  const [questions, setQuestions] = useState<CalQuestions>(FALLBACK_QUESTIONS);
+  const [answers, setAnswers] = useState<BookingAnswers | null>(null);
+  // The booking made from the steps, no Confirm (Marcel, 2026-12-12: "as
+  // soon as they push through their info it should take them right to the
+  // educational library page"): app/api/cal/book makes it with Cal's API.
+  // 'fallback' is Cal's own form, filled in, if that ever fails; 'stopped'
+  // is the server's gate saying no.
+  const [bookState, setBookState] = useState<'idle' | 'booking' | 'done' | 'fallback' | 'stopped'>('idle');
+  const [notice, setNotice] = useState<string | null>(null);
+  // Where the steps are, for the desktop checklist.
+  const [progress, setProgress] = useState<{ steps: Step[]; index: number; stopped: boolean } | null>(null);
+  const onProgress = useCallback((steps: Step[], index: number, stopped: boolean) => setProgress({ steps, index, stopped }), []);
+
+  useEffect(() => {
+    if (!stepQuestions) return;
+    let cancelled = false;
+    fetch('/api/cal/questions')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: Partial<CalQuestions> & { ok?: boolean } | null) => {
+        if (cancelled || !j?.ok) return;
+        setQuestions({
+          role: j.role?.length ? j.role : FALLBACK_QUESTIONS.role,
+          revenue: j.revenue?.length ? j.revenue : FALLBACK_QUESTIONS.revenue,
+          website: j.website ?? null,
+        });
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [stepQuestions]);
+
+  // The answers given: once Cal's form is up and has its full height, show
+  // its Confirm button (the form is taller than a phone screen). Never
+  // scrolls above the line with the time on it.
+  useEffect(() => {
+    if (!answers || !picked || booked || bookState !== 'fallback') return;
+    let last = 0;
+    let stable = 0;
+    let tries = 0;
+    const t = window.setInterval(() => {
+      tries += 1;
+      const f = pickerTopRef.current?.querySelector('iframe');
+      const h = f?.getBoundingClientRect().height ?? 0;
+      stable = f && h > 300 && Math.abs(h - last) < 2 ? stable + 1 : 0;
+      last = h;
+      if (stable < 2 && tries < 40) return;
+      window.clearInterval(t);
+      if (!f || h <= 300) return;
+      const bottom = window.scrollY + f.getBoundingClientRect().bottom - window.innerHeight + 24;
+      const line = window.scrollY + (pickerTopRef.current?.getBoundingClientRect().top ?? 0) - 16;
+      window.scrollTo({ top: Math.max(line, bottom), behavior: 'smooth' });
+    }, 300);
+    return () => window.clearInterval(t);
+  }, [answers, picked, booked, bookState]);
 
   // A time chosen, or changed: bring the line with it to the top of the
   // screen, so the form starts right under it, not somewhere below.
@@ -131,8 +208,8 @@ export default function VslBooking({ angle, options }: { angle: string; options?
       firstPick.current = false;
       return;
     }
-    const el = picked ? pickedRef.current : pickerTopRef.current;
-    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // The panel's top: on a phone the line with the time is first in it.
+    pickerTopRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [picked]);
 
   useEffect(() => {
@@ -207,6 +284,95 @@ export default function VslBooking({ angle, options }: { angle: string; options?
     });
   }, [angle]);
 
+  /** The library, opened on this VSL's questions, as after any booking. */
+  const libraryUrl = useCallback(
+    (name: string) => {
+      const params = new URLSearchParams();
+      if (name.trim()) params.set('name', name.trim());
+      if (roas) params.set(ROAS_BONUS_PARAM, '1');
+      // So the library opens on this VSL's questions.
+      if (isVslAngle(angle)) params.set(ANGLE_PARAM, angle);
+      params.set(BOOKED_PARAM, '1');
+      return `${AFTER_BOOKING_PATH}?${params.toString()}`;
+    },
+    [roas, angle],
+  );
+
+  /**
+   * Book the chosen time with the answers, then straight to the library.
+   * The pixel's Schedule (and Lead, unless the page sent it already) go
+   * with the ids in the booking's metadata, so the Cal webhook's CAPI
+   * copies dedupe against them, as with Cal's own form.
+   */
+  const bookDirect = useCallback(
+    async (slot: PickedSlot, given: BookingAnswers) => {
+      if (!prepared) return;
+      setNotice(null);
+      setBookState('booking');
+      let timeZone = 'America/New_York';
+      try {
+        timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || timeZone;
+      } catch {
+        /* keep the default */
+      }
+      try {
+        const res = await fetch('/api/cal/book', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            slot: slot.iso,
+            timeZone,
+            name: given.name,
+            email: given.email,
+            phone: given.phone,
+            role: given.role,
+            revenue: given.revenue,
+            website: given.website,
+            metadata: prepared.metadata,
+          }),
+        });
+        const data = (await res.json().catch(() => ({}))) as { ok?: boolean; reason?: string };
+        if (res.ok && data.ok) {
+          setBooked(true);
+          setBookState('done');
+          trackMetaEvent(
+            'Schedule',
+            { content_name: VSL_BOOKING_CONTENT_NAME, content_category: 'Booking' },
+            prepared.scheduleEventId,
+          );
+          if (leadOnBooking) {
+            trackMetaEvent(
+              'Lead',
+              { content_name: VSL_BOOKING_CONTENT_NAME, content_category: 'Booking' },
+              prepared.leadEventId,
+            );
+          }
+          // A moment for the pixel, then the library.
+          window.setTimeout(() => {
+            window.location.href = libraryUrl(given.name);
+          }, 700);
+          return;
+        }
+        if (data.reason === 'taken') {
+          // Someone got the time first: pick another; the answers are kept,
+          // so the next time picked books straight away.
+          setBookState('idle');
+          setNotice('That time was just taken. Pick another and you’re booked.');
+          setPicked(null);
+          return;
+        }
+        if (data.reason === 'revenue' || data.reason === 'role') {
+          setBookState('stopped');
+          return;
+        }
+        setBookState('fallback');
+      } catch {
+        setBookState('fallback');
+      }
+    },
+    [prepared, leadOnBooking, libraryUrl],
+  );
+
   const onBooked = useCallback(
     (data: any) => {
       if (!prepared) return;
@@ -233,21 +399,44 @@ export default function VslBooking({ angle, options }: { angle: string; options?
       } catch {
         name = '';
       }
-      const params = new URLSearchParams();
-      if (name.trim()) params.set('name', name.trim());
-      if (roas) params.set(ROAS_BONUS_PARAM, '1');
-      // So the library opens on this VSL's questions.
-      if (isVslAngle(angle)) params.set(ANGLE_PARAM, angle);
-      params.set(BOOKED_PARAM, '1');
       // Cal is still showing its own confirmation; the same 1.8s the /call
       // pages wait, and only if Cal's "Redirect on booking" is left empty.
       // Straight to the library (Marcel, 2026-12-01).
       window.setTimeout(() => {
-        window.location.href = `${AFTER_BOOKING_PATH}?${params.toString()}`;
+        window.location.href = libraryUrl(name);
       }, 1800);
     },
-    [prepared, roas, angle, leadOnBooking],
+    [prepared, leadOnBooking, libraryUrl],
   );
+
+  // What the page already knows, so the steps skip it.
+  const initialAnswers = useMemo<BookingAnswers>(
+    () => ({
+      ...EMPTY_ANSWERS,
+      name: prepared?.name ?? '',
+      email: prepared?.email ?? '',
+      revenue: prepared?.fields[CAL_FIELD.revenue] ?? '',
+    }),
+    [prepared],
+  );
+  const plannedSteps = useMemo(
+    () => (stepQuestions ? stepsFor(questions, initialAnswers) : []),
+    [stepQuestions, questions, initialAnswers],
+  );
+
+  /** The desktop checklist: the time, each question, then Confirm. */
+  const checklist = (): Array<{ label: string; state: 'done' | 'now' | 'next' }> => {
+    const steps = progress?.steps ?? plannedSteps;
+    const at = progress?.index ?? 0;
+    return [
+      { label: 'Pick a time', state: picked ? 'done' : 'now' },
+      ...steps.map((st, n) => ({
+        label: STEP_LABEL[st],
+        state: (!picked ? 'next' : answers || n < at ? 'done' : n === at ? 'now' : 'next') as 'done' | 'now' | 'next',
+      })),
+      { label: stepQuestions ? 'Booked' : 'Confirm', state: booked ? 'done' : picked && (answers || !stepQuestions) ? 'now' : 'next' },
+    ];
+  };
 
   return (
     // Tighter on a phone (Marcel, 2026-11-20): the heading fits one line, so
@@ -296,53 +485,184 @@ export default function VslBooking({ angle, options }: { angle: string; options?
       <div ref={pickerTopRef} className="mt-4 scroll-mt-6 sm:mt-6">
         {!prepared ? (
           <div className="min-h-[520px] rounded-2xl" style={{ backgroundColor: 'rgba(255,255,255,0.02)' }} />
-        ) : picked ? (
-          <>
-            {!booked && (
-              <div
-                ref={pickedRef}
-                className="mx-auto mb-3 flex max-w-xl scroll-mt-4 items-center justify-between gap-3 rounded-2xl border border-blue-400/30 bg-blue-500/[0.08] px-4 py-3 text-left"
-              >
-                <span className="flex min-w-0 items-center gap-2.5">
-                  <CalendarCheck className="h-5 w-5 shrink-0 text-blue-300" aria-hidden="true" />
-                  <span className="min-w-0">
-                    <span className="block text-[15px] font-bold text-white">{picked.label}</span>
-                    <span className="block text-[12px] text-white/60">Your details, then confirm.</span>
-                  </span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setPicked(null)}
-                  className="min-h-[44px] shrink-0 cursor-pointer rounded-full px-3 text-sm font-semibold text-white/75 underline decoration-white/30 underline-offset-2 hover:text-white"
-                >
-                  Change
-                </button>
-              </div>
-            )}
-            <InlineCalEmbed
-              key={picked.iso}
-              calLink={VSL_CAL_LINK}
-              namespace={`vsl-booking-${mounts}`}
-              metadata={prepared.metadata}
-              {...(prepared.name ? { name: prepared.name } : {})}
-              {...(prepared.email ? { email: prepared.email } : {})}
-              // Cal opens straight on its form for this time.
-              config={{ ...prepared.fields, slot: picked.iso, date: picked.date, month: picked.date.slice(0, 7) }}
-              scheduleEventId={prepared.scheduleEventId}
-              scheduleContentName={VSL_BOOKING_CONTENT_NAME}
-              brandColor="#2563eb"
-              bookedTitle="You're booked."
-              onBooked={onBooked}
-            />
-          </>
         ) : !fullCalendar ? (
-          <QuickSlotPicker
-            onPick={(slot) => {
-              setMounts((n) => n + 1);
-              setPicked(slot);
-            }}
-            onFallback={() => setFullCalendar(true)}
-          />
+          // THE WRAPPER (quickPicker, and stepQuestions with it). On a phone,
+          // one column: the line with the time, then the picker, a question,
+          // or Cal's form. On a desktop (lg), one panel: a checklist with the
+          // time beside whichever of those is up (Marcel, 2026-12-12: "make
+          // it easier to use on desktop").
+          <div className="lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:overflow-hidden lg:rounded-3xl lg:border lg:border-white/10 lg:bg-white/[0.03]">
+            <aside className="hidden border-r border-white/10 bg-white/[0.02] p-6 text-left lg:block" aria-label="Your booking">
+              <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-white/60">Your {VSL_CALL_NAME}</span>
+              <div className="mt-3 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3">
+                <span className="flex items-center gap-2 text-[14px] font-bold text-white">
+                  <CalendarCheck className="h-4 w-4 shrink-0 text-blue-300" aria-hidden="true" />
+                  {picked ? picked.label : 'Pick a day and time'}
+                </span>
+                {picked && !booked && bookState !== 'booking' && (
+                  <button
+                    type="button"
+                    onClick={() => setPicked(null)}
+                    className="mt-1 cursor-pointer text-[13px] font-semibold text-white/65 underline decoration-white/25 underline-offset-2 hover:text-white"
+                  >
+                    Change the time
+                  </button>
+                )}
+              </div>
+              <ol className="mt-5 space-y-3">
+                {checklist().map((c, n) => (
+                  <li key={c.label} className="flex items-center gap-3 text-[14px]">
+                    <span
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[12px] font-bold ${
+                        c.state === 'done'
+                          ? 'bg-green-500/20 text-green-400'
+                          : c.state === 'now'
+                            ? 'bg-blue-600 text-white'
+                            : 'border border-white/15 text-white/55'
+                      }`}
+                    >
+                      {c.state === 'done' ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : n + 1}
+                    </span>
+                    <span className={c.state === 'next' ? 'text-white/55' : 'font-semibold text-white'}>
+                      {c.label}
+                      <span className="sr-only">{c.state === 'done' ? ' (done)' : c.state === 'now' ? ' (current)' : ''}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </aside>
+
+            <div className="min-w-0 lg:p-8">
+              {picked && !booked && bookState !== 'booking' && (
+                <div
+                  ref={pickedRef}
+                  className="mx-auto mb-3 flex max-w-xl items-center justify-between gap-3 rounded-2xl border border-blue-400/30 bg-blue-500/[0.08] px-4 py-3 text-left lg:hidden"
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <CalendarCheck className="h-5 w-5 shrink-0 text-blue-300" aria-hidden="true" />
+                    <span className="min-w-0">
+                      <span className="block text-[15px] font-bold text-white">{picked.label}</span>
+                      <span className="block text-[12px] text-white/60">
+                        {stepQuestions && !answers
+                          ? 'A few quick questions, then you’re booked.'
+                          : stepQuestions && bookState === 'fallback'
+                            ? 'One more tap: Confirm below.'
+                            : stepQuestions
+                              ? 'Booking your call…'
+                              : 'Your details, then confirm.'}
+                      </span>
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPicked(null)}
+                    className="min-h-[44px] shrink-0 cursor-pointer rounded-full px-3 text-sm font-semibold text-white/75 underline decoration-white/30 underline-offset-2 hover:text-white"
+                  >
+                    Change
+                  </button>
+                </div>
+              )}
+              {!picked ? (
+                <>
+                  {notice && (
+                    <div role="alert" className="mx-auto mb-3 max-w-2xl rounded-xl border border-amber-400/30 bg-amber-400/[0.08] px-4 py-3 text-left text-[14px] font-semibold text-amber-100 lg:max-w-none">
+                      {notice}
+                    </div>
+                  )}
+                  <QuickSlotPicker
+                    onPick={(slot) => {
+                      setMounts((n) => n + 1);
+                      setPicked(slot);
+                      // Answers already given (their first time was taken):
+                      // book this one straight away.
+                      if (stepQuestions && answers) void bookDirect(slot, answers);
+                    }}
+                    onFallback={() => setFullCalendar(true)}
+                  />
+                </>
+              ) : stepQuestions && !answers ? (
+                <BookingSteps
+                  questions={questions}
+                  initial={initialAnswers}
+                  onProgress={onProgress}
+                  onDone={(given) => {
+                    setMounts((n) => n + 1);
+                    setAnswers(given);
+                    void bookDirect(picked, given);
+                  }}
+                />
+              ) : stepQuestions && (bookState === 'booking' || bookState === 'done' || bookState === 'idle') ? (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="mx-auto flex max-w-xl flex-col items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-10 text-center lg:max-w-none lg:border-0 lg:bg-transparent lg:py-16"
+                >
+                  {bookState === 'done' ? (
+                    <>
+                      <span className="flex h-12 w-12 items-center justify-center rounded-full bg-green-500/15">
+                        <Check className="h-6 w-6 text-green-400" aria-hidden="true" />
+                      </span>
+                      <span className="text-xl font-black text-white" style={{ fontFamily: "'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif" }}>
+                        You&rsquo;re booked.
+                      </span>
+                      <span className="text-[14px] text-white/70">{picked.label}. Taking you to the next step…</span>
+                    </>
+                  ) : (
+                    <>
+                      <Loader2 className="h-8 w-8 animate-spin text-blue-400" aria-hidden="true" />
+                      <span className="text-[16px] font-bold text-white">Booking your call for {picked.label}…</span>
+                    </>
+                  )}
+                </div>
+              ) : stepQuestions && bookState === 'stopped' ? (
+                <div role="status" className="mx-auto max-w-xl rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-8 text-left lg:max-w-none lg:border-0 lg:bg-transparent lg:p-0">
+                  <span className="block text-xl font-black text-white" style={{ fontFamily: "'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif" }}>
+                    Thanks for being straight with us.
+                  </span>
+                  <span className="mt-3 block text-[15px] leading-relaxed text-white/75">
+                    This call isn&rsquo;t the right fit for your firm right now, so we can&rsquo;t book it. This page will still be here.
+                  </span>
+                </div>
+              ) : (
+                <>
+                  {answers && !booked && (
+                    <span className="mb-4 hidden text-[15px] font-semibold text-white lg:block">
+                      One more step: check your answers and click Confirm.
+                    </span>
+                  )}
+                  <InlineCalEmbed
+                    key={`${picked.iso}-${mounts}`}
+                    calLink={VSL_CAL_LINK}
+                    namespace={`vsl-booking-${mounts}`}
+                    metadata={prepared.metadata}
+                    {...((answers?.name || prepared.name) ? { name: answers?.name || prepared.name } : {})}
+                    {...((answers?.email || prepared.email) ? { email: answers?.email || prepared.email } : {})}
+                    {...(answers?.phone ? { phone: answers.phone } : {})}
+                    // Cal opens straight on its form for this time, with every
+                    // answer from the steps in place.
+                    config={{
+                      ...prepared.fields,
+                      ...(answers && answersComplete(questions, answers)
+                        ? {
+                            [CAL_FIELD.role]: answers.role,
+                            [CAL_FIELD.revenue]: answers.revenue,
+                            [CAL_FIELD.website]: answers.website,
+                          }
+                        : {}),
+                      slot: picked.iso,
+                      date: picked.date,
+                      month: picked.date.slice(0, 7),
+                    }}
+                    scheduleEventId={prepared.scheduleEventId}
+                    scheduleContentName={VSL_BOOKING_CONTENT_NAME}
+                    brandColor="#2563eb"
+                    bookedTitle="You're booked."
+                    onBooked={onBooked}
+                  />
+                </>
+              )}
+            </div>
+          </div>
         ) : (
           <InlineCalEmbed
             calLink={VSL_CAL_LINK}

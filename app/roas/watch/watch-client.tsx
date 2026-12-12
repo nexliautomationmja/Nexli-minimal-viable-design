@@ -45,6 +45,9 @@ const BOOKING_OPTIONS = {
   // Days and times on one phone screen, then Cal's form on that time
   // (Marcel, 2026-12-12: "It's more on the mobile").
   quickPicker: true,
+  // Then the questions Cal still needs (role, website and phone, the
+  // bottleneck) a screen at a time; name, email and revenue are known.
+  stepQuestions: true,
 };
 
 export default function RoasWatchClient({ sent = false }: { sent?: boolean }) {
