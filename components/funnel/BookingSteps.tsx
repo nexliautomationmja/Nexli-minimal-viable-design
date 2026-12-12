@@ -8,9 +8,12 @@
 // After a time is chosen (QuickSlotPicker), these ask what Cal's form asks,
 // a screen each, the way /roas does: tap answers move on by themselves. In
 // Marcel's order (same day): role, revenue, website, and last of all name,
-// email and phone, once they have put something in. Cal's optional
-// "main bottleneck" question is not a step: it is on Cal's form, empty, for
-// anyone who wants it.
+// email and phone, once they have put something in. Cal's one optional
+// question, "What do you think is the main bottleneck?", is on that last
+// page too, under the rest (Marcel, same day: "have the optional question
+// show on the last question, show the required asterisks next to the
+// required ones"): every box that must be filled has a *, the bottleneck
+// says (optional).
 // When they are done, VslBooking opens Cal's own form on that time with
 // every answer filled in, so the last thing to do is tap Confirm, and the
 // booking, its webhook and all that follows stay Cal's.
@@ -44,12 +47,15 @@ export const CAL_FIELD = {
   role: 'decision-maker',
   revenue: 'annual-revenue',
   website: 'Website-URL',
+  bottleneck: 'main-bottleneck',
 } as const;
 
 export interface CalQuestions {
   role: string[];
   revenue: string[];
   website: { required: boolean } | null;
+  /** "What do you think is the main bottleneck?", optional on Cal's form. */
+  bottleneck: { required: boolean } | null;
 }
 
 /** The form as it was on 2026-12-12, for when Cal can't be read. */
@@ -62,6 +68,7 @@ export const FALLBACK_QUESTIONS: CalQuestions = {
   ],
   revenue: ['Under $750K', '$750K-$1M', '$1M-$5M', '$5M+'],
   website: { required: true },
+  bottleneck: { required: false },
 };
 
 export interface BookingAnswers {
@@ -72,9 +79,10 @@ export interface BookingAnswers {
   role: string;
   revenue: string;
   website: string;
+  bottleneck: string;
 }
 
-export const EMPTY_ANSWERS: BookingAnswers = { name: '', email: '', phone: '', role: '', revenue: '', website: '' };
+export const EMPTY_ANSWERS: BookingAnswers = { name: '', email: '', phone: '', role: '', revenue: '', website: '', bottleneck: '' };
 
 export type Step = 'role' | 'revenue' | 'website' | 'contact';
 
@@ -101,6 +109,7 @@ const WEBSITE_REASONS = [
 ];
 /** What the phone is for, said where it is asked ("clearly for appointment reminders"). */
 const PHONE_HINT = 'Only for your call: a text reminder before it, and the link to get ready.';
+const BOTTLENECK_HINT = 'A line is plenty. We read it before the call.';
 const BRAND = '#2563eb';
 
 /** The steps still to ask, in order, given what is known. */
@@ -124,7 +133,8 @@ export function answersComplete(q: CalQuestions, a: BookingAnswers): boolean {
     !!a.phone &&
     q.role.includes(a.role) &&
     q.revenue.includes(a.revenue) &&
-    (!q.website?.required || !!a.website.trim())
+    (!q.website?.required || !!a.website.trim()) &&
+    (!q.bottleneck?.required || !!a.bottleneck.trim())
   );
 }
 
@@ -155,7 +165,7 @@ export default function BookingSteps({
   const headingRef = useRef<HTMLHeadingElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
-  const ids = { name: useId(), email: useId(), website: useId(), phone: useId() };
+  const ids = { name: useId(), email: useId(), website: useId(), phone: useId(), bottleneck: useId() };
   const step = steps[i];
   const options = step === 'role' ? questions.role : step === 'revenue' ? questions.revenue : [];
 
@@ -222,7 +232,8 @@ export default function BookingSteps({
       if (askContact && !EMAIL_RE.test(a.email.trim())) return setError('Enter a valid email.');
       const phone = toE164(phoneText);
       if (!phone) return setError('Enter a 10-digit mobile number, or start with + for outside the US.');
-      const answers = { ...a, name: a.name.trim(), email: a.email.trim(), phone };
+      if (questions.bottleneck?.required && !a.bottleneck.trim()) return setError('Add the main bottleneck, in a line.');
+      const answers = { ...a, name: a.name.trim(), email: a.email.trim(), phone, bottleneck: a.bottleneck.trim() };
       setA(answers);
       return next(answers);
     }
@@ -262,6 +273,18 @@ export default function BookingSteps({
 
   const headingClass = 'text-pretty text-[1.25rem] text-white outline-none sm:text-2xl';
   const headingStyle = { fontFamily: "'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 800, lineHeight: 1.15, letterSpacing: '-0.02em' } as const;
+  // A * beside every box that must be filled; the rest say (optional).
+  // The * is for the eye; the input's required says it to a screen reader.
+  const label = (text: string, required: boolean) => (
+    <>
+      {text}
+      {required ? (
+        <span aria-hidden="true" className="text-rose-300"> *</span>
+      ) : (
+        <span className="normal-case tracking-normal text-white/55"> (optional)</span>
+      )}
+    </>
+  );
   const card =
     'mx-auto max-w-xl rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-left sm:p-6 lg:max-w-none lg:rounded-none lg:border-0 lg:bg-transparent lg:p-0';
 
@@ -379,11 +402,8 @@ export default function BookingSteps({
                   </li>
                 ))}
               </ul>
-              <Field
-                label={<>Website{!questions.website?.required && <span className="normal-case tracking-normal text-white/55"> (optional)</span>}</>}
-                htmlFor={ids.website}
-              >
-                <input id={ids.website} inputMode="url" autoComplete="url" autoCapitalize="none" value={a.website} onChange={(e) => set('website', e.target.value)} className={`${INPUT} px-3.5`} placeholder="yourfirm.com" />
+              <Field label={label('Website', !!questions.website?.required)} htmlFor={ids.website}>
+                <input id={ids.website} required={!!questions.website?.required} inputMode="url" autoComplete="url" autoCapitalize="none" value={a.website} onChange={(e) => set('website', e.target.value)} className={`${INPUT} px-3.5`} placeholder="yourfirm.com" />
               </Field>
             </>
           )}
@@ -391,17 +411,31 @@ export default function BookingSteps({
             <>
               {askContact && (
                 <div className="grid gap-4 lg:grid-cols-2">
-                  <Field label="Your name" htmlFor={ids.name}>
-                    <input id={ids.name} autoComplete="name" value={a.name} onChange={(e) => set('name', e.target.value)} className={`${INPUT} px-3.5`} placeholder="Jordan Lee" />
+                  <Field label={label('Your name', true)} htmlFor={ids.name}>
+                    <input id={ids.name} required autoComplete="name" value={a.name} onChange={(e) => set('name', e.target.value)} className={`${INPUT} px-3.5`} placeholder="Jordan Lee" />
                   </Field>
-                  <Field label="Email" htmlFor={ids.email}>
-                    <input id={ids.email} type="email" inputMode="email" autoComplete="email" value={a.email} onChange={(e) => set('email', e.target.value)} className={`${INPUT} px-3.5`} placeholder="you@yourfirm.com" />
+                  <Field label={label('Email', true)} htmlFor={ids.email}>
+                    <input id={ids.email} required type="email" inputMode="email" autoComplete="email" value={a.email} onChange={(e) => set('email', e.target.value)} className={`${INPUT} px-3.5`} placeholder="you@yourfirm.com" />
                   </Field>
                 </div>
               )}
-              <Field label="Mobile, for appointment reminders" htmlFor={ids.phone} hint={PHONE_HINT}>
-                <input id={ids.phone} type="tel" inputMode="tel" autoComplete="tel" value={phoneText} onChange={(e) => setPhoneText(e.target.value)} className={`${INPUT} px-3.5`} placeholder="(555) 123-4567" />
+              <Field label={label('Mobile, for appointment reminders', true)} htmlFor={ids.phone} hint={PHONE_HINT}>
+                <input id={ids.phone} required type="tel" inputMode="tel" autoComplete="tel" value={phoneText} onChange={(e) => setPhoneText(e.target.value)} className={`${INPUT} px-3.5`} placeholder="(555) 123-4567" />
               </Field>
+              {questions.bottleneck && (
+                <Field label={label('Your biggest bottleneck', questions.bottleneck.required)} htmlFor={ids.bottleneck} hint={BOTTLENECK_HINT}>
+                  <textarea
+                    id={ids.bottleneck}
+                    required={questions.bottleneck.required}
+                    rows={2}
+                    maxLength={1000}
+                    value={a.bottleneck}
+                    onChange={(e) => set('bottleneck', e.target.value)}
+                    className={`${INPUT.replace('font-bold', 'font-medium')} block resize-none px-3.5 leading-snug`}
+                    placeholder="e.g. Too much compliance work, not enough planning clients"
+                  />
+                </Field>
+              )}
             </>
           )}
           {error && (

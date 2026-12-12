@@ -69,6 +69,7 @@ export async function POST(req: NextRequest) {
   const role = str(body.role, 200);
   const revenue = str(body.revenue, 100);
   const website = str(body.website, 300);
+  const bottleneck = str(body.bottleneck, 1000);
   const timeZone = validTimeZone(str(body.timeZone, 64) || 'America/New_York');
   if (!slot || Number.isNaN(start.getTime()) || start.getTime() < Date.now() || !name || !EMAIL_RE.test(email) || !phone || !role || !revenue) {
     return NextResponse.json({ ok: false, reason: 'error' }, { status: 400 });
@@ -80,6 +81,7 @@ export async function POST(req: NextRequest) {
   const [username, eventTypeSlug] = VSL_CAL_LINK.split('/');
   const responses: Record<string, string> = { 'decision-maker': role, 'annual-revenue': revenue };
   if (website) responses['Website-URL'] = website;
+  if (bottleneck) responses['main-bottleneck'] = bottleneck;
 
   try {
     const res = await fetch('https://api.cal.com/v2/bookings', {

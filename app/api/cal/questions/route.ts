@@ -7,7 +7,7 @@
 // Read from Cal's public event-types endpoint (no key), so the steps ask
 // what the form asks: the role and revenue answers word for word (a prefill
 // that doesn't match an option is dropped by Cal without a word), and the
-// website question only while it is on the form. Cached
+// website and main-bottleneck questions only while they are on the form. Cached
 // ten minutes. If Cal can't be read, ok: false and the steps use the answers
 // as they were on 2026-12-12 (FALLBACK in BookingSteps).
 // ---------------------------------------------------------------------------
@@ -44,6 +44,7 @@ export async function GET() {
       role: strings(field('decision-maker')?.options),
       revenue: strings(field('annual-revenue')?.options),
       website: field('Website-URL') ? { required: field('Website-URL')?.required === true } : null,
+      bottleneck: field('main-bottleneck') ? { required: field('main-bottleneck')?.required === true } : null,
     });
   } catch {
     return NextResponse.json({ ok: false }, { status: 502 });
